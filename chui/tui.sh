@@ -305,7 +305,7 @@ zj                    zellij workspace
 lg                    lazygit
 btop                  process TUI
 ff                    fastfetch
-forge                 remote dev box
+xe                    x870e server
 proj <name>           jump to ~/github/<name>
 note <text>           append to ~/.dev-notes
 EOF

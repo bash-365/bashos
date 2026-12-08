@@ -277,7 +277,7 @@ def test_zellij_mode_selects_config(env, home, mode, file):
 @pytest.mark.skipif(not shutil.which("zsh"), reason="zsh not installed")
 def test_zsh_files_parse():
     files = [CHUI / "config" / "zshrc", *sorted((CHUI / "config").glob("*.zsh"))]
-    files.append(CHUI / "custom" / "forge.zsh")
+    files.append(CHUI / "custom" / "xe.zsh")
     for f in files:
         r = subprocess.run(["zsh", "-n", str(f)], capture_output=True, text=True)
         assert r.returncode == 0, f"{f.name}: {r.stderr}"

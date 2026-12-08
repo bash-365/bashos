@@ -49,7 +49,7 @@ chui check                                                     # flags any link 
 | `lg` | lazygit |
 | `btop` | processes |
 | `z <dir>` | jump (zoxide) |
-| `forge` | remote dev box |
+| `xe` | x870e server (ssh, dash, podman, tunnel, metrics) |
 | `chui keys` | keyboard shortcuts |
 | `chui update` | backup + git pull + reinstall |
 | `chui configure` | icons, splash, home map, font, bat theme, Zellij keys |
@@ -83,7 +83,8 @@ config/keybindings.zsh
 config/terminal/      Apple Terminal + VS Code key maps, font
 config/zellij/        config (classic + unlock-first) + home layout
 config/home.sh        $HOME map / sweep
-custom/forge.zsh      linked into oh-my-zsh custom
+custom/xe.zsh         linked into oh-my-zsh custom
+bin/xe-alerts         launchd poller behind `xe alerts`: x870e triage alerts → macOS notifications
 custom/plugins.txt    oh-my-zsh plugins install.sh clones
 tests/                offline tests against a throwaway $HOME (pytest chui/tests)
 ```

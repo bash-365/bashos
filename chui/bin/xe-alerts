@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""xe-alerts — the Mac end of x870e's journal triage (twindash triage on the box).
+
+Run every minute by launchd (`xe alerts --install`): one ssh call (`twindash triage poll --after ID`) returns the
+alerts at [triage].notify and worse since the last one shown, and whether the triage daemon is alive. Each becomes a
+macOS notification. Also a small heartbeat: when this Mac is on the home LAN and the box (or its triage daemon)
+stops answering for 10 minutes, one notification says so, and another when it is back.
+
+State: ~/.cache/xe/alerts.json (last alert id, heartbeat). Log: ~/Library/Logs/xe-alerts.log."""
+from __future__ import annotations
+
+import ipaddress
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+HOST = "x870e"
+HOME_LAN = ipaddress.ip_network("192.168.4.0/22")
+STATE = Path.home() / ".cache" / "xe" / "alerts.json"
+DOWN_AFTER = 600
+REMOTE = "cd ~/.local/share/twindash && python3 -m twindash triage poll --after {after}"
+SOUND = {"critical": "Sosumi", "high": "Funk"}
+
+
+def log(msg: str) -> None:
+    print(time.strftime("%F %T"), msg, flush=True)
+
+
+def notify(title: str, subtitle: str, body: str, sound: str = "") -> None:
+    def q(s: str) -> str:
+        return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
+    script = f"display notification {q(body[:300])} with title {q(title[:80])} subtitle {q(subtitle[:120])}"
+    if sound:
+        script += f" sound name {q(sound)}"
+    subprocess.run(["osascript", "-e", script], capture_output=True, timeout=10)
+
+
+def at_home() -> bool:
+    for iface in ("en0", "en1", "en2", "en3"):
+        ip = subprocess.run(["ipconfig", "getifaddr", iface], capture_output=True, text=True).stdout.strip()
+        try:
+            if ip and ipaddress.ip_address(ip) in HOME_LAN:
+                return True
+        except ValueError:
+            pass
+    return False
+
+
+def load() -> dict:
+    try:
+        return json.loads(STATE.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def save(s: dict) -> None:
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    STATE.write_text(json.dumps(s))
+
+
+def heartbeat(s: dict, what: str, ok: bool, detail: str = "") -> None:
+    """One notification when `what` has been failing for DOWN_AFTER seconds, one when it recovers."""
+    key = f"down_{what}"
+    if ok:
+        if s.get(key, {}).get("notified"):
+            notify("x870e", f"{what} is back", detail or "answering again")
+        s.pop(key, None)
+        return
+    d = s.setdefault(key, {"since": time.time(), "notified": False})
+    if not d["notified"] and time.time() - d["since"] >= DOWN_AFTER:
+        mins = (time.time() - d["since"]) / 60
+        notify("x870e", f"{what} not answering for {mins:.0f} min", detail, "Basso")
+        d["notified"] = True
+
+
+def main() -> int:
+    s = load()
+    first = "last_id" not in s
+    after = -1 if first else int(s["last_id"])
+    r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", HOST,
+                        REMOTE.format(after=max(after, 0) if not first else -1)],
+                       capture_output=True, text=True, timeout=60)
+    home = at_home()
+    if r.returncode != 0:
+        log(f"ssh {HOST}: exit {r.returncode} {r.stderr.strip()[:200]}")
+        if home:
+            heartbeat(s, "the box", False, r.stderr.strip()[:200])
+        save(s)
+        return 0
+    heartbeat(s, "the box", True)
+    try:
+        data = json.loads(r.stdout)
+    except ValueError:
+        log(f"bad answer: {r.stdout[:200]!r} {r.stderr[:200]!r}")
+        save(s)
+        return 0
+    heartbeat(s, "triage daemon", data.get("daemon", False), "systemctl --user status twindash-triage on the box")
+    if first:
+        s["last_id"] = int(data.get("max_id") or 0)   # start from now: no flood of old alerts
+        log(f"first run: starting after alert #{s['last_id']}")
+        save(s)
+        return 0
+    for a in data.get("alerts") or []:
+        sev = a["severity"]
+        v = (a.get("detail") or {}).get("verdict") or {}
+        body = v.get("explanation") or (a.get("detail") or {}).get("message") or ""
+        if v.get("action") and v["action"] != "none":
+            body += f" → {v['action']}"
+        notify(f"x870e {sev.upper()}", a["title"], body or f"xe triage show {a.get('fp') or ''}".strip(), SOUND.get(sev, ""))
+        log(f"#{a['id']} {sev} {a['title']}")
+        s["last_id"] = max(int(s.get("last_id", 0)), int(a["id"]))
+    s["last_id"] = max(int(s.get("last_id", 0)), int(data.get("max_id") or 0))
+    s["ok_at"] = time.time()
+    save(s)
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except subprocess.TimeoutExpired:
+        log("ssh timed out")
+        sys.exit(0)

@@ -49,7 +49,7 @@ Symlinks:
 | `~/.zshrc` | `config/zshrc` |
 | `~/.zshenv` | `config/zshenv` |
 | `~/.p10k.zsh` | `config/p10k.zsh` |
-| `~/.oh-my-zsh/custom/forge.zsh` | `custom/forge.zsh` |
+| `~/.oh-my-zsh/custom/xe.zsh` | `custom/xe.zsh` |
 | `~/.config/zellij/config.kdl` | `config/zellij/config.kdl` (or `config.unlock-first.kdl`) |
 | `~/.config/zellij/layouts/home.kdl` | `config/zellij/layouts/home.kdl` |
 | `~/.local/bin/chui` | `tui.sh` |

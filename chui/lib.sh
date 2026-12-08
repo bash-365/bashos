@@ -77,7 +77,7 @@ chui_links() {
 config/zshrc|$HOME/.zshrc
 config/zshenv|$HOME/.zshenv
 config/p10k.zsh|$HOME/.p10k.zsh
-custom/forge.zsh|$zsh_custom/forge.zsh
+custom/xe.zsh|$zsh_custom/xe.zsh
 config/zellij/$(chui_zellij_config)|$HOME/.config/zellij/config.kdl
 config/zellij/layouts/home.kdl|$HOME/.config/zellij/layouts/home.kdl
 tui.sh|$HOME/.local/bin/chui
