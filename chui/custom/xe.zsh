@@ -23,7 +23,7 @@
 #   xe es <path>          elasticsearch query  (e.g. xe es /_cat/indices?v)
 #   xe sync [dir]         rsync a repo (default: cwd) to x870e:dev/<name>
 #   xe tunnel [up|down|status]   the box's 127.0.0.1 services on this Mac at port + 10000
-#   xe ui <app>           open analytics|grafana|kibana|prometheus|phoenix|qdrant|console|site|langgraph|metrics
+#   xe ui <app>           open analytics|grafana|kibana|prometheus|phoenix|agents|qdrant|console|site|langgraph|metrics
 #   xe vnc                the box's desktop in Screen Sharing (krfb, Desktop Mode only), through the tunnel
 #   xe paste | copy       Mac clipboard (or stdin) → the box's, then Ctrl+V in vnc / the box's → the Mac's
 #   xe help               this list
@@ -31,13 +31,13 @@
 # Everything on the box binds 127.0.0.1, so it is reached through `xe tunnel`, at port + 10000 here:
 # the Mac runs its own copy of the stack on the same ports. Value: box port[/path ui opens].
 typeset -gA _xe_svc=(
-  grafana 3001  kibana 5601  prometheus 9090  phoenix 6006  qdrant 6333/dashboard
+  grafana 3001  kibana 5601  prometheus 9090  phoenix 6006  agents 4981  qdrant 6333/dashboard
   console 4001  site 4000  langgraph 8116/docs
   analytics 3003  metrics 9091
   postgres 5432  redis 6379  elasticsearch 9200  ollama 11434
   vnc 5900
 )
-typeset -ga _xe_web=(grafana kibana prometheus phoenix qdrant console site langgraph analytics metrics)
+typeset -ga _xe_web=(grafana kibana prometheus phoenix agents qdrant console site langgraph analytics metrics)
 typeset -g _xe_tunnel_sock=~/.ssh/cm-x870e-tunnel
 # the desktop's clipboard is Klipper on the session bus (Plasma on Wayland; the box has no wl-copy/xclip).
 # python's dbus takes the text on stdin: qdbus would pass it as one argument, which Linux caps at 128 KiB
@@ -271,6 +271,7 @@ _xe() {
     'kibana:logs :5601'
     'prometheus:metrics :9090'
     'phoenix:LLM traces :6006'
+    'agents:live Claude Code activity, Agents Observe :4981'
     'qdrant:vector db :6333'
     'console:fleet console :4001'
     'site:jekyll in devenv :4000'
