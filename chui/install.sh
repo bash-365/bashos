@@ -136,6 +136,12 @@ while IFS='|' read -r rel dest; do
   link "$CHUI_ROOT/$rel" "$dest"
 done < <(chui_links)
 
+# forge retired 2026-11-29 (the x870e replaced it: custom/xe.zsh); drop its stale link.
+if [[ -L $ZSH_CUSTOM/forge.zsh ]]; then
+  log "remove $ZSH_CUSTOM/forge.zsh (forge retired)"
+  run rm "$ZSH_CUSTOM/forge.zsh"
+fi
+
 if command -v git >/dev/null; then
   run git config --global core.pager delta
   run git config --global interactive.diffFilter "delta --color-only"
