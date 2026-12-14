@@ -24,7 +24,7 @@ Everything else is the same on both: `/opt/bashos`, the runtime, the managed eng
 | Omarchy | bashOS | Where |
 | --- | --- | --- |
 | `curl … \| bash` onto a base install | `curl -fsSL …/os/boot.sh \| bash`, or `bashos os install` from a checkout | [`os/boot.sh`](../os/boot.sh), [`os/install.sh`](../os/install.sh) |
-| Ordered install phases (`install/*/all.sh`) | `preflight → packages → runtime → system` (root) then `console → harness → finish` (the user) | [`os/install/`](../os/install/) |
+| Ordered install phases (`install/*/all.sh`) | `preflight → packages → runtime → system` (root) then `console → harness → boot → finish` (the user) | [`os/install/`](../os/install/) |
 | Package lists (`omarchy-base.packages`) | `os/packages/*.list`, with a `cmd:` guard so an existing tool is never swapped out | [`os/packages/`](../os/packages/) |
 | `omarchy-*` commands | `bashos os <verb>` (`/usr/local/bin/bashos-os`), `bashos-console`, `bashos-harness`, `bashos-provision` | [`os/os.sh`](../os/os.sh), [`os/bin/`](../os/bin/) |
 | `default/` sourced by user configs | Managed blocks in dotfiles; `~/.tmux.conf` sources `os/config/tmux.conf` first, so the user's lines win | [`os/lib.sh`](../os/lib.sh) `os_block_put` |

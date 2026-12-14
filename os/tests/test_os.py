@@ -92,7 +92,7 @@ def test_dry_run_changes_nothing(env, root, home):
     before_root, before_home = tree(root), tree(home)
     p = install(env, "--dry-run")
     assert "dry run: nothing was changed" in p.stdout
-    for phase in ("preflight", "packages", "runtime", "system", "console", "harness", "finish"):
+    for phase in ("preflight", "packages", "runtime", "system", "console", "harness", "boot", "finish"):
         assert f"== {phase} ==" in p.stdout
     assert tree(root) == before_root and tree(home) == before_home
 
@@ -119,7 +119,8 @@ def test_install_lays_down_the_machine(env, root, home):
     assert (root / "etc/bashos/os.conf").read_text() == (OS / "config/os.conf").read_text()
     assert "commit=" in (root / "etc/bashos/build-info").read_text()
     for unit in ("system/bashos-provision.service", "user/bashos-harness.service",
-                 "user/bashos-heal.service", "user/bashos-heal.timer"):
+                 "user/bashos-heal.service", "user/bashos-heal.timer", "user/bashos-boot-review.service",
+                 "user/bashos-boot-review.timer", "user/bashos-boot-screen.service"):
         assert (root / "usr/local/lib/systemd" / unit).is_file(), unit
     assert "IdleAction=ignore" in (root / "etc/systemd/logind.conf.d/bashos-no-sleep.conf").read_text()
     autologin = (root / "etc/systemd/system/getty@tty1.service.d/bashos-autologin.conf").read_text()
@@ -130,6 +131,8 @@ def test_install_lays_down_the_machine(env, root, home):
     assert "bashos-console --attach" in (home / ".zshrc").read_text()
     assert (home / ".tmux.conf").read_text().splitlines()[1] == \
         "source-file -q /opt/bashos/os/config/tmux.conf"
+    assert (home / ".config/bashos/boot.toml").read_text() == (OS / "config/boot.toml").read_text()
+    assert not (root / "etc/modprobe.d/bashos-firmware-guard.conf").exists()  # no guards unless configured
     harness_env = home / ".config/bashos/harness.env"
     assert stat.S_IMODE(harness_env.stat().st_mode) == 0o600
     assert (home / ".local/state/bashos/migrations").is_dir()
@@ -240,6 +243,63 @@ def test_uninstall_removes_what_install_added(env, root, home):
     assert (root / "opt/bashos").is_dir() and (root / "etc/bashos/os.conf").is_file()  # kept without --purge
     run(str(OS / "os.sh"), "uninstall", "--purge", env=env)
     assert not (root / "opt/bashos").exists() and not (root / "etc/bashos").exists()
+
+
+# ---------------------------------------------------------------- boot review (docs/BOOT.md)
+
+
+@needs_bash
+def test_the_boot_settings_are_created_once_and_its_units_enabled(env, home):
+    p = install(env, "--only", "boot")
+    assert "skip (fake root): systemctl --user enable bashos-boot-review.timer" in p.stdout
+    assert "skip (fake root): systemctl --user enable bashos-boot-screen.service" in p.stdout
+    conf = home / ".config/bashos/boot.toml"
+    conf.write_text("[screen]\nenabled = false\n")
+    p = install(env, "--only", "boot")
+    assert "kept ~/.config/bashos/boot.toml" in p.stdout and conf.read_text() == "[screen]\nenabled = false\n"
+
+
+@needs_bash
+def test_boot_review_can_be_review_only_or_off(env):
+    p = install(dict(env, BASHOS_BOOT="review"), "--only", "boot")
+    assert "enable bashos-boot-review.timer" in p.stdout and "disable bashos-boot-screen.service" in p.stdout
+    p = install(dict(env, BASHOS_BOOT="off"), "--only", "boot")
+    assert "boot review off (BASHOS_BOOT=off)" in p.stdout and "disable --now bashos-boot-review.timer" in p.stdout
+
+
+@needs_bash
+def test_firmware_guards_hold_a_module_back_until_its_firmware_is_there(env, root):
+    guard = root / "etc/modprobe.d/bashos-firmware-guard.conf"
+    fw = "mediatek/mt7927/BT_RAM_CODE_MT6639_2_1_hdr.bin"
+    p = install(dict(env, BASHOS_FIRMWARE_GUARDS=f"btusb={fw} bad-pair"), "--only", "system")
+    assert "skipped 'bad-pair'" in p.stderr
+    rule = next(line for line in guard.read_text().splitlines() if line.startswith("install "))
+    assert rule.startswith(f"install btusb f={fw}; ")
+    assert "exec /sbin/modprobe --ignore-install btusb $CMDLINE_OPTS" in rule
+    assert 'echo "bashos-firmware-guard: not loading btusb: $f is not loadable" > /dev/kmsg' in rule
+    # what modprobe runs: with the file under the search path it loads, without it it refuses
+    fwroot = root / "fw"
+    run_rule = rule.removeprefix("install btusb ").replace("/sys/module/firmware_class/parameters/path",
+                                                           str(root / "fwpath"))
+    run_rule = run_rule.replace("exec /sbin/modprobe --ignore-install btusb $CMDLINE_OPTS",
+                                "{ echo LOAD; exit 0; }")
+    run_rule = run_rule.replace("> /dev/kmsg", "")
+    (root / "fwpath").write_text(str(fwroot))
+    p = subprocess.run(["sh", "-c", run_rule], capture_output=True, text=True)
+    assert p.returncode == 1 and "not loading btusb" in p.stdout
+    (fwroot / fw).parent.mkdir(parents=True)
+    (fwroot / fw).write_bytes(b"x")
+    assert subprocess.run(["sh", "-c", run_rule], capture_output=True, text=True).stdout.strip() == "LOAD"
+    install(dict(env, BASHOS_FIRMWARE_GUARDS=""), "--only", "system")
+    assert not guard.exists()
+
+
+@needs_bash
+def test_uninstall_removes_the_firmware_guard(env, root):
+    install(dict(env, BASHOS_FIRMWARE_GUARDS="btusb=x/y.bin"))
+    assert (root / "etc/modprobe.d/bashos-firmware-guard.conf").exists()
+    run(str(OS / "os.sh"), "uninstall", env=env)
+    assert not (root / "etc/modprobe.d/bashos-firmware-guard.conf").exists()
 
 
 # ---------------------------------------------------------------- the Amrchy base (ADR 0005)
@@ -643,7 +703,8 @@ def test_units_exec_the_commands_the_runtime_links():
         if unit.suffix == ".service":
             exe = cp["Service"]["ExecStart"].split()[0]
             assert exe in linked, f"{unit.name}: {exe} is not linked by os/install/runtime.sh"
-        if unit.name not in {"bashos-heal.service", "bashos-engine-update.service"}:  # timer-started
+        if unit.name not in {"bashos-heal.service", "bashos-engine-update.service",
+                             "bashos-boot-review.service"}:  # timer-started
             assert cp.has_section("Install"), unit.name
 
 

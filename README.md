@@ -67,6 +67,7 @@ bashos list                                  # command table
 bashos doctor                                # auth + environment checks
 bashos opencode status                       # boot the engine and report what it runs
 bashos gui                                   # the GUI desktop: same kernel, browser or native window
+bashos boot summary                          # this boot: findings, timing, a health check (docs/BOOT.md)
 ```
 
 ## Commands

@@ -1,0 +1,37 @@
+# bashos boot settings (docs/BOOT.md has every key; the defaults are DEFAULTS in src/bashos/boot/config.py).
+# Created once by `bashos os install` or `bashos boot install`; this copy is the machine's, never rewritten.
+# Read at every run, so nothing to restart. Try a change with:  bashos boot capture --force --no-alert
+# Tables merge with the defaults; a list replaces the default list (the [ignore] lists add to the built-in ones).
+
+# Devices and mounts that must be there after boot: a missing one is a HIGH finding, and ✗ in the summary.
+[expect]
+paths = []    # [{ path = "/sys/class/bluetooth/hci*", label = "Bluetooth" }]
+mounts = []   # ["/mnt/data"]
+usb = []      # [{ id = "046d:c52b", label = "Logitech Unifying receiver" }]
+
+# Known, harmless noise, so it isn't reported.
+[ignore]
+firmware = []   # firmware files whose load failure is harmless, e.g. ["rtl_nic/rtl8127a-1.fw"]
+loops = []      # "source: message" regexes for lines that repeat without being a retry loop
+
+# What to do about a finding, by rule (adds to or replaces the built-in hints; "" hides one), e.g.
+# [hints]
+# missing-device = "Bluetooth missing: shut down, power supply off for 60 s, start"
+
+[alert]
+min = "warn"     # a boot with a finding this bad or worse alerts, once
+desktop = "high" # … and pops up on the desktop from this level
+command = []     # also run this (argv), the alert as JSON on stdin
+
+[health]
+system_units = []   # system services that must be active, e.g. ["sshd", "NetworkManager"]
+endpoints = []      # [{ name = "Harness Console", url = "http://127.0.0.1:4001/" }]
+
+# The boot screen. With no windows, only the boot report opens. A window:
+#   [[screen.windows]]
+#   name = "monitors"
+#   kind = "browser"            # browser | terminal | app
+#   slot = "left"               # left | right (right windows stack)
+#   tabs = [{ name = "Harness Console", url = "http://127.0.0.1:4001/" }]
+[screen]
+enabled = true

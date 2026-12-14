@@ -16,10 +16,13 @@ VENV="${ROOT}/.venv"
 # The macOS terminal environment (chui/), the Linux OS layer (os/) and one-os (one-os/) are plain
 # shell: they run before any Python exists, so a fresh Mac can `bin/bashos chui install`, a fresh
 # Debian box `bin/bashos os install`, and either can `bin/bashos one-os lint` without a virtualenv.
+# `bashos boot` is standard-library Python for the same reason: a boot diagnostic must work when
+# the virtualenv doesn't, and its timer runs it with a bare PATH (ADR 0006).
 case "${1:-}" in
   chui) shift; exec "${ROOT}/chui/tui.sh" "$@" ;;
   os) shift; exec "${ROOT}/os/os.sh" "$@" ;;
   one-os) shift; exec "${ROOT}/one-os/one-os.sh" "$@" ;;
+  boot) shift; exec env PYTHONPATH="${ROOT}/src${PYTHONPATH:+:${PYTHONPATH}}" python3 -m bashos.boot "$@" ;;
 esac
 
 if [[ ! -x "${VENV}/bin/bashos" ]]; then

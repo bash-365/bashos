@@ -26,6 +26,7 @@
 | --- | --- |
 | [`docs/AMRCHY.md`](AMRCHY.md) | How bashOS boots on a machine: amrchy (the Omarchy fork, kept in `amrchy/` as a squashed subtree of bamr87/amrchy) is the framework, bashOS is the layer on it, and `bashos os iso` builds the two into one ISO that installs unattended from a… |
 | [`docs/ARCHITECTURE.md`](ARCHITECTURE.md) | A buildable software stack for bashOS — an image-based Linux appliance where the agent kernel is a first-class OS service, from microVMs to policy plane |
+| [`docs/BOOT.md`](BOOT.md) | `bashos boot` captures and checks every boot a few minutes in, then puts a one-screen boot report and the machine's monitors on its display; what is normal for a machine lives in its settings, never in the code. |
 | [`docs/constitution.md`](constitution.md) | The rules every change to this repo must satisfy, whoever makes it — a human or an AI agent. Agents read this before [AGENTS.md](../AGENTS.md) conventions, the [PRD](../PRD.md), or the [feature catalog](../features/features.yml). Ratified… |
 | [`docs/DESKTOP-TOUR.md`](DESKTOP-TOUR.md) | Everything `bashos gui` does, scene by scene, with real captures of the running app: the console, side by side, the desktop, commands, runs, health, the engine, settings and keys. |
 | [`docs/DESKTOP.md`](DESKTOP.md) | The two interactive surfaces on the kernel — the Textual desktop and the `bashos gui` front end: launching, keys, the window model, the apps, the guard model, and how to add a scene. |

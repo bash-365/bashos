@@ -109,3 +109,11 @@ def test_os_outside_a_source_tree_says_how_to_get_it(monkeypatch, tmp_path):
     result = runner.invoke(app, ["os", "install"])
     assert result.exit_code == 1
     assert "os/boot.sh" in result.output
+
+
+def test_boot_runs_the_standard_library_module_in_process():
+    result = runner.invoke(app, ["boot", "--help"])
+    assert result.exit_code == 0
+    assert "bashos boot — what happened at boot" in result.output
+    result = runner.invoke(app, ["boot", "no-such-verb"])
+    assert result.exit_code == 2
