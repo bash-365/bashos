@@ -103,7 +103,7 @@ DEFAULTS: dict = {
     "hints": HINTS,
     "alert": {
         "min": "warn",          # a capture with a finding at this level or worse alerts, once per boot
-        "desktop": "high",      # … and pops up on the desktop at this level or worse
+        "desktop": "high",      # … and pops up on the desktop at this level or worse ("off": never)
         "command": [],          # also run this (argv), the summary as JSON on stdin
     },
     "archive": {"state": ""},   # a journal archiver's state.json: report it stale or short (optional)

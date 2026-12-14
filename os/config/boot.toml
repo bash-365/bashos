@@ -20,7 +20,7 @@ loops = []      # "source: message" regexes for lines that repeat without being 
 
 [alert]
 min = "warn"     # a boot with a finding this bad or worse alerts, once
-desktop = "high" # … and pops up on the desktop from this level
+desktop = "high" # … and pops up on the desktop from this level ("off": never)
 command = []     # also run this (argv), the alert as JSON on stdin
 
 [health]

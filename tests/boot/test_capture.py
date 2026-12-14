@@ -60,13 +60,16 @@ def test_a_capture_writes_up_the_boot_once(machine, capsys):
     assert capture.capture(force=True, alert=False) == 0
 
 
-def test_an_alert_goes_to_the_configured_command(machine):
+def test_an_alert_goes_to_the_configured_command(machine, monkeypatch):
+    popped = []
+    monkeypatch.setattr(capture, "notify", lambda *a, **k: popped.append(a) or True)
     out = machine / "alert.json"
-    (machine / "boot.toml").write_text(f'[alert]\ndesktop = "critical"\ncommand = ["sh", "-c", "cat > {out}"]\n'
+    (machine / "boot.toml").write_text(f'[alert]\ndesktop = "off"\ncommand = ["sh", "-c", "cat > {out}"]\n'
                                        '[expect]\npaths = [{ path = "/nonexistent/hci*", label = "Bluetooth" }]\n')
     capture.capture(alert=True)
     a = json.loads(out.read_text())
     assert a["severity"] == "high" and a["title"].startswith("Boot ") and "Missing after boot: Bluetooth" in a["body"]
+    assert popped == []   # desktop = "off": something else on the machine already pops it up
     state = json.loads((machine / "state/state.json").read_text())
     assert state["alerted"] == [BOOT_ID]
 

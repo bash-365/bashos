@@ -168,7 +168,8 @@ def send_alert(summary: dict, d: Path, cfg: dict) -> str:
     the essentials in its environment. A delivery problem never costs the capture."""
     a = alert_payload(summary, d, cfg)
     done = []
-    if rank(a["severity"]) >= rank(cfg["alert"]["desktop"]):
+    desktop = cfg["alert"]["desktop"]   # a severity, or "off" when something else already pops it up
+    if desktop in SEV and rank(a["severity"]) >= rank(desktop):
         if notify(a["title"], a["body"], critical=a["severity"] == "critical"):
             done.append("desktop")
     cmd = [os.path.expanduser(c) for c in cfg["alert"]["command"]]

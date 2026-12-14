@@ -104,7 +104,7 @@ BASHOS_FIRMWARE_GUARDS="btusb=mediatek/mt7927/BT_RAM_CODE_MT6639_2_1_hdr.bin"
 | `[expect] paths`, `usb`, `mounts` | `[]` | What must exist after boot: `{ path = "<glob>", label, hint }`, `{ id = "vendor:product", label, hint }`, mount points; a `hint` is what to do when that device is missing, ahead of the rule's |
 | `[ignore] firmware`, `errors`, `loops`, `units`, `etc` | built-in noise | Known, harmless: firmware files, error-line regexes, `"source: message"` regexes, a failed-unit regex, `/etc` keep-list globs |
 | `[hints] <rule>` | built-in | What to do about a finding of that rule; `""` hides one |
-| `[alert] min`, `desktop`, `command` | `warn`, `high`, `[]` | When a boot alerts, when it pops up, and a command that also gets it |
+| `[alert] min`, `desktop`, `command` | `warn`, `high`, `[]` | When a boot alerts, when it pops up (`off`: never), and a command that also gets it |
 | `[archive] state` | `""` | A journal archiver's state file: report it stale or short, and skip `journal-short` |
 | `[health] system_units`, `endpoints`, `alerts_db`, `temps` | `[]`, `[]`, `""`, cpu 90 / gpu 100 / nvme 75 | Extra health checks for the summary |
 | `[screen] enabled`, `backend`, `browser`, `terminal` | `true`, `auto`, `auto`, `auto` | The screen; `backend` forces `kde`, `hyprland`, `plain` or `none`; `browser` and `terminal` take an argv (`{title}` and `{class}` are filled in for a terminal) |
@@ -134,6 +134,7 @@ usb-enumeration = ""   # on this machine, the wedged Bluetooth chip; its own hin
 slow-kernel = ""       # 68 s = the kernel waiting on that chip
 
 [alert]
+desktop = "off"   # xe-health pops it up already
 command = ["python3", "~/.local/share/xe-health/boot_alert.py"]   # into twindash triage: the Mac's poller, the desktop
 
 [archive]
