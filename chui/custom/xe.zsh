@@ -5,6 +5,8 @@
 #   xe dash [--rebuild|--kill|--gpu-tools]  live tmux dashboard on the box (xe-dash): F1 dash, F2 containers, F3 gpu, F4 gpu procs, F5 net
 #   xe wake | status      power it on (WoL) / reachability + health verdicts
 #   xe health [--watch N|--stack]  health verdicts (xe-health)
+#   xe boot [N|show|list|--screen] the last boot: findings, timing + a health check now (boot-review); --screen reopens
+#                         it and the monitors on the box's display (Firefox tabs, twindash UI), as after every boot
 #   xe apps [--watch N|--json]     what the containers are doing: cpu/mem/net/logs + each app's own numbers
 #   xe metrics up|down|status|logs|purge   the twindash stack (prometheus :9091 + grafana :3003); up = twindash deploy
 #   xe twin [--rebuild|--kill|--local]     twindash terminal UI: Grafana's boards in tmux, then btop/amdgpu_top/nethogs
@@ -106,6 +108,12 @@ s.sendto(b"\xff" * 6 + bytes.fromhex("b082e2a95fc6") * 16, ("192.168.7.255", 9))
       if [[ $1 == up ]]; then twindash deploy x870e
       else _xe_tty "cd ~/.local/share/twindash && python3 -m twindash ${(j: :)${(qq)@}}"; fi ;;
     twin)       twindash tui x870e "$@" ;;
+    boot)       # boot-review on the box: captured 4 min into each boot; boot-screen.service shows it on its display
+      case $1 in
+        --screen)       command ssh x870e '~/.local/bin/boot-review screen --force --no-wait' ;;
+        show|list|dir)  _xe_tty "~/.local/bin/boot-review ${(j: :)${(qq)@}}" ;;
+        *)              _xe_tty "COLUMNS=$COLUMNS ~/.local/bin/boot-review summary ${(j: :)${(qq)@}}" ;;
+      esac ;;
     ps)     command ssh x870e "podman ps -a --sort names --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'" ;;
     sh)
       local name=${1:-}
@@ -219,7 +227,7 @@ PLIST
       text=$(_xe_clip get) || return 1
       print -rn -- "$text" | pbcopy && echo "Mac clipboard ← ${#text} chars from x870e" ;;
     help|*)
-      sed -n '4,29p' ${(%):-%x} | sed 's/^# \{0,3\}//' ;;
+      sed -n '4,31p' ${(%):-%x} | sed 's/^# \{0,3\}//' ;;
   esac
 }
 
@@ -243,6 +251,7 @@ _xe() {
     'apps:what the containers are doing'
     'metrics:analytics stack (twindash: prometheus + grafana, a year of history)'
     'twin:twindash terminal UI, the same boards as grafana'
+    'boot:last boot report + health now; --screen reopens it on the box'
     'ps:container status'
     'sh:shell into a container'
     'logs:follow container logs'
@@ -293,6 +302,7 @@ _xe() {
         net)     compadd -- --watch --top ;;
         metrics) compadd up down status logs purge ;;
         twin)    compadd -- --rebuild --kill --local ;;
+        boot)    compadd -- show list dir --screen ;;
         triage)  compadd top status alerts patterns show judge mute unmute ack selftest test-alert install ;;
         alerts)  compadd -- --install --uninstall --status --test --since --min ;;
         journal) compadd -- --top ;;
