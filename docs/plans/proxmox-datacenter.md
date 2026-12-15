@@ -5,7 +5,7 @@
 - **Status:** proposed, 2026-12-15. Decisions DC1–DC7 below are the maintainer's, and each phase starts once the decisions it depends on are made. Nothing here touches the machine before Phase 2. Every step that does is the maintainer's to run: an agent never writes a real disk.
 - **Revises:** [ADR 0005](../adr/0005-bashos-is-amrchy-plus-a-layer.md) decision 6 (bashOS installs onto the SATA SSD); in the hub, [ONPREM-COMPUTE.md](https://github.com/bamr87/bamr87/blob/main/docs/ONPREM-COMPUTE.md) § 2 (the node's operating system) and [PLATFORM.md](https://github.com/bamr87/bamr87/blob/main/docs/PLATFORM.md)'s "host OS ◀── bashOS on Amrchy". ADR 0007 records the outcome. ADR 0006 is the amrchy foundation's, drafted in [#141](https://github.com/bash-365/bashos/issues/141).
 - **Builds on:** the hub's ADR 0003 (nodes, OpenTofu, Ansible), ADR 0020 (the platform on Google Cloud), ADR 0022 (the local coding model) and ADR 0023 (the edge-only Mac); here, [ADR 0004](../adr/0004-one-os.md) (one-os) and the [Amrchy foundation plan](amrchy-foundation.md) (its D3).
-- **Tracked in:** not yet. Once the decisions are made: an epic with one issue per phase, labelled `proxmox-datacenter`.
+- **Tracked in:** epic [#181](https://github.com/bash-365/bashos/issues/181), with one issue per phase, [#182](https://github.com/bash-365/bashos/issues/182) to [#188](https://github.com/bash-365/bashos/issues/188). Each phase's work items are its sub-issues, labelled `proxmox-datacenter`.
 
 ## The shift
 
@@ -95,7 +95,11 @@ The always-on guests take about 54 GiB of 64. One on-demand guest fits beside th
 | DC6 | The off-box copy | PBS backs up every guest nightly to the HDD, for fast restores. Off the box, restic copies database dumps and durable volumes from the `x870e` guest to an object-storage bucket the box can write to but not delete from: ADR 0020's backups bucket, or another provider. PBS's own S3 backend replaces restic once Proxmox takes it out of technology preview | A second PBS at another site, which needs a second machine; or no off-box copy, ADR 0023's status quo | ADR 0003 rule 3 places durable data only on a node whose `backup:` names an off-box target, and `nodes:` expects restic. The HDD is in the same box. PBS 4's S3 datastore is still labelled a technology preview |
 | DC7 | The package repository | The no-subscription repository: the same AGPLv3 code, without the enterprise repository | A Community subscription, for the enterprise repository | One node, a homelab cadence, and updates applied by hand in a window. A subscription can be added later without reinstalling |
 
+The maintainer decides these in [#189](https://github.com/bash-365/bashos/issues/189), which drafts ADR 0007.
+
 ## Phase 0: decide and rehearse
+
+Tracked in [#182](https://github.com/bash-365/bashos/issues/182).
 
 Nothing on the machine changes in this phase.
 
@@ -114,6 +118,8 @@ Nothing on the machine changes in this phase.
 **Done when:** the decisions are recorded, `machine check` passes for Proxmox, the unattended install and the OpenTofu apply both pass in QEMU, and the IOMMU groups are recorded.
 
 ## Phase 1: back up and prove the way back
+
+Tracked in [#183](https://github.com/bash-365/bashos/issues/183).
 
 Everything on the box is copied before anything is installed, and the copy is proved by restoring from it. SteamOS keeps working throughout.
 
@@ -134,6 +140,8 @@ Everything on the box is copied before anything is installed, and the copy is pr
 
 ## Phase 2: install the hypervisor
 
+Tracked in [#184](https://github.com/bash-365/bashos/issues/184).
+
 The maintainer's deploy step.
 
 1. Set the firmware from the Phase 0 checklist.
@@ -153,6 +161,8 @@ The maintainer's deploy step.
 **Done when:** Proxmox VE is up, updated and hardened, `xe` is reachable only as designed, and SteamOS still boots from F8.
 
 ## Phase 3: foundations as code
+
+Tracked in [#185](https://github.com/bash-365/bashos/issues/185).
 
 1. **`infra/proxmox` in the hub**, written and rehearsed in Phase 0, now applied to the live host. OpenTofu with `bpg/proxmox`, signed in with the `tofu` token from outside the repository. State lives in `~/.local/state/bamr87-infra/`, like the hub's other modules. `tools/dash infra plan proxmox` and `apply --yes` behave like `infra/node`. CI runs `fmt` and `validate` only.
 2. The module declares:
@@ -178,6 +188,8 @@ The maintainer's deploy step.
 
 ## Phase 4: move bash-365's workloads
 
+Tracked in [#186](https://github.com/bash-365/bashos/issues/186).
+
 The cutover. Only one copy is primary at a time. Once the guests run, the SteamOS side's containers become a frozen fallback, with their autostart disabled, and are never started beside the guests.
 
 1. **`x870e`.**
@@ -196,6 +208,8 @@ The cutover. Only one copy is primary at a time. Once the guests run, the SteamO
 **Done when:** the core has run on the `x870e` guest for 7 days with PBS green, and no client of the stores was reconfigured beyond the SSH alias.
 
 ## Phase 5: the GPU
+
+Tracked in [#187](https://github.com/bash-365/bashos/issues/187).
 
 DC2's local models, and SteamOS as a guest.
 
@@ -217,6 +231,8 @@ DC2's local models, and SteamOS as a guest.
 **Done when:** the local model answers from `ai` on the GPU, and either `xe mode game` works 10 times out of 10 or the reboot path is tested and documented.
 
 ## Phase 6: the platform services
+
+Tracked in [#188](https://github.com/bash-365/bashos/issues/188).
 
 1. **`runner-*`.**
    - A template with the GitHub Actions runner, nested virtualization (`cpu: host`) and privileged Docker.
