@@ -44,5 +44,6 @@
 | Document | What it covers |
 | --- | --- |
 | [`docs/plans/amrchy-foundation.md`](plans/amrchy-foundation.md) | bashOS stops carrying its own operating-system machinery and becomes an Amrchy product: the framework owns the machine (install, packages, updates, migrations, desktop, agents), and bashOS ships its AI runtime, policy and surfaces through… |
+| [`docs/plans/proxmox-datacenter.md`](plans/proxmox-datacenter.md) | The X870E becomes an always-on Proxmox VE hypervisor (open source, AGPLv3), and bash-365's private platform runs on it as guests that OpenTofu declares and Proxmox Backup Server backs up: the fleet's workload node, the session host… |
 
 <!-- AUTO:docs-index:end -->
