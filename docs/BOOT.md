@@ -39,6 +39,7 @@ bashos boot install [-n]         # the units on a machine without the OS layer (
 | `new-errors` | Error-line patterns not seen in the last 5 boots | warn |
 | `etc-dropped`, `etc-unprotected` | SteamOS only: `/etc` files the last update dropped, and changes the next one would drop (on no keep-list) | high, warn |
 | `os-updated`, `bios-changed`, `coredumps` | What changed since the last boot; crash dumps since boot | info, warn |
+| `check-failed` | A check broke on this boot's data. The other checks still run and the capture is still written; the trace is in `journalctl --user -u bashos-boot-review -b` | warn |
 
 A capture is a folder, `~/.local/share/bashos/boot/boots/<date>-<boot id>/`:
 

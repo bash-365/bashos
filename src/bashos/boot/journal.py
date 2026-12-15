@@ -115,22 +115,39 @@ FIELDS = ["MESSAGE", "PRIORITY", "SYSLOG_IDENTIFIER", "_COMM", "_SYSTEMD_UNIT", 
           "USER_UNIT", "_TRANSPORT", "_SOURCE_MONOTONIC_TIMESTAMP", "CONTAINER_NAME"]
 
 
+def text(v) -> str:
+    """A journal field as text. `journalctl -o json` prints a value that isn't printable UTF-8 as a list of bytes, a
+    field the entry carries more than once as a list of its values (the first is kept), and one over 4 KiB as null."""
+    if isinstance(v, list):
+        if all(isinstance(b, int) for b in v):
+            return bytes(b for b in v if 0 <= b < 256).decode(errors="replace")
+        return text(v[0])
+    return "" if v is None else str(v)
+
+
+def number(v, default: int = 0) -> int:
+    s = text(v)
+    return int(s) if s.isascii() and s.isdigit() else default
+
+
 def parse_entry(j: dict) -> dict:
-    """One `journalctl -o json` record as an entry. Kernel lines carry their own timestamp: the journal stamps the
-    early ones with its own start, tens of seconds late."""
-    msg = j.get("MESSAGE")
-    if isinstance(msg, list):
-        msg = bytes(b for b in msg if isinstance(b, int)).decode(errors="replace")
-    kernel = j.get("_TRANSPORT") == "kernel"
-    mono = int(j.get("__MONOTONIC_TIMESTAMP") or 0)
-    if kernel and str(j.get("_SOURCE_MONOTONIC_TIMESTAMP", "")).isdigit():
-        mono = int(j["_SOURCE_MONOTONIC_TIMESTAMP"])
+    """One `journalctl -o json` record as an entry, every field a string. Kernel lines carry their own timestamp: the
+    journal stamps the early ones with its own start, tens of seconds late."""
+    f = {k: text(j.get(k)) for k in FIELDS}
+    kernel = f["_TRANSPORT"] == "kernel"
+    msg = f["MESSAGE"].rstrip()
+    if kernel and f["SYSLOG_IDENTIFIER"] not in ("", "kernel"):
+        # A userspace write to /dev/kmsg (the firmware guard's refusal, early systemd): journald moves its "tag:"
+        # prefix into SYSLOG_IDENTIFIER. Put it back, so the line reads as dmesg shows it.
+        msg = f"{f['SYSLOG_IDENTIFIER']}: {msg}"
+    mono = number(j.get("__MONOTONIC_TIMESTAMP"))
+    if kernel and number(f["_SOURCE_MONOTONIC_TIMESTAMP"], -1) >= 0:
+        mono = number(f["_SOURCE_MONOTONIC_TIMESTAMP"])
     return {
-        "t": mono / 1e6, "rt": int(j.get("__REALTIME_TIMESTAMP") or 0) / 1e6, "prio": int(j.get("PRIORITY", 6)),
-        "ident": "kernel" if kernel else (j.get("CONTAINER_NAME") or j.get("SYSLOG_IDENTIFIER") or j.get("_COMM") or "?"),
-        "container": bool(j.get("CONTAINER_NAME")), "kernel": kernel, "msg": (msg or "").rstrip(),
-        "unit": j.get("UNIT") or "", "user_unit": j.get("USER_UNIT") or "",
-        "src_unit": j.get("_SYSTEMD_USER_UNIT") or j.get("_SYSTEMD_UNIT") or "",
+        "t": mono / 1e6, "rt": number(j.get("__REALTIME_TIMESTAMP")) / 1e6, "prio": number(f["PRIORITY"], 6),
+        "ident": "kernel" if kernel else (f["CONTAINER_NAME"] or f["SYSLOG_IDENTIFIER"] or f["_COMM"] or "?"),
+        "container": bool(f["CONTAINER_NAME"]), "kernel": kernel, "msg": msg,
+        "unit": f["UNIT"], "user_unit": f["USER_UNIT"], "src_unit": f["_SYSTEMD_USER_UNIT"] or f["_SYSTEMD_UNIT"],
     }
 
 
@@ -142,9 +159,11 @@ def journal(boot: str, until: float | None) -> list[dict]:
     entries = []
     for line in run(args, timeout=300).splitlines():
         try:
-            entries.append(parse_entry(json.loads(line)))
-        except (json.JSONDecodeError, ValueError):
+            j = json.loads(line)
+        except json.JSONDecodeError:
             continue
+        if isinstance(j, dict):
+            entries.append(parse_entry(j))
     entries.sort(key=lambda e: e["t"])
     return entries
 

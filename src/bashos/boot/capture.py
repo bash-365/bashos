@@ -18,7 +18,9 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import time
+import traceback
 from datetime import datetime
 from pathlib import Path
 
@@ -36,7 +38,7 @@ def boot_dirs() -> list[Path]:
 
 def pick(arg: str | None) -> Path | None:
     """A capture: the latest, N boots back (0 = latest), or by boot id prefix."""
-    dirs = boot_dirs()
+    dirs = [d for d in boot_dirs() if (d / "summary.json").exists()]   # complete ones: a crash can leave a stub
     if not dirs:
         return None
     if arg is None:
@@ -64,7 +66,7 @@ def capture(force: bool = False, alert: bool = True, cfg: dict | None = None) ->
     d = boots_dir() / f"{stamp}-{info['boot_id'][:8]}"
     state_file = config.state_dir() / "state.json"
     state = journal.load_json(state_file)
-    if d.exists() and not force:
+    if (d / "summary.json").exists() and not force:
         print(f"this boot is already captured: {d} (--force to redo it)")
         return 0
     first_capture = info["boot_id"] not in state.get("alerted", [])
@@ -78,26 +80,43 @@ def capture(force: bool = False, alert: bool = True, cfg: dict | None = None) ->
     journal.save_xz(d / "kernel.txt.xz", [e for e in entries if e["kernel"]])
 
     t = journal.timing()
+    broken: list[dict] = []
+
+    def check(fn, *args, empty=()):
+        """One check. One that breaks on something unforeseen costs its own findings, never the capture: the rest
+        still runs, summary.json is still written, and the boot screen still opens."""
+        try:
+            return fn(*args)
+        except Exception as e:   # anything: the capture runs unattended, once per boot
+            where = traceback.extract_tb(e.__traceback__)[-1]
+            traceback.print_exc(file=sys.stderr)   # the whole trace, into the service's journal
+            broken.append(checks.finding(
+                "warn", "check-failed", f"The {fn.__name__.removeprefix('check_')} check failed: {type(e).__name__}",
+                f"{str(e)[:200]} (at {Path(where.filename).name}:{where.lineno}). The report is missing what it "
+                "would have found; journalctl --user -u bashos-boot-review -b has the trace."))
+            return empty or []
+
     findings: list[dict] = []
-    f, usual, gaps = checks.check_timing(t, hist, th, entries)
+    f, usual, gaps = check(checks.check_timing, t, hist, th, entries, empty=([], {}, []))
     findings += f
-    findings += checks.check_kernel(entries, cfg)
-    f, errs, floods = checks.check_journal(entries, cfg, hist)
+    findings += check(checks.check_kernel, entries, cfg)
+    f, errs, floods = check(checks.check_journal, entries, cfg, hist, empty=([], {}, {}))
     findings += f
-    findings += checks.check_journal_reach(cfg, journal.journal_oldest())
-    f, loops = checks.check_loops(entries, cfg)
+    findings += check(checks.check_journal_reach, cfg, journal.journal_oldest())
+    f, loops = check(checks.check_loops, entries, cfg, empty=([], []))
     findings += f
-    findings += checks.check_units(cfg)
-    findings += checks.check_expected(cfg)
+    findings += check(checks.check_units, cfg)
+    findings += check(checks.check_expected, cfg)
     boots = journal.list_boots()
-    f, prev, prev_text = checks.check_previous(hist, boots, th, journal.wtmp_previous())
+    f, prev, prev_text = check(checks.check_previous, hist, boots, th, journal.wtmp_previous(), empty=([], {}, ""))
     findings += f
-    findings += checks.check_archive(boots, cfg)
+    findings += check(checks.check_archive, boots, cfg)
     (d / "previous-end.txt").write_text(prev_text)
-    findings += checks.check_os(info, hist)
-    f, etc = checks.check_etc(cfg, state, info["os_id"])
+    findings += check(checks.check_os, info, hist)
+    f, etc = check(checks.check_etc, cfg, state, info["os_id"], empty=([], {"dropped": [], "unprotected": []}))
     findings += f
-    findings += checks.check_coredumps(info["boot_time"])
+    findings += check(checks.check_coredumps, info["boot_time"])
+    findings += broken
     findings.sort(key=lambda x: -rank(x["severity"]))
 
     sections = (("systemd-analyze", ["systemd-analyze"]),

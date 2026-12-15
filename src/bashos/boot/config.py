@@ -53,6 +53,8 @@ HINTS: dict[str, str] = {
     "usb-reset-loop": "A driver keeps resetting a USB device, usually for missing firmware: see the "
                       "kernel log in bashos boot dir",
     "gpu-fault": "GPU faults at boot: journalctl -k -b | grep -i amdgpu",
+    "check-failed": "A boot check broke: journalctl --user -u bashos-boot-review -b has the trace; "
+                    "report it as a bashos bug",
     "failed-unit": "A unit failed: systemctl [--user] status <unit>; journalctl [--user] -u <unit> -b",
     "restart-loop": "A unit keeps restarting: journalctl [--user] -u <unit> -b",
     "not-mounted": "A drive isn't mounted: findmnt <path>; lsblk -f",

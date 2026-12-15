@@ -18,7 +18,9 @@ from .journal import ago, fmt_s
 KEEP_LISTS_STOCK = "/usr/lib/rauc/atomic-update-keep.conf"
 KEEP_LISTS_LOCAL = "/etc/atomic-update.conf.d/*.conf"
 ETC_UPPER, ETC_PREVIOUS = Path("/var/lib/overlays/etc/upper"), Path("/etc/previous")
-GUARD_RE = re.compile(r"bashos-firmware-guard: not loading (\S+)")
+# the guard's refusal as dmesg shows it; journal.parse_entry puts back the tag journald splits off. Module names
+# as os/install/system.sh accepts them, so the colon after the name stays out.
+GUARD_RE = re.compile(r"bashos-firmware-guard: not loading ([A-Za-z0-9_-]+)")
 
 
 def finding(severity: str, rule: str, title: str, detail: str = "") -> dict:

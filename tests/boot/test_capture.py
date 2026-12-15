@@ -8,7 +8,7 @@ import os
 
 import pytest
 
-from bashos.boot import capture, config, install, inventory, journal, summary
+from bashos.boot import capture, checks, config, install, inventory, journal, summary
 from bashos.boot.__main__ import main
 
 BOOT_TIME = 1_797_200_000
@@ -40,6 +40,9 @@ def machine(tmp_path, monkeypatch):
     monkeypatch.setattr(journal, "wtmp_previous", lambda: (True, None, "reboot ..."))
     monkeypatch.setattr(journal, "journal_oldest", lambda: None)
     monkeypatch.setattr(inventory, "document", lambda cfg, root=None, home=None: "# Startup: steamdeck\n")
+    # the fake boot is SteamOS: keep check_etc off this machine's own /etc overlay (on a Steam Deck it has one)
+    monkeypatch.setattr(checks, "ETC_UPPER", tmp_path / "etc-upper")
+    monkeypatch.setattr(checks, "ETC_PREVIOUS", tmp_path / "etc-previous")
     return tmp_path
 
 
@@ -58,6 +61,31 @@ def test_a_capture_writes_up_the_boot_once(machine, capsys):
     capsys.readouterr()
     assert capture.capture(alert=False) == 0 and "already captured" in capsys.readouterr().out
     assert capture.capture(force=True, alert=False) == 0
+
+
+def test_a_check_that_breaks_costs_only_its_own_findings(machine, monkeypatch, capsys):
+    def check_loops(entries, cfg):
+        raise TypeError("unhashable type: 'list'")
+    monkeypatch.setattr(checks, "check_loops", check_loops)
+    assert capture.capture(alert=False) == 0
+    s = json.loads((capture.this_boot(BOOT_ID) / "summary.json").read_text())
+    failed = next(f for f in s["findings"] if f["rule"] == "check-failed")
+    assert failed["severity"] == "warn" and failed["title"] == "The loops check failed: TypeError"
+    assert "unhashable type" in failed["detail"] and "test_capture.py:" in failed["detail"]
+    assert "slow-kernel" in [f["rule"] for f in s["findings"]] and s["loops"] == []
+    assert "Traceback" in capsys.readouterr().err
+
+
+def test_a_capture_cut_short_is_neither_shown_nor_treated_as_done(machine, capsys):
+    capture.capture(alert=False)
+    done = capture.this_boot(BOOT_ID)
+    stub = done.parent / "29991231-2359-deadbeef"   # newer, and without summary.json: a capture that died midway
+    stub.mkdir()
+    assert capture.pick(None) == done and capture.pick("dead") is None
+    (done / "summary.json").unlink()
+    capsys.readouterr()
+    assert capture.capture(alert=False) == 0 and "already captured" not in capsys.readouterr().out
+    assert (done / "summary.json").exists()
 
 
 def test_an_alert_goes_to_the_configured_command(machine, monkeypatch):

@@ -6,7 +6,7 @@ import ast
 import sys
 from pathlib import Path
 
-from bashos.boot import checks, config
+from bashos.boot import checks, config, journal
 
 BOOT = Path(__file__).resolve().parents[2] / "src/bashos/boot"
 
@@ -83,11 +83,49 @@ def test_missing_firmware_is_high_unless_known_harmless():
     assert "rtl8127a" not in fw["title"]
 
 
+GUARD_LINE = "bashos-firmware-guard: not loading btusb: mediatek/mt7927/BT_RAM_CODE_MT6639_2_1_hdr.bin is not loadable"
+
+
 def test_a_firmware_guard_refusal_is_reported():
-    line = "bashos-firmware-guard: not loading btusb: mediatek/mt7927/BT_RAM_CODE_MT6639_2_1_hdr.bin is not loadable"
-    f = checks.check_kernel([e(5.0, line, kernel=True)], cfg())
+    f = checks.check_kernel([e(5.0, GUARD_LINE, kernel=True)], cfg())
     guard = next(x for x in f if x["rule"] == "firmware-guard")
-    assert guard["severity"] == "high" and "btusb" in guard["title"]
+    assert guard["severity"] == "high" and guard["title"] == "Not loaded for missing firmware: btusb"
+
+
+def record(**fields) -> dict:
+    """A `journalctl -o json` record, as the journal prints it."""
+    return {"__MONOTONIC_TIMESTAMP": "5000000", "__REALTIME_TIMESTAMP": "1797000005000000", "PRIORITY": "6"} | fields
+
+
+def test_a_guard_refusal_is_found_as_the_journal_stores_it():
+    # A write to /dev/kmsg from userspace: journald moves the "tag:" prefix into SYSLOG_IDENTIFIER.
+    rec = record(_TRANSPORT="kernel", SYSLOG_IDENTIFIER="bashos-firmware-guard", PRIORITY="4",
+                 MESSAGE=GUARD_LINE.removeprefix("bashos-firmware-guard: "))
+    entry = journal.parse_entry(rec)
+    assert entry["kernel"] and entry["msg"] == GUARD_LINE and journal.line(entry).endswith(f"kernel: {GUARD_LINE}")
+    f = checks.check_kernel([entry], cfg())
+    assert next(x for x in f if x["rule"] == "firmware-guard")["title"] == "Not loaded for missing firmware: btusb"
+    # the kernel's own lines keep their text
+    own = record(_TRANSPORT="kernel", SYSLOG_IDENTIFIER="kernel", MESSAGE="usb 1-6: new full-speed USB device")
+    assert journal.parse_entry(own)["msg"] == "usb 1-6: new full-speed USB device"
+
+
+def test_odd_journal_fields_parse_to_text_and_the_checks_take_them():
+    # journalctl -o json: a byte list for a value that isn't printable UTF-8, a list for a field set twice (logger
+    # --journald lets any process do that), null for a value over 4 KiB.
+    restart = list(b"Scheduled restart job, restart counter is at 3.")
+    entries = [journal.parse_entry(record(
+        __MONOTONIC_TIMESTAMP=str(int((130 + i * 20) * 1e6)), MESSAGE=restart, PRIORITY=["3", "6"],
+        SYSLOG_IDENTIFIER=["systemd", "spoof"], UNIT=["bad.service", "bad.service"], _SYSTEMD_UNIT=list(b"init.scope")))
+        for i in range(6)]
+    entries.append(journal.parse_entry(record(MESSAGE=None, PRIORITY=None, _COMM=list(b"app\xff"), USER_UNIT=[])))
+    for x in entries:
+        assert all(isinstance(x[k], str) for k in ("ident", "msg", "unit", "user_unit", "src_unit"))
+    assert entries[0]["ident"] == "systemd" and entries[0]["unit"] == "bad.service" and entries[0]["prio"] == 3
+    assert entries[-1]["msg"] == "" and entries[-1]["prio"] == 6 and entries[-1]["ident"] == "app\ufffd"
+    f, _, _ = checks.check_journal(entries, cfg(), [])
+    loops, _ = checks.check_loops(entries, cfg())
+    assert "System unit bad.service restarted 6 times" in [x["title"] for x in loops]
 
 
 def test_a_silent_usb_port_and_a_usb_reset_loop():
