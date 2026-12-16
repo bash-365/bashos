@@ -5,7 +5,7 @@
 #   xe dash [--rebuild|--kill|--gpu-tools]  live tmux dashboard on the box (xe-dash): F1 dash, F2 containers, F3 gpu, F4 gpu procs, F5 net
 #   xe wake | status      power it on (WoL) / reachability + health verdicts
 #   xe health [--watch N|--stack]  health verdicts (xe-health)
-#   xe boot [N|show|list|--screen] the last boot: findings, timing + a health check now (boot-review); --screen reopens
+#   xe boot [N|show|list|doc|--screen] the last boot: findings, timing + a health check now (bashos boot); --screen reopens
 #                         it and the monitors on the box's display (Firefox tabs, twindash UI), as after every boot
 #   xe apps [--watch N|--json]     what the containers are doing: cpu/mem/net/logs + each app's own numbers
 #   xe metrics up|down|status|logs|purge   the twindash stack (prometheus :9091 + grafana :3003); up = twindash deploy
@@ -108,11 +108,12 @@ s.sendto(b"\xff" * 6 + bytes.fromhex("b082e2a95fc6") * 16, ("192.168.7.255", 9))
       if [[ $1 == up ]]; then twindash deploy x870e
       else _xe_tty "cd ~/.local/share/twindash && python3 -m twindash ${(j: :)${(qq)@}}"; fi ;;
     twin)       twindash tui x870e "$@" ;;
-    boot)       # boot-review on the box: captured 4 min into each boot; boot-screen.service shows it on its display
+    boot)       # `bashos boot` on the box (docs/BOOT.md in bashos); boot-review is the older tool it replaced
+      local bb='b=~/bashos/bin/bashos; [ -x "$b" ] && set -- "$b" boot || set -- ~/.local/bin/boot-review; "$@"'
       case $1 in
-        --screen)       command ssh x870e '~/.local/bin/boot-review screen --force --no-wait' ;;
-        show|list|dir)  _xe_tty "~/.local/bin/boot-review ${(j: :)${(qq)@}}" ;;
-        *)              _xe_tty "COLUMNS=$COLUMNS ~/.local/bin/boot-review summary ${(j: :)${(qq)@}}" ;;
+        --screen)       command ssh x870e "$bb screen --force --no-wait" ;;
+        show|list|dir|doc) _xe_tty "$bb ${(j: :)${(qq)@}}" ;;
+        *)              _xe_tty "export COLUMNS=$COLUMNS; $bb summary ${(j: :)${(qq)@}}" ;;
       esac ;;
     ps)     command ssh x870e "podman ps -a --sort names --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'" ;;
     sh)
@@ -302,7 +303,7 @@ _xe() {
         net)     compadd -- --watch --top ;;
         metrics) compadd up down status logs purge ;;
         twin)    compadd -- --rebuild --kill --local ;;
-        boot)    compadd -- show list dir --screen ;;
+        boot)    compadd -- show list dir doc --screen ;;
         triage)  compadd top status alerts patterns show judge mute unmute ack selftest test-alert install ;;
         alerts)  compadd -- --install --uninstall --status --test --since --min ;;
         journal) compadd -- --top ;;

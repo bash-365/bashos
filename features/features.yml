@@ -413,3 +413,12 @@ features:
     surface: cli
     link: "src/bashos/opencode/fallback.py"
     docs: "docs/OPENCODE.md"
+  - id: BASHOS-046
+    title: "Boot review and the boot screen"
+    description: "bashos boot: each boot captured a few minutes in (the journal from power-on saved before rotation, checked for slow phases, missing firmware, silent USB devices, retry and restart loops, failed units, ordering cycles, journal floods and unclean shutdowns, written up as report.md, summary.json and startup.md, one alert per boot), a one-screen summary with a health check made now, the boot report and the machine's monitors opened on its display after boot (KDE Plasma and Hyprland placement), a generated inventory of what starts at boot, and firmware guards that keep a driver from wedging its device on a missing file. Machine specifics live in ~/.config/bashos/boot.toml; installed by the OS layer's boot phase or, without it, by bashos boot install."
+    implemented: true
+    status: shipped
+    prd: [TBD]
+    surface: cli
+    link: "src/bashos/boot/"
+    docs: "docs/BOOT.md"

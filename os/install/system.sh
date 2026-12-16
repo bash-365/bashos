@@ -98,6 +98,38 @@ EOF
   fi
 }
 
+# Firmware guards (BASHOS_FIRMWARE_GUARDS): a driver that keeps retrying a missing firmware file can wedge its
+# device until standby power is cut (the MT7927's Bluetooth, docs/BOOT.md). A guarded module loads only when its
+# file can be loaded; otherwise the refusal goes to the kernel log, where `bashos boot` reports it.
+OS_GUARD_FILE=/etc/modprobe.d/bashos-firmware-guard.conf
+os_firmware_guards() {
+  local pair mod fw pairs=()
+  for pair in ${BASHOS_FIRMWARE_GUARDS:-}; do
+    mod=${pair%%=*} fw=${pair#*=}
+    if [[ $pair == *=* && $mod =~ ^[A-Za-z0-9_-]+$ && $fw =~ ^[A-Za-z0-9_./+-]+$ ]]; then
+      pairs+=("$mod" "$fw")
+    else
+      os_warn "BASHOS_FIRMWARE_GUARDS: skipped '$pair' (expected module=firmware/path)"
+    fi
+  done
+  if ((${#pairs[@]} == 0)); then
+    [[ -e $(os_path "$OS_GUARD_FILE") ]] || return 0
+    os_root rm -f "$(os_path "$OS_GUARD_FILE")"
+    os_dry || os_ok "removed $OS_GUARD_FILE (BASHOS_FIRMWARE_GUARDS is empty)"
+    return 0
+  fi
+  {
+    printf '# bashOS firmware guards (BASHOS_FIRMWARE_GUARDS in /etc/bashos/os.conf), written by bashos os install.\n'
+    printf '# Each module loads only when its firmware can be loaded; otherwise the refusal goes to the kernel log.\n'
+    set -- "${pairs[@]}"
+    while (($#)); do
+      # shellcheck disable=SC2016  # $f, $p, $d and $CMDLINE_OPTS are for the shell modprobe runs this in
+      printf 'install %s f=%s; p=$(cat /sys/module/firmware_class/parameters/path 2>/dev/null); for d in "$p" /lib/firmware/updates /lib/firmware; do for x in "" .zst .xz; do [ -n "$d" ] && [ -e "$d/$f$x" ] && exec /sbin/modprobe --ignore-install %s $CMDLINE_OPTS; done; done; echo "bashos-firmware-guard: not loading %s: $f is not loadable" > /dev/kmsg; exit 1\n' "$1" "$2" "$1" "$1"
+      shift 2
+    done
+  } | os_write_file "$OS_GUARD_FILE"
+}
+
 # The daily engine update (BASHOS_ENGINE_UPDATE): OpenCode's latest release, verified first.
 os_engine_timer() {
   if [[ ${BASHOS_ENGINE_UPDATE:-daily} == off ]]; then
@@ -142,12 +174,15 @@ phase_system() {
   fi
   os_never_sleep
   os_units
+  os_firmware_guards
   os_engine_timer
   if os_image; then
     # The user does not exist yet: bashos-provision creates them at first boot, then writes
     # their autologin and linger. Every user's manager starts the harness and the heal timer.
     os_systemctl enable bashos-provision.service
     os_user_systemctl root enable bashos-harness.service bashos-heal.timer
+    [[ ${BASHOS_BOOT:-on} == off ]] || os_user_systemctl root enable bashos-boot-review.timer
+    [[ ${BASHOS_BOOT:-on} != on ]] || os_user_systemctl root enable bashos-boot-screen.service
     return 0
   fi
   os_console_login "$OS_USER"

@@ -130,6 +130,22 @@ cmd_status() {
   else
     verdict WARN heal "bashos-heal.timer inactive (systemctl --user enable --now bashos-heal.timer)"
   fi
+  local summary="$HOME/.local/share/bashos/boot/latest/summary.json" hi wa
+  if [[ ${BASHOS_BOOT:-on} == off ]]; then
+    verdict " OK " boot "off (BASHOS_BOOT=off)"
+  elif ! systemctl --user is-enabled --quiet bashos-boot-review.timer 2>/dev/null; then
+    verdict WARN boot "bashos-boot-review.timer not enabled (bashos os install --only boot)"
+  elif [[ ! -f $summary ]]; then
+    verdict " OK " boot "no boot captured yet: the first capture is 4 min into the next boot"
+  else
+    hi=$(grep -oE '"(high|critical)": [0-9]+' "$summary" | awk '{n += $2} END {print n + 0}')
+    wa=$(grep -oE '"warn": [0-9]+' "$summary" | awk '{print $2; exit}')
+    if ((hi)); then
+      verdict WARN boot "the last boot has $hi high and ${wa:-0} warn finding(s) — bashos boot summary"
+    else
+      verdict " OK " boot "the last boot: ${wa:-0} warn finding(s) — bashos boot summary"
+    fi
+  fi
   if [[ -f /var/lib/bashos/provisioned ]]; then
     verdict " OK " provision "first boot done $(cat /var/lib/bashos/provisioned)"
   elif [[ -f /var/lib/bashos/firstboot-failed ]]; then
@@ -253,9 +269,11 @@ cmd_uninstall() {
   done
   os_step "user"
   if ! os_dry; then
-    systemctl --user disable --now bashos-harness.service bashos-heal.timer 2>/dev/null || true
+    systemctl --user disable --now bashos-harness.service bashos-heal.timer bashos-boot-review.timer \
+      bashos-boot-screen.service 2>/dev/null || true
   else
-    os_run systemctl --user disable --now bashos-harness.service bashos-heal.timer
+    os_run systemctl --user disable --now bashos-harness.service bashos-heal.timer bashos-boot-review.timer \
+      bashos-boot-screen.service
   fi
   for f in .zprofile .bash_profile .profile .zshrc .bashrc .tmux.conf; do
     os_block_drop "$HOME/$f"
@@ -274,7 +292,8 @@ cmd_uninstall() {
   for f in "$(os_path /usr/local/lib/systemd)"/{system,user}/bashos-* \
     "$(os_path /etc/systemd/system/getty@tty1.service.d/bashos-autologin.conf)" \
     "$(os_path /etc/systemd/logind.conf.d/bashos-no-sleep.conf)" \
-    "$(os_path /etc/udev/rules.d/90-bashos-console-rotate.rules)"; do
+    "$(os_path /etc/udev/rules.d/90-bashos-console-rotate.rules)" \
+    "$(os_path /etc/modprobe.d/bashos-firmware-guard.conf)"; do
     [[ -e $f ]] && os_root rm -f "$f"
   done
   os_systemd_live && os_root systemctl daemon-reload
@@ -282,7 +301,7 @@ cmd_uninstall() {
     os_root rm -rf "$(os_path "$BASHOS_OS_PATH")" "$(os_path /etc/bashos)" "$(os_path "$OS_ENGINE_HOME")" \
       "$(os_path "$OS_ENGINE_STATE")"
   fi
-  os_log "kept: the hub checkout, linger, masked sleep targets$( ((purge)) || printf ', %s, /etc/bashos and the engine in %s (--purge removes them)' "$BASHOS_OS_PATH" "$OS_ENGINE_HOME")"
+  os_log "kept: the hub checkout, ~/.config/bashos, the boot captures, linger, masked sleep targets$( ((purge)) || printf ', %s, /etc/bashos and the engine in %s (--purge removes them)' "$BASHOS_OS_PATH" "$OS_ENGINE_HOME")"
   os_dry && printf '\n%sdry run: nothing was changed%s\n' "$_os_b" "$_os_0"
   return 0
 }

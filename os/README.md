@@ -28,12 +28,13 @@ On a fresh Debian 13 box with nothing checked out, the one-liner clones into `/o
 | --- | --- |
 | `os.sh` | The dispatch table: `install`, `update`, `migrate`, `status`, `harness`, `console`, `heal`, `uninstall`, `amrchy`, `iso`, `image`, `version` |
 | `install.sh` | The phase runner; `--dry-run`, `--image`, `--user-only`, `--system-only`, `--only`/`--skip PHASE`, `--root DIR` |
-| `install/*.sh` | One phase each: `preflight`, `packages`, `runtime`, `system` (root) · `console`, `harness`, `finish` (the user) |
+| `install/*.sh` | One phase each: `preflight`, `packages`, `runtime`, `system` (root) · `console`, `harness`, `boot`, `finish` (the user) |
 | `install/engine.sh` | OpenCode as a managed dependency: npm's latest release, fetched from the registry and sha512-checked, verified with `bashos opencode verify`, promoted atomically, updated daily (`bashos os engine …`, `bashos-engine-update.timer`) |
 | `lib.sh` | Every helper that changes the machine — and the three switches they all obey: `BASHOS_OS_DRY_RUN`, `BASHOS_OS_ROOT` (a fake root), `BASHOS_OS_IMAGE` |
 | `packages/*.list`, `packages/arch/*.list` | Debian and Arch (Amrchy) package names per concern, chosen by the machine's base (`os_base`); a trailing `cmd:NAME` skips the line when `NAME` is already installed — on PATH or in the person's own tool directories (fnm's Node, `~/.local/bin`; `os_user_bins`) |
 | `config/os.conf` | The shipped defaults, copied once to `/etc/bashos/os.conf` |
 | `config/tmux.conf` | tmux defaults, sourced first from `~/.tmux.conf` |
+| `config/boot.toml` | `bashos boot`'s settings, copied once to `~/.config/bashos/boot.toml` by the `boot` phase ([docs/BOOT.md](../docs/BOOT.md)) |
 | `bin/bashos-console` | tty1 → kiosk or Linux console → the shared tmux session; `--attach` (ssh), `--heal` (the timer), `--kiosk` (inside cage: turn the outputs per `BASHOS_CONSOLE_ROTATE`, start `wayvnc` on loopback per `BASHOS_CONSOLE_VNC`, then `foot`) |
 | `bin/bashos-harness` | Runs the hub's Harness Console (`native` / `compose` / `off`); `--print` shows the command |
 | `bin/bashos-provision` | The Debian image's first boot: the user, hostname, keys and user phases, from a `BASHOS-SEED` drive or tty1 |
@@ -41,7 +42,7 @@ On a fresh Debian 13 box with nothing checked out, the one-liner clones into `/o
 | `amrchy/layer/` | bashOS as an Amrchy layer: `system.sh` runs in the installer, offline, and arms `bashos-firstboot` ([amrchy/docs/layers.md](../amrchy/docs/layers.md)) |
 | `amrchy/sync.sh` | `bashos os amrchy status / pull / push`: `amrchy/` kept in step with bamr87/amrchy (a squashed git subtree) |
 | `iso/` | `build.sh` (the bashOS ISO with Omarchy's builder at the commits `iso.conf` pins), `seed.sh` (the `cidata` drive for an unattended install), `test.sh` (that install in a KVM VM, checked through first boot; the `os-iso` workflow runs build and test) |
-| `systemd/` | `bashos-provision.service`, `bashos-firstboot.service`, `bashos-engine-update.{service,timer}` (system) · `bashos-harness.service`, `bashos-heal.{service,timer}` (user) |
+| `systemd/` | `bashos-provision.service`, `bashos-firstboot.service`, `bashos-engine-update.{service,timer}` (system) · `bashos-harness.service`, `bashos-heal.{service,timer}`, `bashos-boot-review.{service,timer}`, `bashos-boot-screen.service` (user) |
 | `migrations/` | One-shot `<timestamp>.sh` scripts for existing installs ([README](migrations/README.md)) |
 | `image/` | The Debian mkosi image definition, its build wrapper and boot test ([README](image/README.md)); no new work (ADR 0005) |
 | `tests/` | The offline suite: fake root, throwaway `$HOME`, no sudo/apt/systemctl/network |

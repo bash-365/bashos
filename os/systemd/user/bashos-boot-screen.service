@@ -1,0 +1,20 @@
+# After boot, in a graphical session: the windows ~/.config/bashos/boot.toml names (monitors, terminals, apps),
+# then the boot report on top (docs/BOOT.md). Once per boot; again by hand: bashos boot screen --force.
+# No After=graphical-session.target: the target already orders itself after what it wants, and both together
+# are an ordering cycle; the screen waits for the desktop itself. Steam's Game Mode or a console has no desktop
+# to open windows in, and it exits.
+[Unit]
+Description=bashos boot: the boot report and the monitors on the screen after boot
+PartOf=graphical-session.target
+ConditionEnvironment=|WAYLAND_DISPLAY
+ConditionEnvironment=|DISPLAY
+
+[Service]
+Type=exec
+ExecStart=/usr/local/bin/bashos boot screen
+Nice=5
+SyslogIdentifier=bashos-boot
+Environment=LANG=C.UTF-8 PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=graphical-session.target

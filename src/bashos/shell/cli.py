@@ -10,6 +10,7 @@
     bashos doctor              auth + environment checks
     bashos opencode …          the engine: sync · status · auth · serve
     bashos chui …              the macOS terminal environment: install · configure · check
+    bashos boot …              boot review and the boot screen: summary · show · list · doc
 """
 
 from __future__ import annotations
@@ -466,6 +467,19 @@ def os_layer(ctx: typer.Context) -> None:
         raise typer.Exit(1)
     # Plain shell that may ask for sudo: hand it the terminal and pass its exit code on.
     raise typer.Exit(subprocess.call([str(root / "os.sh"), *ctx.args]))
+
+
+@app.command(
+    "boot",
+    context_settings={"allow_extra_args": True, "ignore_unknown_options": True},
+    add_help_option=False,
+)
+def boot(ctx: typer.Context) -> None:
+    """Boot review and the boot screen: summary · show · list · capture · screen · doc (docs/BOOT.md)."""
+    # Standard library only, so bin/bashos runs the same module before any virtualenv exists (ADR 0006).
+    from ..boot.__main__ import main as boot_main
+
+    raise typer.Exit(boot_main(list(ctx.args)))
 
 
 @app.command("desktop")

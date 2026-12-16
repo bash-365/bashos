@@ -1,0 +1,13 @@
+# Started by bashos-boot-review.timer, so no [Install]. Nothing orders it against default.target, so it can't
+# join a boot-time ordering cycle.
+[Unit]
+Description=bashos boot: capture and check the start of this boot
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/bashos boot capture
+TimeoutStartSec=10min
+Nice=10
+IOSchedulingClass=idle
+SyslogIdentifier=bashos-boot
+Environment=LANG=C.UTF-8 PYTHONUNBUFFERED=1

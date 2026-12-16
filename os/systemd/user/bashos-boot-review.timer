@@ -1,0 +1,11 @@
+# bashos boot (docs/BOOT.md): capture and check each boot a few minutes in, once the session and its services
+# have settled, before journal rotation can drop the boot's start.
+[Unit]
+Description=bashos boot: capture this boot a few minutes in
+
+[Timer]
+OnStartupSec=4min
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target

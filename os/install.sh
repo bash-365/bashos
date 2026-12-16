@@ -12,6 +12,7 @@
 #   system     system  /etc/bashos, never-sleep, the systemd units, tty1 autologin, linger
 #   console    user    tty1 and ssh logins attach the shared tmux console; the tmux defaults
 #   harness    user    the bamr87 hub checkout and the Harness Console service
+#   boot       user    boot review and the boot screen: their units enabled, ~/.config/bashos/boot.toml once
 #   finish     user    the migration baseline and the summary
 #
 # Modes: the default runs every phase on this machine. --image runs the system phases inside an
@@ -29,7 +30,7 @@ usage: bashos os install [options]
 
   -n, --dry-run      print every change, make none
       --image        inside an image build (system phases only; nothing is started)
-      --user-only    only the user phases (console, harness, finish)
+      --user-only    only the user phases (console, harness, boot, finish)
       --system-only  only the system phases
       --user NAME    the machine's user (default: whoever ran sudo, else you)
       --only PHASE   run one phase (repeatable)
@@ -39,9 +40,9 @@ usage: bashos os install [options]
 EOF
 }
 
-PHASES=(preflight packages runtime system console harness finish)
+PHASES=(preflight packages runtime system console harness boot finish)
 declare -A SCOPE=([preflight]=system [packages]=system [runtime]=system [system]=system
-  [console]=user [harness]=user [finish]=user)
+  [console]=user [harness]=user [boot]=user [finish]=user)
 want_system=1 want_user=1
 only=() skip=()
 
