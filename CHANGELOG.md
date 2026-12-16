@@ -2,6 +2,38 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0](https://github.com/bash-365/bashos/compare/bashos-v1.0.0...bashos-v1.1.0) (2026-12-16)
+
+
+### Features
+
+* **boot:** [alert] desktop = "off" when the machine already pops alerts up ([8a11a65](https://github.com/bash-365/bashos/commit/8a11a6505000ff86af296dc0a6de220f09cae5bb))
+* **boot:** bashos boot — boot review, the boot screen and the startup inventory ([201edd4](https://github.com/bash-365/bashos/commit/201edd4c57de10d81256318d95bc8f3d561e2a18))
+* **boot:** bashos boot — boot review, the boot screen and the startup inventory ([3179a08](https://github.com/bash-365/bashos/commit/3179a0800ec12302d799c3a9a9aeb57728f3e2c6))
+* **chui:** xe boot shows x870e's boot report and reopens its boot screen ([515b0e9](https://github.com/bash-365/bashos/commit/515b0e97e17be36e33170c8023296ba2300fd704))
+* **chui:** xe boot shows x870e's boot report and reopens its boot screen ([48ef723](https://github.com/bash-365/bashos/commit/48ef723bb740bc3d3688d42833ca3b87e3176363))
+* **chui:** xe replaces forge (x870e server command, triage alerts, twindash) ([1db593d](https://github.com/bash-365/bashos/commit/1db593dcd4b59111fd405067615436c3cb741728))
+* **chui:** xe replaces forge (x870e server command, triage alerts, twindash) ([89bf555](https://github.com/bash-365/bashos/commit/89bf55590cda64a1ece0213eaf272fd221dcf981))
+* **chui:** xe ui agents opens Agents Observe through the tunnel ([cd0c17f](https://github.com/bash-365/bashos/commit/cd0c17f7a2ef0c8acf8cb9e80d1c1595a24ea7a4))
+* **engine:** fall back to a local Ollama model when Claude fails ([#131](https://github.com/bash-365/bashos/issues/131)) ([9a2e91a](https://github.com/bash-365/bashos/commit/9a2e91a36eed9fb753ee6ae3c6452fe659cdbe58))
+* **os:** the harness shows the bash-365 fleet instance (FLEET_HOME) ([#128](https://github.com/bash-365/bashos/issues/128)) ([21924f8](https://github.com/bash-365/bashos/commit/21924f8ec3106c0a9b6b1be0fe760844b454fb06))
+
+
+### Bug Fixes
+
+* **boot:** see the firmware guard's refusal, survive odd journal fields ([2e5b363](https://github.com/bash-365/bashos/commit/2e5b363bd1c74ba7cb82dc14a48dc20a53ef8710))
+* **docker:** hold the image on Python 3.14 until openinference allows 3.15 ([#132](https://github.com/bash-365/bashos/issues/132)) ([1fdfa82](https://github.com/bash-365/bashos/commit/1fdfa827369c684b448b6213dbd8410e4847f987))
+* **one-os:** pin netboot.xyz to the tagged 3.0.3 release ([37e91c9](https://github.com/bash-365/bashos/commit/37e91c96a86a765a448ca3930e6fa2b820b566fa))
+* **one-os:** pin netboot.xyz to the tagged 3.0.3 release ([1a64570](https://github.com/bash-365/bashos/commit/1a64570c1e56b943012ad002416bd297f975f8a8))
+
+
+### Documentation
+
+* **plans:** link the Proxmox datacenter plan to its issues ([3e274cb](https://github.com/bash-365/bashos/commit/3e274cbcc8836e92ef5c79852e67794dc84ba891))
+* **plans:** Proxmox VE as bash-365's datacenter on the X870E ([b544fee](https://github.com/bash-365/bashos/commit/b544feecabdb0be4f4c7715544b4190981eb5d59))
+* **plans:** Proxmox VE as bash-365's datacenter on the X870E ([616ffdf](https://github.com/bash-365/bashos/commit/616ffdfaa91b27748541ae8fea3954821122e5f4))
+* **plans:** rebuild bashOS on Amrchy as its foundation ([#133](https://github.com/bash-365/bashos/issues/133)) ([2752de9](https://github.com/bash-365/bashos/commit/2752de977eb9e7100742ca821b25a76d01cbad55))
+
 ## [1.0.0](https://github.com/bamr87/bashos/compare/bashos-v0.1.0...bashos-v1.0.0) (2026-11-18)
 
 
