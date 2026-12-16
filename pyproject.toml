@@ -29,7 +29,7 @@ requires-python = ">=3.11"
 dependencies = [
   # orchestration
   "langgraph>=1.2.24",
-  "langchain-core>=1.9.1",
+  "langchain-core>=1.9.4",
   "langchain-anthropic>=1.9.0",
   # the engine: HTTP + SSE client for the local `opencode serve` process.
   # opencode itself is a node/bun binary, installed outside pip:
