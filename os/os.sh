@@ -231,8 +231,9 @@ cmd_update() {
   os_dry && flags=(--dry-run)
   "$path/os/install.sh" "${flags[@]}"
   "$path/os/os.sh" migrate
-  if ! os_dry && systemctl --user is-active --quiet bashos-harness.service 2>/dev/null; then
-    systemctl --user restart bashos-harness.service
+  # A fake root is not this machine: its update never restarts the running harness.
+  if ! os_dry && ! os_fake_root && systemctl --user is-active --quiet bashos-harness.service 2>/dev/null; then
+    os_user_systemctl "$(id -un)" restart bashos-harness.service
     os_ok "harness restarted"
   fi
 }
@@ -268,13 +269,11 @@ cmd_uninstall() {
     shift
   done
   os_step "user"
-  if ! os_dry; then
-    systemctl --user disable --now bashos-harness.service bashos-heal.timer bashos-boot-review.timer \
-      bashos-boot-screen.service 2>/dev/null || true
-  else
-    os_run systemctl --user disable --now bashos-harness.service bashos-heal.timer bashos-boot-review.timer \
-      bashos-boot-screen.service
-  fi
+  # Through os_user_systemctl, as the install phases do: under a fake root this machine's user
+  # manager is never called (a test run once switched off the real boot-review timer), and a dry
+  # run only says what it would do. A unit that was never installed is not an error.
+  os_user_systemctl "$(os_user)" disable --now bashos-harness.service bashos-heal.timer \
+    bashos-boot-review.timer bashos-boot-screen.service 2>/dev/null || true
   for f in .zprofile .bash_profile .profile .zshrc .bashrc .tmux.conf; do
     os_block_drop "$HOME/$f"
   done
