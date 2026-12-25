@@ -35,6 +35,11 @@ RUN useradd -m -s /bin/bash -G sudo,adm,lpadmin student \
   && chmod 0440 /etc/sudoers.d/student \
   && rm -f /etc/ssh/ssh_host_*
 
+# An Ubuntu host has an AppArmor rule for /usr/sbin/rsyslogd, which holds in containers too and there
+# stops systemd from restarting it. The rule goes by the path, so the program gets another one.
+RUN dpkg-divert --local --rename --divert /usr/lib/rsyslog/rsyslogd --add /usr/sbin/rsyslogd \
+  && ln -s ../lib/rsyslog/rsyslogd /usr/sbin/rsyslogd
+
 # The build's lists would be stale by the time you use them; each start fetches new ones.
 COPY lpic1-firstboot.service /etc/systemd/system/
 RUN rm -rf /var/lib/apt/lists/* && systemctl enable lpic1-firstboot.service \

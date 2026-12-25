@@ -180,10 +180,12 @@ create() {
   else
     podman network exists "$PREFIX" || create_network
     # What a server lets you do and a container by default does not: edit /etc/hosts, change the
-    # network, ping as a normal user, and see (as root) which program has a port open.
+    # network, ping as a normal user, and see (as root) which program has a port open. And read any
+    # file as root: Ubuntu's AppArmor rule for unix_chkpwd, which holds in containers too, lets it
+    # read Rocky's /etc/shadow (mode 0000) with DAC_READ_SEARCH only.
     podman run -d --name "$PREFIX-$machine" --hostname "$machine" --network "$PREFIX" \
       --network-alias "$machine" --no-hosts --systemd=always \
-      --cap-add NET_ADMIN,NET_RAW,SYS_PTRACE --sysctl 'net.ipv4.ping_group_range=0 60000' \
+      --cap-add NET_ADMIN,NET_RAW,SYS_PTRACE,DAC_READ_SEARCH --sysctl 'net.ipv4.ping_group_range=0 60000' \
       "localhost/lpic1-$machine" >/dev/null
   fi
 }
