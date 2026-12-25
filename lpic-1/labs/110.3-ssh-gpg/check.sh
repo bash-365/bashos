@@ -1,0 +1,10 @@
+login='ssh -o BatchMode=yes -o ConnectTimeout=5 -o StrictHostKeyChecking=accept-new'
+ok 'there is an Ed25519 key pair' 'ssh-keygen -lf "$S/.ssh/id_ed25519.pub" | grep ED25519 && [ "$(stat -c %a "$S/.ssh/id_ed25519")" = 600 ]'
+ok 'you get into rocky without a password' '[ "$(as_student "$login rocky hostname")" = rocky ]'
+ok 'ssh r works too' '[ "$(as_student "$login r hostname")" = rocky ]'
+ok 'port 8022 leads to rocky' '[ "$(as_student "$login -p 8022 -o HostKeyAlias=rocky localhost hostname")" = rocky ]'
+ok 'there is a secret key for student@lpic1.test' 'as_student "gpg --list-secret-keys student@lpic1.test"'
+ok '~/student.asc is a public key, as text' 'grep "BEGIN PGP PUBLIC KEY BLOCK" "$S/student.asc" && as_student "gpg --show-keys student.asc" | grep "student@lpic1.test"'
+ok 'the encrypted file can be decrypted' '[ "$(as_student "gpg -q --batch --decrypt secret.txt.gpg")" = "$(cat "$S/secret.txt")" ]'
+ok 'the signature is valid' 'as_student "gpg --verify secret.txt.sig secret.txt"'
+finish

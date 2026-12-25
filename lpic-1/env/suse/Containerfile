@@ -1,0 +1,19 @@
+# The zypper machine.
+FROM docker.io/opensuse/leap:16.0
+RUN sed -i 's/^rpm.install.excludedocs.*/rpm.install.excludedocs = no/' /etc/zypp/zypp.conf 2>/dev/null; \
+  zypper --non-interactive refresh \
+  && zypper --non-interactive install --no-recommends \
+    systemd sudo man man-pages less vim bash-completion file cpio which tar gzip \
+    procps psmisc lsof iproute2 iputils bind-utils openssh-server openssh-clients shadow \
+  && zypper --non-interactive install --force --no-recommends zypper rpm bash coreutils \
+  && zypper clean --all
+RUN useradd -m -s /bin/bash student \
+  && printf 'student:lpic1\nroot:lpic1\n' | chpasswd \
+  && mkdir -p /etc/sudoers.d && echo 'student ALL=(ALL) NOPASSWD: ALL' >/etc/sudoers.d/student \
+  && chmod 0440 /etc/sudoers.d/student \
+  && systemctl enable sshd \
+  && systemctl mask systemd-firstboot.service console-getty.service getty@.service
+# Podman leaves this file alone (--no-hosts), because editing it is part of the exam.
+COPY hosts /etc/hosts
+STOPSIGNAL SIGRTMIN+3
+CMD ["/sbin/init"]

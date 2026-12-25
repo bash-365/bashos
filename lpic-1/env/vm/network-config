@@ -1,0 +1,7 @@
+version: 2
+ethernets:
+  # Only the first card is set up. The second is yours, for the NetworkManager lab.
+  mgmt:
+    match: {macaddress: "52:54:00:4c:50:01"}
+    set-name: mgmt0
+    dhcp4: true

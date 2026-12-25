@@ -1,0 +1,46 @@
+# The main practice machine: Debian with systemd and the services the exam asks about.
+# `lab` builds it with this directory as the context.
+
+# A program and its private library, for the shared-library lab (102.3).
+FROM docker.io/library/debian:13 AS greet
+RUN apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev
+COPY greet/ /src/
+RUN cd /src \
+  && gcc -shared -fPIC -Wl,-soname,libgreet.so.1 -o libgreet.so.1.0 libgreet.c \
+  && ln -s libgreet.so.1.0 libgreet.so \
+  && gcc -o greet greet.c -L. -lgreet
+
+FROM docker.io/library/debian:13
+ENV DEBIAN_FRONTEND=noninteractive
+RUN echo 'postfix postfix/main_mailer_type select Local only' | debconf-set-selections \
+  && echo 'postfix postfix/mailname string debian.lpic1.test' | debconf-set-selections \
+  && apt-get update \
+  && apt-get install -y --no-install-recommends \
+    systemd systemd-sysv dbus libpam-systemd sudo login passwd \
+    man-db manpages less vim nano bash-completion file bzip2 xz-utils cpio plocate \
+    procps psmisc lsof tmux screen bc \
+    iproute2 iputils-ping iputils-tracepath traceroute net-tools netcat-openbsd nmap \
+    bind9-dnsutils bind9-host curl ca-certificates \
+    openssh-server openssh-client gnupg \
+    cron at rsyslog logrotate postfix bsd-mailx cups cups-client cups-bsd \
+    locales tzdata util-linux-extra wtmpdb libpam-wtmpdb tcpd \
+  && sed -i 's/^# *en_US.UTF-8/en_US.UTF-8/' /etc/locale.gen && locale-gen
+
+COPY --from=greet /src/greet /src/libgreet.so.1.0 /usr/local/share/lpic1/
+
+# The practice user, with the same name, password and sudo rights on every machine.
+RUN useradd -m -s /bin/bash -G sudo,adm,lpadmin student \
+  && printf 'student:lpic1\nroot:lpic1\n' | chpasswd \
+  && echo 'student ALL=(ALL) NOPASSWD: ALL' >/etc/sudoers.d/student \
+  && chmod 0440 /etc/sudoers.d/student \
+  && rm -f /etc/ssh/ssh_host_*
+
+# The build's lists would be stale by the time you use them; each start fetches new ones.
+COPY lpic1-firstboot.service /etc/systemd/system/
+RUN rm -rf /var/lib/apt/lists/* && systemctl enable lpic1-firstboot.service \
+  && systemctl mask systemd-firstboot.service console-getty.service getty@.service
+
+# Podman leaves this file alone (--no-hosts), because editing it is part of the exam.
+COPY hosts /etc/hosts
+STOPSIGNAL SIGRTMIN+3
+CMD ["/sbin/init"]

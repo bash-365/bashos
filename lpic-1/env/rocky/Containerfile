@@ -1,0 +1,19 @@
+# The RPM and DNF machine, and the far end for SSH practice.
+FROM docker.io/rockylinux/rockylinux:10
+# Container images leave the manual pages out; a machine to study on needs them.
+RUN sed -i '/^tsflags=nodocs/d' /etc/dnf/dnf.conf \
+  && dnf -y install \
+    systemd sudo passwd man-db man-pages less vim-enhanced bash-completion file cpio which tar \
+    procps-ng psmisc lsof iproute iputils bind-utils openssh-server openssh-clients dnf-utils \
+  && dnf -y reinstall bash rpm dnf python3-dnf yum coreutils shadow-utils util-linux \
+  && dnf clean all
+RUN useradd -m -G wheel student \
+  && printf 'student:lpic1\nroot:lpic1\n' | chpasswd \
+  && echo 'student ALL=(ALL) NOPASSWD: ALL' >/etc/sudoers.d/student \
+  && chmod 0440 /etc/sudoers.d/student \
+  && systemctl enable sshd \
+  && systemctl mask systemd-firstboot.service console-getty.service getty@.service
+# Podman leaves this file alone (--no-hosts), because editing it is part of the exam.
+COPY hosts /etc/hosts
+STOPSIGNAL SIGRTMIN+3
+CMD ["/sbin/init"]

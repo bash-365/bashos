@@ -1,0 +1,203 @@
+# The objectives of LPIC-1 version 5.0 (exams 101-500 and 102-500): number, title, weight, and the
+# files, terms and utilities that LPI lists for each. An exam has as many questions about an
+# objective as its weight says, and the weights of an exam add up to 60.
+# Source: https://wiki.lpi.org/wiki/LPIC-1_Objectives_V5.0, read on 2026-12-24.
+# tools/check makes sure that notes/ covers every term, and quiz/ every weight.
+
+[101]
+title = "System Architecture"
+[101.1]
+title = "Determine and configure hardware settings"
+weight = 2
+terms = ["/sys/", "/proc/", "/dev/", "modprobe", "lsmod", "lspci", "lsusb"]
+[101.2]
+title = "Boot the system"
+weight = 3
+terms = ["dmesg", "journalctl", "BIOS", "UEFI", "bootloader", "kernel", "initramfs", "init", "SysVinit", "systemd"]
+[101.3]
+title = "Change runlevels / boot targets and shutdown or reboot system"
+weight = 3
+terms = ["/etc/inittab", "shutdown", "init", "/etc/init.d/", "telinit", "systemd", "systemctl", "/etc/systemd/", "/usr/lib/systemd/", "wall"]
+
+[102]
+title = "Linux Installation and Package Management"
+[102.1]
+title = "Design hard disk layout"
+weight = 2
+terms = ["/ (root)", "/var", "/home", "/boot", "EFI System Partition", "ESP", "swap", "mount point", "partition"]
+[102.2]
+title = "Install a boot manager"
+weight = 2
+terms = ["menu.lst", "grub.cfg", "grub.conf", "grub-install", "grub-mkconfig", "MBR"]
+[102.3]
+title = "Manage shared libraries"
+weight = 1
+terms = ["ldd", "ldconfig", "/etc/ld.so.conf", "LD_LIBRARY_PATH"]
+[102.4]
+title = "Use Debian package management"
+weight = 3
+terms = ["/etc/apt/sources.list", "dpkg", "dpkg-reconfigure", "apt-get", "apt-cache"]
+[102.5]
+title = "Use RPM and YUM package management"
+weight = 3
+terms = ["rpm", "rpm2cpio", "/etc/yum.conf", "/etc/yum.repos.d/", "yum", "zypper"]
+[102.6]
+title = "Linux as a virtualization guest"
+weight = 1
+terms = ["Virtual machine", "Linux container", "Application container", "Guest drivers", "SSH host keys", "D-Bus machine ID"]
+
+[103]
+title = "GNU and Unix Commands"
+[103.1]
+title = "Work on the command line"
+weight = 4
+terms = ["bash", "echo", "env", "export", "pwd", "set", "unset", "type", "which", "man", "uname", "history", ".bash_history", "Quoting"]
+[103.2]
+title = "Process text streams using filters"
+weight = 2
+terms = ["bzcat", "cat", "cut", "head", "less", "md5sum", "nl", "od", "paste", "sed", "sha256sum", "sha512sum", "sort", "split", "tail", "tr", "uniq", "wc", "xzcat", "zcat"]
+[103.3]
+title = "Perform basic file management"
+weight = 4
+terms = ["cp", "find", "mkdir", "mv", "ls", "rm", "rmdir", "touch", "tar", "cpio", "dd", "file", "gzip", "gunzip", "bzip2", "bunzip2", "xz", "unxz", "file globbing"]
+[103.4]
+title = "Use streams, pipes and redirects"
+weight = 4
+terms = ["tee", "xargs"]
+[103.5]
+title = "Create, monitor and kill processes"
+weight = 4
+terms = ["&", "bg", "fg", "jobs", "kill", "nohup", "ps", "top", "free", "uptime", "pgrep", "pkill", "killall", "watch", "screen", "tmux"]
+[103.6]
+title = "Modify process execution priorities"
+weight = 2
+terms = ["nice", "ps", "renice", "top"]
+[103.7]
+title = "Search text files using regular expressions"
+weight = 3
+terms = ["grep", "egrep", "fgrep", "sed", "regex(7)"]
+[103.8]
+title = "Basic file editing"
+weight = 3
+terms = ["vi", "/", "?", "h", "j", "k", "l", "i", "o", "a", "d", "p", "y", "dd", "yy", "ZZ", ":w!", ":q!", "EDITOR"]
+
+[104]
+title = "Devices, Linux Filesystems, Filesystem Hierarchy Standard"
+[104.1]
+title = "Create partitions and filesystems"
+weight = 2
+terms = ["fdisk", "gdisk", "parted", "mkfs", "mkswap"]
+[104.2]
+title = "Maintain the integrity of filesystems"
+weight = 2
+terms = ["du", "df", "fsck", "e2fsck", "mke2fs", "tune2fs", "xfs_repair", "xfs_fsr", "xfs_db"]
+[104.3]
+title = "Control mounting and unmounting of filesystems"
+weight = 3
+terms = ["/etc/fstab", "/media/", "mount", "umount", "blkid", "lsblk"]
+[104.5]
+title = "Manage file permissions and ownership"
+weight = 3
+terms = ["chmod", "umask", "chown", "chgrp"]
+[104.6]
+title = "Create and change hard and symbolic links"
+weight = 2
+terms = ["ln", "ls"]
+[104.7]
+title = "Find system files and place files in the correct location"
+weight = 2
+terms = ["find", "locate", "updatedb", "whereis", "which", "type", "/etc/updatedb.conf"]
+
+[105]
+title = "Shells and Shell Scripting"
+[105.1]
+title = "Customize and use the shell environment"
+weight = 4
+terms = [".", "source", "/etc/bash.bashrc", "/etc/profile", "env", "export", "set", "unset", "~/.bash_profile", "~/.bash_login", "~/.profile", "~/.bashrc", "~/.bash_logout", "function", "alias"]
+[105.2]
+title = "Customize or write simple scripts"
+weight = 4
+terms = ["for", "while", "test", "if", "read", "seq", "exec", "||", "&&"]
+
+[106]
+title = "User Interfaces and Desktops"
+[106.1]
+title = "Install and configure X11"
+weight = 2
+terms = ["/etc/X11/xorg.conf", "/etc/X11/xorg.conf.d/", "~/.xsession-errors", "xhost", "xauth", "DISPLAY", "X"]
+[106.2]
+title = "Graphical Desktops"
+weight = 1
+terms = ["KDE", "Gnome", "Xfce", "X11", "XDMCP", "VNC", "Spice", "RDP"]
+[106.3]
+title = "Accessibility"
+weight = 1
+terms = ["High Contrast", "Large Print", "Screen Reader", "Braille Display", "Screen Magnifier", "On-Screen Keyboard", "Sticky keys", "Repeat keys", "Slow keys", "Bounce keys", "Toggle keys", "Mouse keys", "Gestures", "Voice recognition"]
+
+[107]
+title = "Administrative Tasks"
+[107.1]
+title = "Manage user and group accounts and related system files"
+weight = 5
+terms = ["/etc/passwd", "/etc/shadow", "/etc/group", "/etc/skel/", "chage", "getent", "groupadd", "groupdel", "groupmod", "passwd", "useradd", "userdel", "usermod"]
+[107.2]
+title = "Automate system administration tasks by scheduling jobs"
+weight = 4
+terms = ["/etc/cron.d/", "/etc/cron.daily/", "/etc/cron.hourly/", "/etc/cron.monthly/", "/etc/cron.weekly/", "/etc/at.deny", "/etc/at.allow", "/etc/crontab", "/etc/cron.allow", "/etc/cron.deny", "/var/spool/cron/", "crontab", "at", "atq", "atrm", "systemctl", "systemd-run"]
+[107.3]
+title = "Localisation and internationalisation"
+weight = 3
+terms = ["/etc/timezone", "/etc/localtime", "/usr/share/zoneinfo/", "LC_*", "LC_ALL", "LANG", "TZ", "/usr/bin/locale", "tzselect", "timedatectl", "date", "iconv", "UTF-8", "ISO-8859", "ASCII", "Unicode"]
+
+[108]
+title = "Essential System Services"
+[108.1]
+title = "Maintain system time"
+weight = 3
+terms = ["/usr/share/zoneinfo/", "/etc/timezone", "/etc/localtime", "/etc/ntp.conf", "/etc/chrony.conf", "date", "hwclock", "timedatectl", "ntpd", "ntpdate", "chronyc", "pool.ntp.org"]
+[108.2]
+title = "System logging"
+weight = 4
+terms = ["/etc/rsyslog.conf", "/var/log/", "logger", "logrotate", "/etc/logrotate.conf", "/etc/logrotate.d/", "journalctl", "systemd-cat", "/etc/systemd/journald.conf", "/var/log/journal/"]
+[108.3]
+title = "Mail Transfer Agent (MTA) basics"
+weight = 3
+terms = ["~/.forward", "sendmail", "newaliases", "mail", "mailq", "postfix", "exim"]
+[108.4]
+title = "Manage printers and printing"
+weight = 2
+terms = ["CUPS", "/etc/cups/", "lpr", "lprm", "lpq"]
+
+[109]
+title = "Networking Fundamentals"
+[109.1]
+title = "Fundamentals of internet protocols"
+weight = 4
+terms = ["/etc/services", "IPv4", "IPv6", "Subnetting", "TCP", "UDP", "ICMP"]
+[109.2]
+title = "Persistent network configuration"
+weight = 4
+terms = ["/etc/hostname", "/etc/hosts", "/etc/nsswitch.conf", "/etc/resolv.conf", "nmcli", "hostnamectl", "ifup", "ifdown"]
+[109.3]
+title = "Basic network troubleshooting"
+weight = 4
+terms = ["ip", "hostname", "ss", "ping", "ping6", "traceroute", "traceroute6", "tracepath", "tracepath6", "netcat", "ifconfig", "netstat", "route"]
+[109.4]
+title = "Configure client side DNS"
+weight = 2
+terms = ["/etc/hosts", "/etc/resolv.conf", "/etc/nsswitch.conf", "host", "dig", "getent"]
+
+[110]
+title = "Security"
+[110.1]
+title = "Perform security administration tasks"
+weight = 3
+terms = ["find", "passwd", "fuser", "lsof", "nmap", "chage", "netstat", "sudo", "/etc/sudoers", "su", "usermod", "ulimit", "who", "w", "last"]
+[110.2]
+title = "Setup host security"
+weight = 3
+terms = ["/etc/nologin", "/etc/passwd", "/etc/shadow", "/etc/xinetd.d/", "/etc/xinetd.conf", "systemd.socket", "/etc/inittab", "/etc/init.d/", "/etc/hosts.allow", "/etc/hosts.deny"]
+[110.3]
+title = "Securing data with encryption"
+weight = 4
+terms = ["ssh", "ssh-keygen", "ssh-agent", "ssh-add", "~/.ssh/id_rsa", "id_rsa.pub", "~/.ssh/id_dsa", "id_dsa.pub", "~/.ssh/id_ecdsa", "id_ecdsa.pub", "~/.ssh/id_ed25519", "id_ed25519.pub", "/etc/ssh/ssh_host_rsa_key", "ssh_host_rsa_key.pub", "/etc/ssh/ssh_host_dsa_key", "ssh_host_dsa_key.pub", "/etc/ssh/ssh_host_ecdsa_key", "ssh_host_ecdsa_key.pub", "/etc/ssh/ssh_host_ed25519_key", "ssh_host_ed25519_key.pub", "~/.ssh/authorized_keys", "ssh_known_hosts", "gpg", "gpg-agent", "~/.gnupg/"]

@@ -1,0 +1,8 @@
+# QEMU, for the parts of the exam that need a real kernel, boot loader and disks.
+FROM docker.io/library/debian:13-slim
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends \
+    qemu-system-x86 qemu-utils ovmf genisoimage openssh-client socat curl ca-certificates \
+  && rm -rf /var/lib/apt/lists/*
+COPY vm user-data network-config /opt/vm/
+ENTRYPOINT ["/opt/vm/vm"]
