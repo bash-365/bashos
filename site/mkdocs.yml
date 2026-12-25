@@ -1,0 +1,120 @@
+# The public site at https://bash-365.github.io/bashos/. site/build.py stages the pages into _src
+# and runs this configuration; see site/README.md.
+site_name: bashOS
+site_url: https://bash-365.github.io/bashos/
+site_description: A terminal-first AI runtime, the machines it runs on, and a course for the LPIC-1 certification.
+repo_url: https://github.com/bash-365/bashos
+repo_name: bash-365/bashos
+copyright: >-
+  <a href="https://github.com/bash-365/bashos/blob/main/LICENSE">MIT License</a>.
+  LPI and LPIC are trademarks of the Linux Professional Institute, which neither made nor endorses the course.
+
+docs_dir: _src
+site_dir: _out
+
+theme:
+  name: material
+  custom_dir: theme
+  font: false # the system's own fonts: nothing is loaded from elsewhere
+  logo: assets/favicon.svg
+  favicon: assets/favicon.svg
+  palette:
+    - media: "(prefers-color-scheme)"
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-auto
+        name: Switch to light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-4
+        name: Follow the system
+  features:
+    - content.code.copy
+    - navigation.footer
+    - navigation.indexes
+    - navigation.sections
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.top
+    - search.highlight
+    - search.suggest
+    - toc.follow
+
+extra_css:
+  - assets/site.css
+
+markdown_extensions:
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      toc_depth: 3
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+
+plugins:
+  - search:
+      separator: '[\s\-,:=\[\]()"`/]+|\.(?!\d)' # so that fstab finds /etc/fstab
+
+validation:
+  nav:
+    omitted_files: warn
+    not_found: warn
+    absolute_links: warn
+  links:
+    not_found: warn
+    anchors: warn
+    absolute_links: warn
+    unrecognized_links: warn
+
+nav:
+  - Home: index.md
+  - Guide:
+      - Get started: start.md
+      - Commands: commands.md
+      - A tour of the desktop: desktop-tour.md
+      - The desktops in depth: desktop.md
+      - How it works: harness.md
+      - Engine and tool policy: opencode.md
+      - Services and tracing: services.md
+  - Machines:
+      - bashOS as the system: os.md
+      - Amrchy, its framework: amrchy.md
+      - "one-os: build and deploy": one-os.md
+      - Boot review: boot.md
+      - "chui: a Mac's terminal": chui.md
+  - LPIC-1:
+      - lpic-1/index.md
+      - Exam 101:
+          - 101 System architecture: lpic-1/101-system-architecture.md
+          - 102 Installation and packages: lpic-1/102-installation-and-packages.md
+          - 103 GNU and Unix commands: lpic-1/103-gnu-and-unix-commands.md
+          - 104 Devices and filesystems: lpic-1/104-devices-and-filesystems.md
+      - Exam 102:
+          - 105 Shells and scripting: lpic-1/105-shells-and-scripting.md
+          - 106 User interfaces and desktops: lpic-1/106-user-interfaces-and-desktops.md
+          - 107 Administrative tasks: lpic-1/107-administrative-tasks.md
+          - 108 Essential services: lpic-1/108-essential-services.md
+          - 109 Networking: lpic-1/109-networking-fundamentals.md
+          - 110 Security: lpic-1/110-security.md
+      - All labs: lpic-1/labs.md
+  - Contribute:
+      - Contributing: contributing.md
+      - Security policy: security.md
+      - Changelog: https://github.com/bash-365/bashos/blob/main/CHANGELOG.md

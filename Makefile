@@ -1,4 +1,4 @@
-.PHONY: install test lint repl gui run doctor up down clean chui-install chui-dry-run chui-check os-dry-run os-image os-image-test
+.PHONY: install test lint repl gui run doctor up down clean chui-install chui-dry-run chui-check os-dry-run os-image os-image-test site site-serve
 
 VENV := .venv
 
@@ -15,6 +15,7 @@ lint:
 	shellcheck bin/bashos one-os/one-os.sh
 	shellcheck -x -P SCRIPTDIR --severity=warning chui/*.sh chui/config/home.sh chui/config/terminal/macos-font.sh
 	shellcheck -x -P SCRIPTDIR --severity=warning os/*.sh os/install/*.sh os/bin/* os/iso/*.sh os/amrchy/sync.sh os/image/build.sh os/image/test/boot-smoke.sh os/image/mkosi.postinst.chroot
+	lpic-1/tools/check
 
 repl:
 	$(VENV)/bin/bashos
@@ -49,6 +50,12 @@ os-image:      ## the bootable bashOS disk image (mkosi; --docker from macOS)
 os-image-test: ## boot it in QEMU with a seed drive and check it like its person would
 	./os/image/test/boot-smoke.sh $(if $(filter Linux,$(shell uname -s)),,--docker)
 
+site:          ## the public documentation site, into site/_out (site/README.md)
+	python3 site/build.py
+
+site-serve:    ## the same, on http://127.0.0.1:8001
+	python3 site/build.py --serve
+
 clean:
-	rm -rf $(VENV) dist build .pytest_cache .ruff_cache
+	rm -rf $(VENV) dist build .pytest_cache .ruff_cache site/_src site/_out
 	find . -name __pycache__ -type d -prune -exec rm -rf {} +

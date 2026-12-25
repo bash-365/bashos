@@ -1,0 +1,349 @@
+#!/usr/bin/env bash
+# lab - practice machines, exercises and questions for LPIC-1. `./lab help` lists the commands, and
+# `bashos lpic-1 <command>` runs them from anywhere. It needs Podman, Bash and Python 3.11 or later,
+# and no root.
+set -euo pipefail
+
+ROOT=$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)
+STATE=${LPIC1_STATE:-$ROOT/.lab}
+# A bashOS machine keeps this directory in /opt/bashos, which only root can write.
+[ -n "${LPIC1_STATE:-}" ] || [ -w "$ROOT" ] || STATE=${XDG_STATE_HOME:-$HOME/.local/state}/bashos/lpic-1
+export LPIC1_STATE=$STATE
+export LPIC1_COMMAND=${LPIC1_COMMAND:-./lab} # what the person typed, for the messages
+PREFIX=${LPIC1_PREFIX:-lpic1} # container and network names; the self-test uses its own
+MACHINES=(debian rocky suse vm)
+
+die() { printf 'lab: %s\n' "$*" >&2; exit 1; }
+say() { printf '%s\n' "$*" >&2; }
+
+usage() {
+  cat <<HELP
+Usage: $LPIC1_COMMAND <command>
+
+Practise
+  list                    every lab, with the ones you have passed marked
+  start <lab>             bring up its machine, set the lab up and show the task
+  task [lab]              show the task again
+  check [lab]             check your work
+  solution [lab]          show one way to do it
+  shell [machine]         a shell as student (default: the current lab's machine)
+  console                 the VM's serial console, for GRUB and the boot; Ctrl-] leaves
+
+Questions
+  quiz [what] [-n N]      what: an exam (101), a topic (103) or an objective (103.7)
+  exam 101|102            a full mock: 60 questions, 90 minutes, weighted like the real one
+
+Machines: debian, rocky, suse, vm
+  up [machine...]         start them (default: debian)
+  down [machine...]       stop them and keep what you changed (default: all)
+  reset <machine...>      throw your changes away and start fresh
+  build [machine...]      build the images again
+  status                  what is running
+  clean                   remove the machines, images and VM disks; keeps your progress
+
+A lab is named by its objective: 103.7. Without a lab, a command uses the one you started last.
+HELP
+}
+
+# --- labs ---------------------------------------------------------------------------------------
+
+labs() { find "$ROOT/labs" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort -V; }
+
+find_lab() { # find_lab [name or objective] -> the lab's directory name
+  local want=${1:-} hits
+  if [ -z "$want" ]; then
+    [ -s "$STATE/current" ] || die "no lab started yet; try $LPIC1_COMMAND list"
+    want=$(<"$STATE/current")
+  fi
+  [ -d "$ROOT/labs/$want" ] && [[ $want != */* ]] && { echo "$want"; return; }
+  hits=$(labs | grep -F -- "$want" || true)
+  [ -n "$hits" ] || die "no lab matches '$want'; see $LPIC1_COMMAND list"
+  [ "$(wc -l <<<"$hits")" -eq 1 ] || die "'$want' matches more than one lab:"$'\n'"$hits"
+  echo "$hits"
+}
+
+lab_field() { sed -n "2,/^---\$/s/^$2: *//p" "$ROOT/labs/$1/task.md"; }
+lab_title() { sed -n '/^# /{s/^# //p;q}' "$ROOT/labs/$1/task.md"; }
+lab_text() { sed '1,/^---$/{1d;/^---$/!d;d}' "$ROOT/labs/$1/task.md"; }
+
+# Sends a lab's script to its first machine. Checks and setup run as root, solutions as student.
+run_script() { # run_script <lab> <setup|check|solution>
+  local machine user=root
+  machine=$(lab_field "$1" machines)
+  [ "$2" = solution ] && user=student
+  {
+    # A check must go on after a command that fails, and report everything.
+    [ "$2" != check ] || echo 'set +e'
+    cat "$ROOT/labs/lib.sh" "$ROOT/labs/$1/$2.sh"
+  } | on "${machine%% *}" "$user"
+}
+
+lab_up() {
+  local machines
+  read -ra machines <<<"$(lab_field "$1" machines)"
+  cmd_up "${machines[@]}"
+}
+
+cmd_list() {
+  local lab mark
+  while read -r lab; do
+    mark=' '
+    grep -qsxF -- "$lab" "$STATE/passed" && mark='✓'
+    printf '%s %-24s %-13s %s\n' "$mark" "$lab" "$(lab_field "$lab" machines)" "$(lab_title "$lab")"
+  done < <(labs)
+}
+
+cmd_start() {
+  [ $# -eq 1 ] || die "usage: $LPIC1_COMMAND start <lab>"
+  local lab
+  lab=$(find_lab "$1")
+  lab_up "$lab"
+  run_script "$lab" setup >/dev/null
+  mkdir -p "$STATE"
+  echo "$lab" >"$STATE/current"
+  lab_text "$lab"
+  printf '\n----\nOpen a shell with %s shell, then run %s check when you are done.\n' "$LPIC1_COMMAND" "$LPIC1_COMMAND"
+}
+
+cmd_task() { local lab; lab=$(find_lab "${1:-}"); lab_text "$lab"; }
+
+cmd_check() {
+  local lab
+  lab=$(find_lab "${1:-}")
+  lab_up "$lab"
+  if run_script "$lab" check; then
+    printf '\nPassed: %s\n' "$(lab_title "$lab")"
+    grep -qsxF -- "$lab" "$STATE/passed" || echo "$lab" >>"$STATE/passed"
+  else
+    printf '\nNot there yet. %s task shows the task, %s solution one way to do it.\n' "$LPIC1_COMMAND" "$LPIC1_COMMAND"
+    return 1
+  fi
+}
+
+cmd_solution() { local lab; lab=$(find_lab "${1:-}"); cat "$ROOT/labs/$lab/solution.sh"; }
+
+# --- machines -----------------------------------------------------------------------------------
+
+known() { [[ " ${MACHINES[*]} " == *" $1 "* ]] || die "no machine '$1'; there are: ${MACHINES[*]}"; }
+running() { [ "$(podman inspect -f '{{.State.Running}}' "$PREFIX-$1" 2>/dev/null)" = true ]; }
+
+on() { # on <machine> <user>: runs the script on stdin there, with the environment of a login
+  # From a file, so that commands in the script which read stdin cannot swallow the rest of it.
+  local run='cd; f=$(mktemp); cat >"$f"; bash -e "$f" </dev/null; s=$?; rm -f "$f"; exit $s'
+  if [ "$1" = vm ]; then
+    vm_ssh -T "sudo -H -u $2 bash -lc '$run'"
+  else
+    podman exec -i -u "$2" "$PREFIX-$1" bash -lc "$run"
+  fi
+}
+
+vm_ssh() {
+  local tty=(-i)
+  [ -t 0 ] && [ "${1:-}" != -T ] && tty=(-it)
+  podman exec "${tty[@]}" "$PREFIX-vm" ssh -q -p 2222 -i /cache/id_ed25519 -o StrictHostKeyChecking=no \
+    -o UserKnownHostsFile=/dev/null -o ConnectTimeout=2 student@127.0.0.1 "$@"
+}
+
+ready() { # has the machine finished booting?
+  if [ "$1" = vm ]; then
+    vm_ssh -T true </dev/null
+  else
+    # "degraded" is a finished boot too: some units cannot work in a container.
+    [[ $(podman exec "$PREFIX-$1" systemctl is-system-running 2>/dev/null) =~ ^(running|degraded)$ ]]
+  fi
+}
+
+build() {
+  say "Building the $1 image (once, a few minutes) ..."
+  mkdir -p "$STATE"
+  podman build -t "localhost/lpic1-$1" "$ROOT/env/$1" >"$STATE/build-$1.log" 2>&1 \
+    || { tail -n 20 "$STATE/build-$1.log" >&2; die "the $1 image did not build; see $STATE/build-$1.log"; }
+}
+
+create_network() {
+  # Name the DNS server that rootless Podman gives its own network namespace. Without it, Podman's
+  # forwarder guesses from the host's file, which often names an address it cannot reach.
+  local server
+  server=$(podman unshare --rootless-netns sed -n 's/^nameserver //p' /etc/resolv.conf 2>/dev/null | head -n 1)
+  podman network create ${server:+--dns "$server"} "$PREFIX" >/dev/null
+}
+
+create() {
+  local machine=$1 args=()
+  if [ "$machine" = vm ]; then
+    args=(--group-add keep-groups --security-opt label=disable -v "$STATE/cache:/cache")
+    if [ -e /dev/kvm ]; then args+=(--device /dev/kvm); else say 'No /dev/kvm: the VM will be slow.'; fi
+    mkdir -p "$STATE/cache" "$STATE/$PREFIX-vm"
+    [ -e "$STATE/cache/base.qcow2" ] \
+      || podman run --rm "${args[@]}" localhost/lpic1-vm prepare >&2
+    podman run -d --name "$PREFIX-vm" "${args[@]}" -v "$STATE/$PREFIX-vm:/vm" localhost/lpic1-vm >/dev/null
+  else
+    podman network exists "$PREFIX" || create_network
+    # What a server lets you do and a container by default does not: edit /etc/hosts, change the
+    # network, ping as a normal user, and see (as root) which program has a port open. And read any
+    # file as root: Ubuntu's AppArmor rule for unix_chkpwd, which holds in containers too, lets it
+    # read Rocky's /etc/shadow (mode 0000) with DAC_READ_SEARCH only.
+    podman run -d --name "$PREFIX-$machine" --hostname "$machine" --network "$PREFIX" \
+      --network-alias "$machine" --no-hosts --systemd=always \
+      --cap-add NET_ADMIN,NET_RAW,SYS_PTRACE,DAC_READ_SEARCH --sysctl 'net.ipv4.ping_group_range=0 60000' \
+      "localhost/lpic1-$machine" >/dev/null
+  fi
+}
+
+cmd_up() {
+  local machine deadline
+  [ $# -gt 0 ] || set -- debian
+  for machine; do known "$machine"; done
+  for machine; do
+    running "$machine" && continue
+    podman image exists "localhost/lpic1-$machine" || build "$machine"
+    say "Starting $machine ..."
+    if podman container exists "$PREFIX-$machine"; then
+      podman start "$PREFIX-$machine" >/dev/null
+    else
+      create "$machine"
+    fi
+  done
+  deadline=$((SECONDS + 90))
+  [ -e /dev/kvm ] || deadline=$((SECONDS + 600)) # an emulated processor boots the VM slowly
+  for machine; do
+    until ready "$machine"; do
+      [ $SECONDS -lt $deadline ] || die "$machine did not finish starting; try $LPIC1_COMMAND reset $machine"
+      sleep 0.3
+    done
+  done
+}
+
+cmd_down() {
+  local machine
+  [ $# -gt 0 ] || set -- "${MACHINES[@]}"
+  for machine; do
+    known "$machine"
+    running "$machine" || continue
+    say "Stopping $machine ..."
+    [ "$machine" = vm ] && { vm_ssh -T 'sudo systemctl poweroff' </dev/null || true
+      timeout 30 podman wait "$PREFIX-vm" >/dev/null 2>&1 || true; }
+    podman stop -t 10 "$PREFIX-$machine" >/dev/null
+  done
+}
+
+discard() {
+  podman rm -f -t 2 "$PREFIX-$1" >/dev/null 2>&1 || true
+  # The VM's own disks only: the prepared image and the key are in cache/.
+  [ "$1" != vm ] || rm -rf -- "${STATE:?}/$PREFIX-vm"
+}
+
+cmd_reset() {
+  local machine
+  [ $# -gt 0 ] || die "usage: $LPIC1_COMMAND reset <machine...>; there are: ${MACHINES[*]}"
+  for machine; do known "$machine"; discard "$machine"; done
+  cmd_up "$@"
+}
+
+cmd_build() {
+  local machine
+  [ $# -gt 0 ] || set -- "${MACHINES[@]}"
+  for machine; do known "$machine"; build "$machine"; done
+  say "Done. $LPIC1_COMMAND reset <machine> moves a machine to the new image."
+}
+
+cmd_status() {
+  podman ps -a --filter "name=^$PREFIX-(debian|rocky|suse|vm)\$" --format 'table {{.Names}} {{.Status}}'
+  [ ! -s "$STATE/current" ] || printf 'Current lab: %s\n' "$(<"$STATE/current")"
+  printf 'Passed: %s of %s labs\n' "$(cat "$STATE/passed" 2>/dev/null | wc -l)" "$(labs | wc -l)"
+}
+
+cmd_clean() {
+  local machine
+  for machine in "${MACHINES[@]}"; do
+    discard "$machine"
+    podman rmi -f "localhost/lpic1-$machine" >/dev/null 2>&1 || true
+  done
+  podman network rm "$PREFIX" >/dev/null 2>&1 || true
+  rm -rf -- "${STATE:?}/cache"
+  say 'Removed the machines, images and VM disks.'
+}
+
+cmd_shell() {
+  local machine=${1:-}
+  if [ -z "$machine" ]; then
+    machine=debian
+    [ ! -s "$STATE/current" ] || machine=$(lab_field "$(<"$STATE/current")" machines)
+    machine=${machine%% *}
+  fi
+  known "$machine"
+  cmd_up "$machine"
+  if [ "$machine" = vm ]; then vm_ssh || true; return; fi
+  # A real login, so that PAM, limits and `who` behave as they do on a server.
+  podman exec -it "$PREFIX-$machine" login -f student || true
+}
+
+cmd_console() {
+  cmd_up vm
+  say "Ctrl-] leaves. Press Enter for a login prompt (student or root, password lpic1)."
+  podman exec -it "$PREFIX-vm" socat -,raw,echo=0,escape=0x1d UNIX-CONNECT:/run/console.sock
+}
+
+# --- questions ----------------------------------------------------------------------------------
+
+cmd_quiz() { python3 "$ROOT/quiz/quiz.py" quiz "$@"; }
+cmd_exam() { python3 "$ROOT/quiz/quiz.py" exam "$@"; }
+
+# --- self-test ----------------------------------------------------------------------------------
+
+# Each lab gets its own fresh machines, so labs run side by side and your machines are not touched.
+selftest_one() { # the check must fail before the solution, pass after it, and fail after a new setup
+  local lab=$1 out machine
+  PREFIX=$PREFIX-test-$lab
+  # shellcheck disable=SC2064 # PREFIX and the machines are those of now
+  trap "for machine in $(lab_field "$lab" machines); do discard \$machine; done
+    podman network rm $PREFIX >/dev/null 2>&1 || true" EXIT
+  lab_up "$lab" 2>/dev/null
+  run_script "$lab" setup >/dev/null 2>&1 || { echo 'setup failed'; run_script "$lab" setup 2>&1 | tail -n 5; return 1; }
+  if out=$(run_script "$lab" check 2>&1); then echo 'the check passes before anything is done'; return 1; fi
+  grep -q '^  missing ' <<<"$out" || { echo 'the check stopped without a result:'; echo "$out"; return 1; }
+  sed -n 's/^  ok  */  already true before the solution: /p' <<<"$out"
+  out=$(run_script "$lab" solution 2>&1) || { echo 'the solution stopped with an error:'; tail -n 8 <<<"$out"; return 1; }
+  local solution_out=$out
+  out=$(run_script "$lab" check 2>&1) || { echo 'the check fails after the solution:'; echo "$out"
+    echo 'the solution printed:'; tail -n 15 <<<"$solution_out"; return 1; }
+  run_script "$lab" setup >/dev/null 2>&1 || { echo 'the second setup failed'; run_script "$lab" setup 2>&1 | tail -n 5; return 1; }
+  if run_script "$lab" check >/dev/null 2>&1; then echo 'a new setup does not undo the solution'; return 1; fi
+}
+
+cmd_selftest() {
+  local lab name logs failed=0 jobs=${LPIC1_JOBS:-8} selected=()
+  if [ $# -gt 0 ]; then
+    for name; do selected+=("$(find_lab "$name")"); done
+  else
+    mapfile -t selected < <(labs)
+  fi
+  # Build and prepare up front: parallel runs would race to do it.
+  for name in $(for lab in "${selected[@]}"; do lab_field "$lab" machines; done | tr ' ' '\n' | sort -u); do
+    podman image exists "localhost/lpic1-$name" || build "$name"
+    if [ "$name" = vm ] && [ ! -e "$STATE/cache/base.qcow2" ]; then cmd_up vm; fi
+  done
+  logs=$(mktemp -d)
+  for lab in "${selected[@]}"; do
+    while [ "$(jobs -rp | wc -l)" -ge "$jobs" ]; do wait -n || true; done
+    (if (selftest_one "$lab") >"$logs/$lab" 2>&1; then echo ok; else echo FAILED; fi >"$logs/$lab.result") &
+  done
+  wait
+  for lab in "${selected[@]}"; do
+    printf '%-7s %s\n' "$(<"$logs/$lab.result")" "$lab"
+    sed 's/^/        /' "$logs/$lab"
+    [ "$(<"$logs/$lab.result")" = ok ] || failed=$((failed + 1))
+  done
+  rm -rf "$logs"
+  printf '%s of %s labs passed the self-test\n' "$((${#selected[@]} - failed))" "${#selected[@]}"
+  [ "$failed" -eq 0 ]
+}
+
+command=${1:-help}
+[ $# -eq 0 ] || shift
+case $command in
+  help | -h | --help) usage ;;
+  list | start | task | check | solution | shell | console | quiz | exam | up | down | reset | build | \
+    status | clean | selftest) "cmd_$command" "$@" ;;
+  *) die "no command '$command'; see $LPIC1_COMMAND help" ;;
+esac

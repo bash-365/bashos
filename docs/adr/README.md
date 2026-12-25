@@ -22,3 +22,5 @@ Add an ADR in the same PR as the change it justifies.
 | 0004 | [one-os lives in bashos: one tool to build, boot, manage and deploy machines](0004-one-os.md) | proposed |
 | 0005 | [The bootable bashOS is Amrchy plus the bashOS layer, and amrchy lives in this repo](0005-bashos-is-amrchy-plus-a-layer.md) | proposed |
 | 0006 | [Boot review and the boot screen are a standard-library bashOS package that runs before the virtualenv](0006-boot-review-and-boot-screen.md) | proposed |
+| 0007 | [The LPIC-1 course lives in bashos, as lpic-1/](0007-lpic-1-course.md) | proposed |
+| 0008 | [One public site on GitHub Pages, made from the documents in the repository](0008-public-site.md) | proposed |

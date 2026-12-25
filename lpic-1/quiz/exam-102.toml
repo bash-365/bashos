@@ -1,0 +1,307 @@
+# Questions for exam 102. exam-101.toml explains the fields.
+
+[["105.1"]]
+ask = "Which files does Bash look for in the home directory when it starts as a login shell, and in which order? It reads only the first one it finds."
+right = ["~/.bash_profile, ~/.bash_login, ~/.profile"]
+wrong = ["~/.bashrc, ~/.profile, ~/.bash_profile", "~/.profile, ~/.bash_login, ~/.bash_profile", "~/.bash_login, ~/.bashrc, ~/.bash_logout"]
+why = "/etc/profile comes before them. ~/.bashrc is for interactive shells that are not login shells."
+[["105.1"]]
+ask = "What is the difference between `source script.sh` and `./script.sh`?"
+right = ["source runs the commands in the current shell, so its variables change"]
+wrong = ["source needs the execute permission, ./script.sh does not", "source runs the script in the background", "There is none"]
+why = "A dot does the same as source. ./script.sh starts a new process, whose variables are gone when it ends."
+[["105.1"]]
+ask = "The files in which directory are copied into the home directory of a new user? (Give the full path.)"
+fill = ["/etc/skel", "/etc/skel/"]
+why = "useradd -m copies /etc/skel. Users that exist already are not changed."
+[["105.1"]]
+ask = "Which command removes the variable TEMPDIR from the current shell? (Give the command with its argument.)"
+fill = ["unset TEMPDIR"]
+why = "TEMPDIR= would leave an empty variable. unset removes it, and unset -f removes a function."
+
+[["105.2"]]
+ask = "Which variable holds the exit status of the last command?"
+right = ["$?"]
+wrong = ["$!", "$#", "$$"]
+why = "0 means success. $! is the process ID of the last background job, $# the number of arguments, and $$ the process ID of the shell."
+[["105.2"]]
+ask = "What does `mkdir /data && touch /data/new || echo failed` do if /data exists already?"
+right = ["It prints an error of mkdir, and then `failed`"]
+wrong = ["It creates /data/new", "It prints nothing", "It prints `failed` and creates /data/new"]
+why = "&& runs the next command only after success, || only after failure. mkdir fails, so touch is skipped and echo runs."
+[["105.2"]]
+ask = "Which test is true if /etc/fstab exists and is a regular file?"
+right = ["[ -f /etc/fstab ]"]
+wrong = ["[ -d /etc/fstab ]", "[ -x /etc/fstab ]", "[ -z /etc/fstab ]"]
+why = "-d is for directories, -x for executable files, and -z is true for an empty string."
+[["105.2"]]
+ask = "Which command prints the numbers from 1 to 10, for example for a loop: `for i in $(...); do`? (Give the shortest command with its argument.)"
+fill = ["seq 10", "seq 1 10"]
+why = "seq takes the last number, or the first and last, or the first, step and last."
+
+[["106.1"]]
+ask = "What does DISPLAY=venus:0.1 mean?"
+right = ["Show programs on the second screen of the first display of the host venus"]
+wrong = ["Show programs on the first screen of the second display of the host venus", "Allow the host venus to use this display", "Use version 0.1 of the X protocol on venus"]
+why = "The form is host:display.screen, and both numbers start at 0."
+[["106.1"]]
+ask = "In which section of an Xorg configuration file do you set the keyboard layout for all keyboards?"
+right = ["InputClass"]
+wrong = ["Monitor", "ServerLayout", "Device"]
+why = "An InputClass section with MatchIsKeyboard and Option \"XkbLayout\" matches every keyboard. Device is about graphics cards."
+
+[["106.2"]]
+ask = "Which of these is a protocol for remote desktops, developed for virtual machines and used with QEMU?"
+right = ["Spice"]
+wrong = ["XDMCP", "Xfce", "KDE"]
+why = "Xfce and KDE are desktops. XDMCP is an old protocol for logging in to an X display manager over the network, without encryption."
+
+[["106.3"]]
+ask = "Someone cannot hold down two keys at the same time. Which feature helps with key combinations such as Ctrl+C?"
+right = ["Sticky keys"]
+wrong = ["Slow keys", "Bounce keys", "Toggle keys"]
+why = "Sticky keys keep a modifier such as Ctrl active until the next key. Slow keys must be held for a while, bounce keys ignore quick repeats, and toggle keys make a sound for Caps Lock."
+
+[["107.1"]]
+ask = "Which command adds the existing user lena to the group docker, and keeps all of her other groups?"
+right = ["usermod -aG docker lena"]
+wrong = ["usermod -G docker lena", "usermod -g docker lena", "groupmod docker lena"]
+why = "Without -a, -G replaces the list of additional groups. -g changes the primary group."
+[["107.1"]]
+ask = "Which field of a line in /etc/passwd holds the login shell? (Give the number.)"
+fill = ["7", "7th", "seven", "seventh"]
+why = "Name, x for the password, UID, GID, comment, home directory, shell."
+[["107.1"]]
+ask = "Which command shows when the password of the user lena expires?"
+right = ["chage -l lena"]
+wrong = ["passwd -l lena", "usermod -e lena", "id lena"]
+why = "Watch out: passwd -l locks the password. passwd -S also shows the status."
+[["107.1"]]
+ask = "Which command shows the entry of the user lena, also if the accounts come from LDAP?"
+right = ["getent passwd lena"]
+wrong = ["grep lena /etc/passwd", "cat /etc/shadow | grep lena", "useradd -D lena"]
+why = "getent asks every source that /etc/nsswitch.conf names. grep sees only the local file."
+[["107.1"]]
+ask = "Why are the password hashes in /etc/shadow, and not in /etc/passwd?"
+right = ["Because all users must be able to read /etc/passwd"]
+wrong = ["Because /etc/passwd is too small for them", "Because /etc/shadow is encrypted", "Because the hashes belong to groups"]
+why = "Programs such as ls need /etc/passwd to turn UIDs into names. Only root, and on some systems a special group, can read /etc/shadow."
+
+[["107.2"]]
+ask = "When does this line in a crontab run its command?\n\n    0 4 * * 0 /usr/local/bin/backup"
+right = ["Every Sunday at 04:00"]
+wrong = ["Every day at 04:00", "Every four hours", "On the 4th of every month at midnight"]
+why = "The fields are minute, hour, day of the month, month and day of the week. 0 and 7 both mean Sunday."
+[["107.2"]]
+ask = "How does a line in /etc/crontab differ from one in a user's own crontab?"
+right = ["It has an additional field with the user who runs the command"]
+wrong = ["It has a field for seconds", "It has no field for the day of the week", "It must not contain a path"]
+why = "The same is true for the files in /etc/cron.d/. The crontabs of the users are below /var/spool/cron/."
+[["107.2"]]
+ask = "Both /etc/cron.allow and /etc/cron.deny exist. The user tom is in neither of them. May tom use crontab?"
+right = ["No, because only users in cron.allow may"]
+wrong = ["Yes, because tom is not in cron.deny", "Yes, but only after a restart of cron", "No, because only root may use cron"]
+why = "If cron.allow exists, it alone decides, and cron.deny is ignored. at.allow and at.deny work in the same way."
+[["107.2"]]
+ask = "Which command shows the waiting jobs of `at`?"
+fill = ["atq", "at -l"]
+why = "atq is the same as at -l, and atrm (at -d) deletes a job by its number."
+
+[["107.3"]]
+ask = "Which variable overrides LANG and all other LC_ variables? (Give its name.)"
+fill = ["LC_ALL", "$LC_ALL"]
+why = "LC_ALL wins, then the single variables such as LC_TIME, then LANG. In scripts, LC_ALL=C gives predictable output."
+[["107.3"]]
+ask = "Which command converts a.txt from ISO-8859-1 to UTF-8?"
+right = ["iconv -f ISO-8859-1 -t UTF-8 a.txt > b.txt"]
+wrong = ["iconv -t ISO-8859-1 -f UTF-8 a.txt > b.txt", "locale -f ISO-8859-1 -t UTF-8 a.txt", "tr ISO-8859-1 UTF-8 < a.txt > b.txt"]
+why = "-f is from, -t is to. iconv -l lists the encodings it knows."
+[["107.3"]]
+ask = "What is /etc/localtime on most systems today?"
+right = ["A symbolic link to a file below /usr/share/zoneinfo/"]
+wrong = ["A text file with the name of the time zone", "A script that sets the variable TZ", "A log of all changes to the clock"]
+why = "The text file with the name is /etc/timezone, on Debian. TZ sets another time zone for a single user or command."
+
+[["108.1"]]
+ask = "Which command copies the system time to the hardware clock?"
+right = ["hwclock --systohc"]
+wrong = ["hwclock --hctosys", "date --hwclock", "ntpdate --hardware"]
+why = "The name says it: system to hardware clock. --hctosys works in the other direction."
+[["108.1"]]
+ask = "Which command shows the time sources of a running chrony daemon?"
+right = ["chronyc sources"]
+wrong = ["chronyd --list", "ntpq -p", "timedatectl sources"]
+why = "chronyc is the client for chronyd. ntpq -p shows the same kind of list for the classic ntpd."
+[["108.1"]]
+ask = "What is pool.ntp.org?"
+right = ["A large group of public time servers, given out through DNS"]
+wrong = ["The website where time servers must be registered", "The default configuration file of ntpd", "A single server run by the makers of Linux"]
+why = "DNS answers with different servers near you. Distributions often use names such as 0.debian.pool.ntp.org."
+
+[["108.2"]]
+ask = "What does the line `mail.err /var/log/mail.err` in rsyslog.conf do?"
+right = ["It writes messages of the facility mail with the priority err and higher to the file"]
+wrong = ["It writes only messages with exactly the priority err to the file", "It sends messages with errors by mail", "It writes messages of the program err to the file"]
+why = "A selector is facility.priority, and it includes all higher priorities. mail.=err would mean exactly err."
+[["108.2"]]
+ask = "Which command shows the journal entries of the service sshd since yesterday?"
+right = ["journalctl -u sshd --since yesterday"]
+wrong = ["journalctl -p sshd -b yesterday", "logger -u sshd --since yesterday", "systemctl log sshd yesterday"]
+why = "-u filters by unit, -p by priority, --since and --until by time, and -b by boot."
+[["108.2"]]
+ask = "With the default setting Storage=auto, what decides whether systemd-journald keeps its journal across reboots?"
+right = ["Whether the directory /var/log/journal exists"]
+wrong = ["Whether rsyslog is installed", "Whether /etc/systemd/journald.conf exists", "Whether logrotate is active"]
+why = "With auto, the journal goes to /var/log/journal if that directory exists, and otherwise to /run/log/journal, which is lost at a reboot."
+[["108.2"]]
+ask = "Which command sends its text to the system log, for example from a script? (Give only the command.)"
+fill = ["logger", "systemd-cat"]
+why = "logger -t name -p facility.priority text. systemd-cat connects the output of a program to the journal."
+
+[["108.3"]]
+ask = "You added a line to /etc/aliases. Which command must follow?"
+fill = ["newaliases", "sendmail -bi", "postalias /etc/aliases"]
+why = "Mail servers read a compiled copy of the file. sendmail -bi is the same."
+[["108.3"]]
+ask = "How can a normal user forward all of their mail to another address?"
+right = ["By writing the address into the file ~/.forward"]
+wrong = ["By adding a line to /etc/aliases", "With the command mailq -f", "By writing the address into the file ~/.mailrc"]
+why = "Only root can change /etc/aliases."
+[["108.3"]]
+ask = "Which command shows the messages that wait for delivery, with Postfix, Sendmail and Exim?"
+right = ["mailq"]
+wrong = ["mail -q", "lpq", "newaliases"]
+why = "Postfix and Exim provide commands with the names that Sendmail used, such as mailq, newaliases and sendmail."
+
+[["108.4"]]
+ask = "Which command prints the file a.txt on the printer `lp1`?"
+right = ["lpr -P lp1 a.txt"]
+wrong = ["lpq -P lp1 a.txt", "lprm -P lp1 a.txt", "lpr -d lp1 a.txt"]
+why = "lpr prints, lpq shows the queue, and lprm removes jobs. The command of System V is lp -d lp1 a.txt."
+[["108.4"]]
+ask = "On which TCP port is the web interface of CUPS?"
+fill = ["631"]
+why = "http://localhost:631 is the web interface, and the port of the Internet Printing Protocol (IPP)."
+
+[["109.1"]]
+ask = "How many hosts can have an address in the network 10.1.2.0/28? (Give the number.)"
+fill = ["14"]
+why = "32 - 28 leaves 4 bits: 16 addresses, minus the network and the broadcast address."
+[["109.1"]]
+ask = "Which TWO of these addresses are private?"
+right = ["172.31.255.1", "192.168.100.7"]
+wrong = ["172.33.0.1", "192.186.1.1", "169.253.1.1"]
+why = "Private are 10.0.0.0/8, 172.16.0.0/12 (172.16 to 172.31) and 192.168.0.0/16."
+[["109.1"]]
+ask = "Which ports belong to SMTP, DNS and HTTPS, in this order?"
+right = ["25, 53, 443"]
+wrong = ["25, 23, 80", "110, 53, 443", "21, 161, 636"]
+why = "23 is Telnet, 110 POP3, 21 FTP, 161 SNMP and 636 LDAPS. /etc/services lists them all."
+[["109.1"]]
+ask = "What is the difference between TCP and UDP?"
+right = ["TCP sets up a connection and repeats lost packets, UDP does neither"]
+wrong = ["UDP sets up a connection and repeats lost packets, TCP does neither", "TCP works only with IPv4, UDP only with IPv6", "UDP is encrypted, TCP is not"]
+why = "UDP has less overhead, which suits DNS, NTP and streaming. ICMP carries messages about errors, and the packets of ping."
+
+[["109.2"]]
+ask = "Which command activates the NetworkManager connection `office`?"
+right = ["nmcli connection up office"]
+wrong = ["nmcli device office start", "ifup --nm office", "networkctl office up"]
+why = "nmcli connection works with saved settings, nmcli device with network cards."
+[["109.2"]]
+ask = "Which file holds the hostname of the machine, so that it survives a reboot? (Give the full path.)"
+fill = ["/etc/hostname"]
+why = "hostnamectl set-hostname writes it, and changes the running system too."
+[["109.2"]]
+ask = "Which line in /etc/nsswitch.conf makes the system look at /etc/hosts before it asks DNS?"
+right = ["hosts: files dns"]
+wrong = ["hosts: dns files", "networks: files dns", "resolve: hosts dns"]
+why = "The sources are asked in the order in which they are written."
+[["109.2"]]
+ask = "Which line in /etc/resolv.conf names a DNS server?"
+right = ["nameserver 192.0.2.53"]
+wrong = ["dns 192.0.2.53", "server = 192.0.2.53", "search 192.0.2.53"]
+why = "search lists the domains that are tried for short names. On many systems, NetworkManager or systemd-resolved writes this file."
+
+[["109.3"]]
+ask = "Which command adds a default route through 192.168.1.1?"
+right = ["ip route add default via 192.168.1.1"]
+wrong = ["ip address add default 192.168.1.1", "ip link set default gw 192.168.1.1", "ss route add 192.168.1.1"]
+why = "The old command is: route add default gw 192.168.1.1. The route is gone after a reboot."
+[["109.3"]]
+ask = "Which command lists the TCP ports on which programs are listening, with numbers and the names of the programs?"
+right = ["ss -tlnp"]
+wrong = ["ss -u", "ip -tlnp", "ping -p"]
+why = "t is TCP, l listening, n numbers and p processes. netstat -tlnp takes the same options."
+[["109.3"]]
+ask = "Which command shows the routers on the way to a host, and needs no root rights?"
+right = ["tracepath"]
+wrong = ["netcat", "hostname", "ifconfig"]
+why = "tracepath also finds the MTU of the path. traceroute has more methods, and some of them need root."
+[["109.3"]]
+ask = "You can ping 192.0.2.10, but not www.example.org, although that is its name. Where is the problem most likely?"
+right = ["In the name resolution"]
+wrong = ["In the default route", "In the network cable", "In the netmask"]
+why = "Packets do reach the host, so only the step from name to address is left. Check /etc/resolv.conf, and test with host or dig."
+
+[["109.4"]]
+ask = "Which command asks the DNS server 9.9.9.9 for the mail servers of example.org?"
+right = ["dig @9.9.9.9 example.org MX"]
+wrong = ["dig 9.9.9.9 -mail example.org", "getent mx example.org 9.9.9.9", "host -s 9.9.9.9 example.org MX"]
+why = "@ names the server and MX is the record type. With host: host -t MX example.org 9.9.9.9."
+[["109.4"]]
+ask = "The name `printer` is in /etc/hosts. Which command shows that address?"
+right = ["getent hosts printer"]
+wrong = ["dig printer", "host printer", "ip neigh printer"]
+why = "getent uses /etc/nsswitch.conf, as programs do. dig and host ask a DNS server directly."
+
+[["110.1"]]
+ask = "Which command finds all files in the system with the SUID bit?"
+right = ["find / -perm -4000"]
+wrong = ["find / -perm -1000", "ls -R / | grep suid", "find / -suid"]
+why = "4000 is SUID, 2000 SGID and 1000 the sticky bit. The - means: at least these bits."
+[["110.1"]]
+ask = "Which command should you use to edit /etc/sudoers? (Give only the command.)"
+fill = ["visudo", "sudo visudo"]
+why = "It checks the syntax before it saves. A sudoers file with an error makes sudo unusable."
+[["110.1"]]
+ask = "Which command limits the current shell to 100 processes?"
+right = ["ulimit -u 100"]
+wrong = ["ulimit -f 100", "nice -n 100", "chage -M 100"]
+why = "Permanent limits belong in /etc/security/limits.conf. -f limits the size of files, and -n the number of open files."
+
+[["110.2"]]
+ask = "What happens if the file /etc/nologin exists?"
+right = ["Only root can log in, and other users see the text in the file"]
+wrong = ["Nobody can log in, not even root", "Users without a password cannot log in", "Users with the shell /sbin/nologin can log in"]
+why = "It is meant for maintenance. Deleting the file ends the block."
+[["110.2"]]
+ask = "/etc/hosts.allow has the line `sshd: 10.0.0.0/255.0.0.0`, and /etc/hosts.deny the line `ALL: ALL`. A client with the address 10.1.1.1 connects to an sshd that uses TCP wrappers. What happens?"
+right = ["It is allowed, because hosts.allow is read first"]
+wrong = ["It is refused, because hosts.deny is read first", "It is refused, because ALL is stronger than a network", "It is allowed, because hosts.deny is only for UDP"]
+why = "The first match wins, in hosts.allow and then in hosts.deny. If nothing matches, access is allowed."
+[["110.2"]]
+ask = "Which TWO stop a systemd service now, and keep it from starting at the next boot?"
+right = ["systemctl disable --now telnet.service", "systemctl stop telnet.service; systemctl disable telnet.service"]
+wrong = ["systemctl stop telnet.service", "systemctl disable telnet.service", "systemctl reload telnet.service"]
+why = "stop works now, disable at the next boot. If the service has a socket unit, stop and disable that one as well."
+
+[["110.3"]]
+ask = "Which file on the server lists the public keys that may log in to an account?"
+right = ["~/.ssh/authorized_keys"]
+wrong = ["~/.ssh/known_hosts", "~/.ssh/id_rsa", "/etc/ssh/ssh_known_hosts"]
+why = "known_hosts, on the client, lists the host keys of servers. id_rsa is a private key, and never leaves its owner."
+[["110.3"]]
+ask = "What does `ssh -L 8080:db.internal:80 gate` do?"
+right = ["It connects port 8080 on your machine to port 80 on db.internal, through gate"]
+wrong = ["It connects port 8080 on gate to port 80 on your machine", "It copies a file from db.internal to gate", "It logs in to db.internal on port 8080"]
+why = "-L opens a port on the local side. -R opens one on the remote side, and -X forwards X11."
+[["110.3"]]
+ask = "Which command encrypts the file plan.txt, so that only the owner of the key bob@example.org can read it?"
+right = ["gpg --encrypt --recipient bob@example.org plan.txt"]
+wrong = ["gpg --sign --recipient bob@example.org plan.txt", "gpg --decrypt bob@example.org plan.txt", "gpg --export bob@example.org plan.txt"]
+why = "Encryption uses the public key of the recipient, and only the matching private key can decrypt. A signature uses your own private key."
+[["110.3"]]
+ask = "You typed `eval $(ssh-agent)`. Which command now loads your private key, so that you type its passphrase only once?"
+fill = ["ssh-add"]
+why = "ssh-add asks for the passphrase and gives the key to the agent. ssh-add -l lists the loaded keys."

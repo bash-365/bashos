@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# tools/check - the checks that need no practice machine: shell scripts, lab files, questions, links.
+# `./lab selftest` runs every lab.
+set -euo pipefail
+cd "$(dirname "$(readlink -f "$0")")/.."
+
+scripts=(lab env/vm/vm tools/check labs/lib.sh)
+for script in labs/*/*.sh; do scripts+=("$script"); done
+if command -v shellcheck >/dev/null; then shellcheck=(shellcheck)
+else shellcheck=(podman run --rm -v "$PWD:/mnt:ro" --security-opt label=disable docker.io/koalaman/shellcheck:stable); fi
+"${shellcheck[@]}" --shell=bash "${scripts[@]}"
+
+python3 tools/check.py
+echo 'tools/check: all good'

@@ -1,0 +1,10 @@
+{% extends "main.html" %}
+{% block content %}
+  <h1>This page does not exist</h1>
+  <p>The address may be old, or have a typing error. Press <kbd>/</kbd> to search, or start here:</p>
+  <ul>
+    <li><a href="{{ 'start/' | url }}">Get started with bashOS</a></li>
+    <li><a href="{{ 'lpic-1/' | url }}">The LPIC-1 course</a></li>
+  </ul>
+  <p>Did a link bring you here? <a href="https://github.com/bash-365/bashos/issues/new?template=page_feedback.yml&amp;labels=page-feedback" data-fleet-feedback-open data-type="fix-page">Tell us which one.</a></p>
+{% endblock %}

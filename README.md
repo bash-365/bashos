@@ -28,6 +28,7 @@ bashOS does not implement a reasoning loop. It runs one: [OpenCode](https://open
 - **No API key** — your Claude Code OAuth reaches the engine through its environment, never disk; `ANTHROPIC_API_KEY` is the fallback.
 - **Deny-by-default tool policy**, enforced by the engine rather than a prompt; approval requests are refused, never awaited.
 - **Dry runs** — `bashos run -n` shows the routing and the rendered prompt without calling a model.
+- **A course for the LPIC-1 certification** — notes, practice machines, 41 labs that check your work, and mock exams, in [lpic-1](lpic-1/README.md).
 - **Optional extras** — the [chui](chui/README.md) macOS terminal environment, bashOS as a bootable operating system ([os](os/README.md) on [Amrchy](docs/AMRCHY.md), the maintainer's Omarchy fork), [one-os](docs/ONE-OS.md) for building, checking and deploying machines (custom PCs included), Phoenix tracing and a LangGraph API server.
 
 ## Quick start
@@ -119,6 +120,17 @@ bashos os status                      # [ OK ]/[WARN]/[CRIT] per piece
 ./bin/bashos os iso build             # the bashOS ISO: Amrchy with the bashOS layer (Docker, ~30 GB)
 ./bin/bashos os iso seed --user U --disk /dev/nvme0n1 --disk-bytes N   # install it unattended
 ./bin/bashos one-os machine check x870e-dark-hero --system bashos      # will this PC's chips work?
+```
+
+## Learn Linux — the LPIC-1 course
+
+To know the commands yourself, and not only ask for them, there is **[lpic-1](lpic-1/README.md)**: everything to prepare for the Linux Administrator certification. It needs Linux with Podman, and nothing else of bashOS.
+
+```bash
+./bin/bashos lpic-1 start 103.7       # set up a lab in a practice machine, and show its task
+./bin/bashos lpic-1 shell             # work on it
+./bin/bashos lpic-1 check             # what is right, and what is missing
+./bin/bashos lpic-1 exam 101          # a mock exam: 60 questions, 90 minutes
 ```
 
 ## Auth — Claude Code OAuth, wired into the engine

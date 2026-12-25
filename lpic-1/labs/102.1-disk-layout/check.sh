@@ -1,0 +1,10 @@
+ok '/dev/vdb has a GPT' '[ "$(lsblk -dno PTTYPE /dev/vdb)" = gpt ]'
+ok 'partition 1 is an EFI System partition' '[ "$(lsblk -dno PARTTYPE /dev/vdb1)" = c12a7328-f81f-11d2-ba4b-00a0c93ec93b ]'
+ok 'partition 1 is 200 MiB' '[ "$(lsblk -dnbo SIZE /dev/vdb1)" -eq $((200 << 20)) ]'
+ok 'partition 2 has the type Linux LVM' '[ "$(lsblk -dno PARTTYPE /dev/vdb2)" = e6d6d379-f507-44c2-a23c-238f2a3df928 ]'
+ok 'the volume group data uses partition 2' 'pvs --noheadings -o vg_name /dev/vdb2 | grep -w data'
+ok '/srv/web is the volume web, with ext4' '[ "$(findmnt -no FSTYPE /srv/web)" = ext4 ] && findmnt -no SOURCE /srv/web | grep -x /dev/mapper/data-web'
+ok 'web is 800 MiB' '[ "$(lsblk -dnbo SIZE /dev/data/web)" -eq $((800 << 20)) ]'
+ok 'its filesystem grew too' '[ "$(df -m --output=size /srv/web | tail -n 1)" -gt 700 ]'
+ok 'the swap volume is in use' '[ "$(lsblk -dnbo SIZE /dev/data/swap)" -eq $((256 << 20)) ] && swapon --noheadings --show=NAME | grep -x "$(readlink -f /dev/data/swap)"'
+finish

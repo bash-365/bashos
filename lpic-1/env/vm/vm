@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# Prepares and runs the practice VM. It is the entry point of the lpic1-vm container.
+#   /cache  the prepared image and SSH key, shared by every VM
+#   /vm     this VM's own disks; delete them for a fresh VM
+set -euo pipefail
+
+IMAGE_URL=https://cloud.debian.org/images/cloud/trixie/latest
+IMAGE=debian-13-generic-amd64.qcow2
+
+say() { printf 'vm: %s\n' "$*"; }
+
+prepare() { # download Debian's cloud image and install the tools the labs need
+  [ -e /cache/base.qcow2 ] && return
+  cd /cache
+  if [ ! -e "$IMAGE" ]; then
+    say "downloading $IMAGE (about 420 MB)"
+    curl -fsSL -o "$IMAGE.part" "$IMAGE_URL/$IMAGE"
+    curl -fsSL "$IMAGE_URL/SHA512SUMS" | sed -n "s/  $IMAGE\$/  $IMAGE.part/p" >sums
+    [ -s sums ] && sha512sum -c --quiet sums
+    mv "$IMAGE.part" "$IMAGE"
+    rm sums
+  fi
+  [ -e id_ed25519 ] || ssh-keygen -q -t ed25519 -N '' -C lpic1-lab -f id_ed25519
+  say 'installing the tools (one or two minutes, only this once)'
+  local seed
+  seed=$(mktemp -d)
+  sed "s|@SSH_KEY@|$(cat id_ed25519.pub)|" /opt/vm/user-data >"$seed/user-data"
+  cp /opt/vm/network-config "$seed/"
+  echo 'instance-id: lpic1' >"$seed/meta-data"
+  (cd "$seed" && genisoimage -quiet -o seed.iso -V cidata -J -r user-data meta-data network-config)
+  rm -f base.part
+  qemu-img create -q -f qcow2 -F qcow2 -b "$IMAGE" base.part 8G
+  cp /usr/share/OVMF/OVMF_VARS_4M.fd efivars.part
+  local status=0
+  timeout 900 qemu-system-x86_64 "${MACHINE[@]}" \
+    -drive "if=pflash,format=raw,file=efivars.part" \
+    -drive file=base.part,if=virtio,format=qcow2 -drive "file=$seed/seed.iso,media=cdrom" \
+    -nic user,model=virtio-net-pci,mac=52:54:00:4c:50:01 \
+    -serial file:prepare.log -monitor none || status=$?
+  if [ "$status" -ne 0 ] || ! grep -aq 'cloud-init.*finished' prepare.log; then
+    say 'preparing the image failed; the end of its console is:' >&2
+    tail -n 20 prepare.log >&2
+    exit 1
+  fi
+  mv efivars.part efivars.fd
+  mv base.part base.qcow2
+}
+
+# With an HPET, the real-time clock never ticks for hwclock.
+# shellcheck disable=SC2054 # the commas belong to QEMU
+MACHINE=(
+  -machine q35,hpet=off -accel kvm -accel tcg -cpu max -smp 2 -m 1536 -display none
+  -drive "if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd"
+)
+CARD=virtio-net-pci,romfile= # without its boot ROM, so the firmware does not try the network
+
+run() {
+  cd /vm
+  # The path to the base is stored in the overlay, so both mounts keep the same place.
+  [ -e root.qcow2 ] || qemu-img create -q -f qcow2 -F qcow2 -b /cache/base.qcow2 root.qcow2
+  [ -e efivars.fd ] || cp /cache/efivars.fd efivars.fd
+  local disk
+  for disk in disk1 disk2; do
+    [ -e "$disk.qcow2" ] || qemu-img create -q -f qcow2 "$disk.qcow2" 2G
+  done
+  [ -e stick.qcow2 ] || qemu-img create -q -f qcow2 stick.qcow2 128M
+  exec qemu-system-x86_64 "${MACHINE[@]}" \
+    -drive if=pflash,format=raw,file=efivars.fd \
+    -drive id=root,file=root.qcow2,if=none,format=qcow2 -device virtio-blk-pci,drive=root,bootindex=0 \
+    -drive file=disk1.qcow2,if=virtio,format=qcow2 \
+    -drive file=disk2.qcow2,if=virtio,format=qcow2 \
+    -device qemu-xhci -device usb-storage,drive=stick,removable=on \
+    -drive id=stick,file=stick.qcow2,if=none,format=qcow2 \
+    -netdev user,id=mgmt,hostfwd=tcp:127.0.0.1:2222-:22 -device "$CARD,netdev=mgmt,mac=52:54:00:4c:50:01" \
+    -netdev user,id=lab,net=10.0.3.0/24 -device "$CARD,netdev=lab,mac=52:54:00:4c:50:02" \
+    -chardev socket,id=console,path=/run/console.sock,server=on,wait=off,logfile=/vm/console.log \
+    -serial chardev:console -monitor unix:/run/monitor.sock,server=on,wait=off
+}
+
+case ${1:-run} in
+  prepare) prepare ;;
+  run) run ;;
+  *) exec "$@" ;;
+esac

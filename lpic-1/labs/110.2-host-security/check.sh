@@ -1,0 +1,10 @@
+ok 'nothing listens on port 7777' '! ss -tlnH | grep ":7777 "'
+ok 'the socket does not come back at boot' '[[ "$(systemctl is-enabled echo-legacy.socket 2>/dev/null)" != enabled ]]'
+ok 'no account is without a password' '[ -z "$(awk -F : "\$2 == \"\"" /etc/shadow)" ]'
+ok 'the account kiosk still exists' 'id kiosk'
+ok 'only root has the UID 0' '[ "$(awk -F : "\$3 == 0 { print \$1 }" /etc/passwd)" = root ]'
+ok 'the home directory of root is still there' '[ -e /root/.profile ]'
+ok 'sshd refuses other clients' 'tcpdmatch sshd 192.0.2.1 | grep "access: *denied"'
+ok 'sshd lets 10.0.0.0/8 in' 'tcpdmatch sshd 10.1.2.3 | grep "access: *granted"'
+ok 'nologin_file is right' '[ "$(answer nologin_file)" = /etc/nologin ]'
+finish

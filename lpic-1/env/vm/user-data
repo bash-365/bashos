@@ -1,0 +1,61 @@
+#cloud-config
+# Runs once, when `lab` prepares the image that every VM starts from.
+hostname: vm
+manage_etc_hosts: false
+ssh_pwauth: true
+chpasswd:
+  expire: false
+  users:
+    - {name: root, password: lpic1, type: text}
+users:
+  - name: student
+    shell: /bin/bash
+    lock_passwd: false
+    plain_text_passwd: lpic1
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    groups: [sudo, adm]
+    ssh_authorized_keys: ["@SSH_KEY@"]
+package_update: true
+packages:
+  - gdisk
+  - parted
+  - lvm2
+  - xfsprogs
+  - xfsdump
+  - btrfs-progs
+  - dosfstools
+  - exfatprogs
+  - mdadm
+  - network-manager
+  - chrony
+  - pciutils
+  - usbutils
+  - efibootmgr
+  - util-linux-extra
+  - acpid
+  - man-db
+  - manpages
+  - bash-completion
+  - vim
+  - psmisc
+  - lsof
+  - nmap
+  - netcat-openbsd
+  - cron
+  - tmux
+  - bind9-dnsutils
+write_files:
+  - path: /etc/NetworkManager/conf.d/10-lpic1.conf
+    content: |
+      # systemd-networkd runs the card you reach this machine through. Leave it alone.
+      [keyfile]
+      unmanaged-devices=mac:52:54:00:4c:50:01
+runcmd:
+  - systemctl disable --now NetworkManager-wait-online.service
+  - systemctl disable --now unattended-upgrades.service apt-daily.timer apt-daily-upgrade.timer
+  # A GRUB menu you can see and use on the serial console. The cloud image hides it.
+  - rm /etc/default/grub.d/15_timeout.cfg
+  - sed -i 's/^GRUB_TIMEOUT=.*/GRUB_TIMEOUT=3/; s/^GRUB_TERMINAL_OUTPUT=.*/GRUB_TERMINAL=serial/' /etc/default/grub
+  - update-grub
+  - touch /etc/cloud/cloud-init.disabled /etc/lpic1-prepared
+power_state: {mode: poweroff, timeout: 30}

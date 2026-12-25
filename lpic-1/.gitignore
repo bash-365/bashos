@@ -1,0 +1,3 @@
+# VM disks, the VM's SSH key, your progress
+/.lab/
+__pycache__/

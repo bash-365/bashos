@@ -1,0 +1,14 @@
+# Lab scripts run on a practice machine with `bash -e`, after labs/lib.sh, and pass their checks to
+# `ok` as single-quoted text, which it evaluates. ShellCheck sees none of that.
+# In quotes on purpose, evaluated later:
+disable=SC2016
+# "~/file" in the text of a check is a name for the reader:
+disable=SC2088
+# Used in such a text, or set in lib.sh:
+disable=SC2034,SC2154
+# bash -e stops when a cd fails:
+disable=SC2164
+# The output of sudo goes to a file of the student's own, as intended:
+disable=SC2024
+# Showing ps is the point of the lab:
+disable=SC2009
