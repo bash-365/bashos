@@ -422,3 +422,21 @@ features:
     surface: cli
     link: "src/bashos/boot/"
     docs: "docs/BOOT.md"
+  - id: BASHOS-047
+    title: "The LPIC-1 course"
+    description: "bashos lpic-1: notes for the 42 objectives of LPIC-1 version 5.0, 41 labs that set up a practice machine and check the work done in it, a quiz by objective and two mock exams weighted like the real ones. The machines are rootless Podman containers (Debian, Rocky Linux, openSUSE) and a QEMU virtual machine for boot and disks."
+    implemented: true
+    status: shipped
+    prd: [TBD]
+    surface: cli
+    link: "lpic-1/"
+    docs: "lpic-1/README.md"
+  - id: BASHOS-048
+    title: "The public site"
+    description: "https://bash-365.github.io/bashos/: a front page and the user-facing documents with search, made from the files in the repository by site/build.py and published to GitHub Pages from main. It loads nothing from other servers."
+    implemented: true
+    status: shipped
+    prd: [TBD]
+    surface: docs
+    link: "site/"
+    docs: "site/README.md"

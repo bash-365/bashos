@@ -1,0 +1,124 @@
+{% extends "main.html" %}
+{#- The front page. site/build.py puts the commands and the topics of LPIC-1 into page.meta. -#}
+
+{% macro window(title) %}
+  <figure class="window">
+    <figcaption>{{ title }}</figcaption>
+    {{ caller() }}
+  </figure>
+{% endmacro %}
+
+{% block htmltitle %}<title>bashOS: an AI runtime that lives in your terminal</title>{% endblock %}
+
+{% block content %}
+<div class="home">
+
+  <section class="hero">
+    <div>
+      <h1>An AI runtime that lives in your terminal</h1>
+      <p class="lead">Ask in plain words or with a slash command. bashOS shows you the route your request takes, and the agent behind it can read your computer but not change it.</p>
+      <p class="actions">
+        <a class="button button--main" href="{{ 'start/' | url }}">Get started</a>
+        <a class="button" href="{{ 'lpic-1/' | url }}">Study for LPIC-1</a>
+      </p>
+    </div>
+    {% call window("A dry run: nothing is sent to a model") %}
+<pre tabindex="0"><b>$</b> bashos run -n -v "count unique IPs in access.log"
+
+kernel trace:
+  · parse: natural language input
+  · classify: heuristic → <em>/pipe</em>
+  · prompt: dry-run
+[dry-run] /pipe → loop=prompt</pre>
+    {% endcall %}
+  </section>
+
+  <section>
+    <h2>One Markdown file is one command</h2>
+    <p class="lead">The same file works in bashOS, in Claude Code and in OpenCode. It also says which of three loops makes the answer.</p>
+    <div class="loops">
+      {% for loop_name, heading, text in [
+        ("prompt", "Ask once", "One question to the model, one answer."),
+        ("refine", "Draft, check, repair", "A script is checked with ShellCheck and repaired before you see it."),
+        ("react", "Look first", "An agent inspects this computer with read-only tools, and then answers."),
+      ] %}
+      <article class="card">
+        <p class="tag tag--{{ loop_name }}">{{ loop_name }}</p>
+        <h3>{{ heading }}</h3>
+        <p>{{ text }}</p>
+        <ul class="commands">
+          {% for command in page.meta.commands if command.loop == loop_name %}
+          <li><a href="{{ 'commands/' | url }}" title="{{ command.what | e }}">{{ command.name }}</a></li>
+          {% endfor %}
+        </ul>
+      </article>
+      {% endfor %}
+    </div>
+    <p>You sign in with Claude Code, so there is no API key to manage. <a href="{{ 'opencode/' | url }}">The tool policy</a> refuses by default, and <a href="https://opencode.ai">OpenCode</a> enforces it, not a prompt.</p>
+  </section>
+
+  <section class="split">
+    <div>
+      <h2>Windows, if you want them</h2>
+      <p class="lead">Start <code>bashos</code> for windows inside the terminal, or <code>bashos gui</code> for the same kernel in a browser. Every run is there to inspect: its route, its steps, its tool calls.</p>
+      <p><a href="{{ 'desktop-tour/' | url }}">Take the tour</a></p>
+    </div>
+    <a class="picture" href="{{ 'desktop-tour/' | url }}">
+      <img class="only-light" src="{{ 'media/overview.png' | url }}" alt="The overview of bashos gui: commands, runs and the state of the engine" width="2880" height="1800" loading="lazy">
+      <img class="only-dark" src="{{ 'media/overview-dark.png' | url }}" alt="The overview of bashos gui: commands, runs and the state of the engine" width="2880" height="1800" loading="lazy">
+    </a>
+  </section>
+
+  <section class="course">
+    <h2>Or know the commands yourself: LPIC-1</h2>
+    <p class="lead">A complete course for the Linux Administrator certification. You read the notes, repair real Linux machines on your own computer, and the lab tells you what is still wrong.</p>
+    <div class="split">
+      {% call window("Lab 103.4, after the first of its four tasks") %}
+<pre tabindex="0"><b>$</b> ./lab check
+  <em>ok</em>       ~/out.txt has only the standard output
+  <em>ok</em>       ~/err.txt has only the standard error
+  missing  ~/both.txt has both, in order
+  <em>ok</em>       ~/history.txt kept its first line
+  missing  ~/history.txt gained the standard output
+  missing  ~/made holds exactly the four files</pre>
+      {% endcall %}
+      <div>
+        <ul>
+          <li><strong>{{ page.meta.topics | map(attribute="labs") | map("length") | sum }} labs</strong> on Debian, Rocky Linux, openSUSE, and a virtual machine for boot and disks. <a href="{{ 'lpic-1/labs/' | url }}">See them all</a></li>
+          <li><strong>Two mock exams</strong> of 60 questions, weighted like the real ones.</li>
+          <li><strong>No root and no server.</strong> You need Linux with Podman. <code>./lab</code> does the rest.</li>
+        </ul>
+        <p class="actions"><a class="button button--main" href="{{ 'lpic-1/' | url }}">Open the course</a></p>
+      </div>
+    </div>
+    <h3>What the exams ask</h3>
+    <p>Each exam has 60 questions. The bars show how many are about each topic, and each topic opens its notes.</p>
+    <div class="split">
+      {% for exam in ["101", "102"] %}
+      <div>
+        <h4>Exam {{ exam }}</h4>
+        <ul class="weights">
+          {% for topic in page.meta.topics if topic.exam == exam %}
+          <li>
+            <a href="{{ (topic.page | replace('.md', '/')) | url }}">{{ topic.number }} {{ topic.title }}</a>
+            <span class="bar" style="--share: {{ (100 * topic.questions / 26) | round(1) }}%">{{ topic.questions }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section>
+    <h2>When the whole computer is bashOS</h2>
+    <dl class="more">
+      <div><dt><a href="{{ 'os/' | url }}">bashOS as the system</a></dt><dd>A layer that turns an Arch or Debian 13 machine into a bashOS machine, or one image that installs a whole computer.</dd></div>
+      <div><dt><a href="{{ 'one-os/' | url }}">one-os</a></dt><dd>Builds the stick or network boot that puts a system on a computer, and proves it in a virtual machine first.</dd></div>
+      <div><dt><a href="{{ 'boot/' | url }}">Boot review</a></dt><dd>Records every start of the computer, and says what was slow or failed.</dd></div>
+      <div><dt><a href="{{ 'chui/' | url }}">chui</a></dt><dd>A Mac's terminal, set up and reversible: Zsh, Zellij and modern command-line tools.</dd></div>
+    </dl>
+  </section>
+
+</div>
+{% endblock %}

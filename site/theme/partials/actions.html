@@ -1,0 +1,7 @@
+{#- The links at the top of a page. Its source is a file of the repository, not of site/_src. -#}
+{% if page.meta and page.meta.source %}
+  <p class="page-actions">
+    <a href="https://github.com/bash-365/bashos/{{ 'edit' if page.meta.source.endswith('.md') else 'tree' }}/main/{{ page.meta.source }}">Edit on GitHub</a>
+    <a href="https://github.com/bash-365/bashos/issues/new?template=page_feedback.yml&amp;labels=page-feedback" data-fleet-feedback-open data-type="improve-page">Improve this page</a>
+  </p>
+{% endif %}

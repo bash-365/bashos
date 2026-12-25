@@ -1,0 +1,184 @@
+/* The look of `bashos gui` (src/bashos/gui/web/app.css) for the public site: paper ground, white
+   cards with a hard offset shadow, one loud accent, mono for what the machine said. Colours are
+   roles (UPS-FE-02) and appear only in the two blocks below. Text and links reach WCAG AA. */
+
+:root,
+[data-md-color-scheme="default"] {
+  --fleet-color-bg: #eeefe9;
+  --fleet-color-bg-elevated: #ffffff;
+  --fleet-color-bg-muted: #e6e7df;
+  --fleet-color-ink: #16171b;
+  --fleet-color-ink-muted: #55575e;
+  --fleet-color-border: #d0d1c7;
+  --fleet-color-accent: #f54e00;
+  --fleet-color-link: #b93a00;
+  --fleet-color-link-hover: #8f2d00;
+  --fleet-color-primary: #b93a00; /* under white text, in both themes */
+  --fleet-color-code-bg: #f8f8f5;
+  --fleet-color-term-bg: #1d1f27;
+  --fleet-color-term-ink: #eeefe9;
+  --fleet-color-term-accent: #ff8f5c;
+  --fleet-color-info: #1b5cc0;
+  --fleet-color-info-bg: #e2ecff;
+  --fleet-color-warning: #7a3fb0;
+  --fleet-color-warning-bg: #f0e6fb;
+  --fleet-color-success: #1f7332;
+  --fleet-color-success-bg: #e2f4e6;
+}
+
+[data-md-color-scheme="slate"] {
+  --fleet-color-bg: #16171d;
+  --fleet-color-bg-elevated: #1e2029;
+  --fleet-color-bg-muted: #101116;
+  --fleet-color-ink: #edeee8;
+  --fleet-color-ink-muted: #a9abb4;
+  --fleet-color-border: #363843;
+  --fleet-color-accent: #ff6b28;
+  --fleet-color-link: #ff8a55;
+  --fleet-color-link-hover: #ffb08c;
+  --fleet-color-primary: #cc4a12;
+  --fleet-color-code-bg: #262834;
+  --fleet-color-term-bg: #101116;
+  --fleet-color-term-ink: #edeee8;
+  --fleet-color-term-accent: #ff8f5c;
+  --fleet-color-info: #8db8ff;
+  --fleet-color-info-bg: #16263f;
+  --fleet-color-warning: #cfa5f3;
+  --fleet-color-warning-bg: #2a1c3a;
+  --fleet-color-success: #7ed491;
+  --fleet-color-success-bg: #14301c;
+}
+
+/* --- Material's own variables --- */
+
+[data-md-color-scheme] {
+  --md-text-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  --md-code-font: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono";
+  --md-default-bg-color: var(--fleet-color-bg);
+  --md-default-fg-color: var(--fleet-color-ink);
+  --md-default-fg-color--light: var(--fleet-color-ink-muted);
+  --md-default-fg-color--lighter: var(--fleet-color-border);
+  --md-default-fg-color--lightest: var(--fleet-color-border);
+  --md-primary-fg-color: var(--fleet-color-bg);
+  --md-primary-bg-color: var(--fleet-color-ink);
+  --md-primary-bg-color--light: var(--fleet-color-ink-muted);
+  --md-accent-fg-color: var(--fleet-color-link-hover);
+  --md-typeset-color: var(--fleet-color-ink);
+  --md-typeset-a-color: var(--fleet-color-link);
+  --md-typeset-table-color: var(--fleet-color-border);
+  --md-code-bg-color: var(--fleet-color-code-bg);
+  --md-code-fg-color: var(--fleet-color-ink);
+  --md-footer-bg-color: var(--fleet-color-bg-muted);
+  --md-footer-bg-color--dark: var(--fleet-color-bg-muted);
+  --md-footer-fg-color: var(--fleet-color-ink);
+  --md-footer-fg-color--light: var(--fleet-color-ink-muted);
+  --md-footer-fg-color--lighter: var(--fleet-color-ink-muted);
+}
+
+.md-header,
+.md-tabs { border-bottom: 1px solid var(--fleet-color-border); }
+.md-header,
+.md-header--shadow { box-shadow: none; }
+.md-header { border-bottom: 0; }
+.md-tabs__link { opacity: 1; color: var(--fleet-color-ink-muted); }
+.md-tabs__item--active .md-tabs__link { color: var(--fleet-color-ink); font-weight: 700; }
+.md-search__form { background: var(--fleet-color-bg-elevated); border: 1px solid var(--fleet-color-border); border-radius: 7px; }
+.md-search__form:hover { background: var(--fleet-color-bg-elevated); }
+.md-search__input::placeholder,
+.md-search__input + .md-search__icon { color: var(--fleet-color-ink-muted); }
+.md-footer { border-top: 1px solid var(--fleet-color-border); }
+.md-footer__link { opacity: 1; }
+.md-copyright a { text-decoration: underline; }
+
+/* --- Documents --- */
+
+.md-typeset { line-height: 1.65; }
+.md-typeset a:not(.button, .headerlink) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.md-typeset :is(a, button, summary):focus-visible,
+.md-header :focus-visible,
+.md-tabs :focus-visible { outline: 3px solid var(--fleet-color-accent); outline-offset: 2px; }
+.md-typeset h1 { color: var(--fleet-color-ink); font-weight: 700; letter-spacing: -0.02em; margin-bottom: 0.6em; }
+.md-typeset h2 { font-weight: 700; letter-spacing: -0.015em; }
+.md-typeset h3 { font-weight: 700; }
+.md-typeset[class] h1 + blockquote { /* the one-sentence summary that every document opens with */
+  border: 0;
+  padding: 0;
+  margin: 0 0 2em;
+  font-size: 1.15em;
+  line-height: 1.5;
+  color: var(--fleet-color-ink-muted);
+}
+.md-typeset table:not([class]) { background: var(--fleet-color-bg-elevated); border-color: var(--fleet-color-border); border-radius: 7px; font-size: 0.95em; }
+.md-typeset table:not([class]) th { min-width: 0; }
+.md-typeset table code { word-break: normal; }
+.md-typeset :is(pre > code, :not(pre) > code) { border: 1px solid var(--fleet-color-border); border-radius: 5px; }
+.md-typeset img { border-radius: 7px; }
+.page-actions { float: right; margin: 0.4em 0 0.6em 1em; font-size: 0.75em; }
+.page-actions a + a { margin-left: 1em; }
+@media (max-width: 44.98em) { .page-actions { float: none; margin: 0 0 0.6em; } }
+
+/* --- The front page --- */
+
+.home { --gap: 2rem; font-size: 0.85rem; }
+.md-content__inner:has(.home) { margin: 0; padding: 0 0.8rem; }
+.md-content__inner:has(.home)::before { display: none; }
+.home section { padding: 2.8rem 0; border-top: 1px solid var(--fleet-color-border); }
+.home .hero { border-top: 0; padding: 2.4rem 0 3.4rem; }
+.home h1 { font-size: clamp(1.9rem, 1.1rem + 3vw, 3rem); line-height: 1.08; margin: 0 0 0.5em; letter-spacing: -0.035em; text-wrap: balance; }
+.home h2 { font-size: 1.5rem; line-height: 1.2; margin: 0 0 0.5em; letter-spacing: -0.025em; }
+.home h3 { font-size: 1rem; margin: 0 0 0.4em; }
+.home h4 { margin: 1.4em 0 0.3em; }
+.home .lead { font-size: 1rem; line-height: 1.55; color: var(--fleet-color-ink-muted); max-width: 40rem; }
+.home .hero,
+.home .split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: var(--gap) 2.6rem; align-items: center; }
+.home .course .split { margin: 2rem 0; }
+.home .course h3 + p + .split { align-items: start; margin: 0; }
+.home .split > *,
+.home .hero > * { min-width: 0; }
+
+.home .actions { display: flex; flex-wrap: wrap; gap: 0.7rem; margin: 1.6em 0 0; }
+.home .button { padding: 0.55em 1.1em; border: 1px solid var(--fleet-color-ink); border-radius: 7px; background: var(--fleet-color-bg-elevated); color: var(--fleet-color-ink); font-weight: 700; }
+.home .button--main { background: var(--fleet-color-primary); border-color: var(--fleet-color-primary); color: #fff; }
+.home .button:hover { box-shadow: -3px 3px 0 var(--fleet-color-accent); }
+
+.home .window { width: auto; max-width: none; margin: 0; text-align: left; background: var(--fleet-color-term-bg); border: 1px solid var(--fleet-color-ink); border-radius: 12px; box-shadow: -6px 6px 0 var(--fleet-color-accent); overflow: hidden; }
+.home .window figcaption { max-width: none; margin: 0; padding: 0.55rem 1rem; font-style: normal; font-size: 0.68rem; color: var(--fleet-color-ink-muted); background: var(--fleet-color-bg-elevated); border-bottom: 1px solid var(--fleet-color-border); }
+.home .window pre { margin: 0; padding: 1rem; color: var(--fleet-color-term-ink); font-size: 0.68rem; line-height: 1.7; overflow-x: auto; }
+.home .window pre b,
+.home .window pre em { font-style: normal; color: var(--fleet-color-term-accent); }
+
+.home .loops { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1.4rem; margin: 1.8rem 0; }
+.home .card { padding: 1.1rem 1.2rem; background: var(--fleet-color-bg-elevated); border: 1px solid var(--fleet-color-border); border-radius: 12px; box-shadow: -4px 4px 0 var(--fleet-color-border); }
+.home .card p { margin: 0 0 0.9em; }
+.home .tag { display: inline-block; padding: 0.1em 0.7em; border-radius: 1em; font-family: var(--md-code-font), monospace; font-size: 0.7rem; }
+.home .tag--prompt { color: var(--fleet-color-info); background: var(--fleet-color-info-bg); }
+.home .tag--refine { color: var(--fleet-color-warning); background: var(--fleet-color-warning-bg); }
+.home .tag--react { color: var(--fleet-color-success); background: var(--fleet-color-success-bg); }
+.md-typeset[class] .home .commands { display: flex; flex-wrap: wrap; gap: 0.3rem 0.8rem; margin: 0; padding: 0; list-style: none; font-family: var(--md-code-font), monospace; font-size: 0.75rem; }
+.md-typeset[class] .home .commands li { margin: 0; }
+
+.home .picture img { display: block; width: 100%; height: auto; border: 1px solid var(--fleet-color-border); border-radius: 12px; box-shadow: -6px 6px 0 var(--fleet-color-border); }
+.home .picture .only-dark,
+[data-md-color-scheme="slate"] .home .picture .only-light { display: none; }
+[data-md-color-scheme="slate"] .home .picture .only-dark { display: block; }
+
+.md-typeset[class] .home .weights { margin: 0; padding: 0; list-style: none; }
+.md-typeset[class] .home .weights li { margin: 0 0 0.55rem; }
+.md-typeset[class] .home .weights a { display: block; font-size: 0.78rem; }
+.home .bar { display: flex; align-items: center; gap: 0.5rem; font-size: 0.72rem; font-weight: 700; }
+.home .bar::before { content: ""; width: calc(var(--share) * 0.9); height: 0.6rem; background: var(--fleet-color-accent); border-radius: 2px; }
+
+.home .more { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1.4rem 2rem; margin: 1.4rem 0 0; }
+.home .more dt { font-weight: 700; }
+.home .more dd { margin: 0.3em 0 0; color: var(--fleet-color-ink-muted); }
+
+/* --- The feedback button (public/fleet-feedback.js reads these) --- */
+
+fleet-feedback {
+  --fleet-space-fab-size: 2.2rem;
+  --fleet-space-fab-offset: 0.8rem;
+  --fleet-space-fab-gap: calc(-1 * var(--fleet-space-fab-size)); /* no second button to clear */
+  --fleet-shadow-lg: -3px 3px 0 var(--fleet-color-border);
+  --fleet-shadow-focus: 0 0 0 3px var(--fleet-color-accent);
+}
+@media print { fleet-feedback { display: none; } }

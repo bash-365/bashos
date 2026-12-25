@@ -1,0 +1,43 @@
+# The LPIC-1 course (lpic-1/): its static checks, then every lab in fresh practice machines.
+# Each lab's check has to fail before the solution, pass after it, and fail again after a new setup.
+name: lpic-1
+
+on:
+  pull_request:
+    paths: ["lpic-1/**", "bin/bashos", ".github/workflows/lpic-1.yml"]
+  push:
+    branches: [main]
+    paths: ["lpic-1/**", "bin/bashos", ".github/workflows/lpic-1.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lpic-1-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: check (shellcheck, objectives, links)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: lpic-1/tools/check
+
+  labs:
+    name: labs (self-test)
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Every lab, in machines of its own
+        run: lpic-1/lab selftest
+        env:
+          LPIC1_JOBS: "4"

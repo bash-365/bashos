@@ -228,12 +228,14 @@ Every user-facing capability has a stable id in the feature catalog [`features/f
 | [BASHOS-044](../../features/features.yml) | Missions in constitution §1 | planned | [`docs/constitution.md`](../constitution.md) | §1.1 |
 | [BASHOS-045](../../features/features.yml) | Local-model fallback for engine runs | shipped | [`src/bashos/opencode/fallback.py`](../../src/bashos/opencode/fallback.py) · [`docs/OPENCODE.md`](../OPENCODE.md) | TBD |
 | [BASHOS-046](../../features/features.yml) | Boot review and the boot screen | shipped | [`src/bashos/boot/`](../../src/bashos/boot) · [`docs/BOOT.md`](../BOOT.md) | TBD |
+| [BASHOS-047](../../features/features.yml) | The LPIC-1 course | shipped | [`lpic-1/`](../../lpic-1) · [`lpic-1/README.md`](../../lpic-1/README.md) | TBD |
+| [BASHOS-048](../../features/features.yml) | The public site | shipped | [`site/`](../../site) · [`site/README.md`](../../site/README.md) | TBD |
 
 **Requirement → feature trace**
 
 | Requirement | Features |
 | --- | --- |
-| TBD | BASHOS-001, BASHOS-002, BASHOS-003, BASHOS-004, BASHOS-005, BASHOS-006, BASHOS-007, BASHOS-008, BASHOS-009, BASHOS-010, BASHOS-011, BASHOS-012, BASHOS-021, BASHOS-024, BASHOS-025, BASHOS-027, BASHOS-028, BASHOS-029, BASHOS-030, BASHOS-031, BASHOS-032, BASHOS-033, BASHOS-034, BASHOS-035, BASHOS-036, BASHOS-037, BASHOS-038, BASHOS-039, BASHOS-040, BASHOS-041, BASHOS-042, BASHOS-045, BASHOS-046 |
+| TBD | BASHOS-001, BASHOS-002, BASHOS-003, BASHOS-004, BASHOS-005, BASHOS-006, BASHOS-007, BASHOS-008, BASHOS-009, BASHOS-010, BASHOS-011, BASHOS-012, BASHOS-021, BASHOS-024, BASHOS-025, BASHOS-027, BASHOS-028, BASHOS-029, BASHOS-030, BASHOS-031, BASHOS-032, BASHOS-033, BASHOS-034, BASHOS-035, BASHOS-036, BASHOS-037, BASHOS-038, BASHOS-039, BASHOS-040, BASHOS-041, BASHOS-042, BASHOS-045, BASHOS-046, BASHOS-047, BASHOS-048 |
 | §6 | BASHOS-013, BASHOS-014, BASHOS-015, BASHOS-016, BASHOS-017, BASHOS-018, BASHOS-019, BASHOS-020 |
 | §7 | BASHOS-019, BASHOS-020, BASHOS-026 |
 | §9 | BASHOS-022, BASHOS-023 |

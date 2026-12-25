@@ -1,0 +1,2 @@
+# What `make site` and the site workflow install. MkDocs itself comes with the theme.
+mkdocs-material

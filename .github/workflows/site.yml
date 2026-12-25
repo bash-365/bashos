@@ -1,0 +1,63 @@
+# Builds the public site (site/) and publishes it to https://bash-365.github.io/bashos/.
+# A pull request builds it and checks every link and anchor; only main publishes. The repository's
+# Pages source has to be "GitHub Actions" (docs/adr/0008-public-site.md).
+name: site
+
+on:
+  push:
+    branches: [main]
+    paths: &sources
+      - "site/**"
+      - "docs/**"
+      - "chui/README.md"
+      - "lpic-1/**"
+      - "CONTRIBUTING.md"
+      - "SECURITY.md"
+      - "public/**"
+      - ".claude/commands/**"
+      - "src/bashos/registry.py"
+      - "src/bashos/gui/web/*.svg"
+      - ".github/workflows/site.yml"
+  pull_request:
+    paths: *sources
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: pip install -r site/requirements.txt
+      - run: python site/build.py
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site/_out
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: site-pages
+      cancel-in-progress: false # never stop a deployment half-way
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
