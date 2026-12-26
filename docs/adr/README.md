@@ -24,3 +24,4 @@ Add an ADR in the same PR as the change it justifies.
 | 0006 | [Boot review and the boot screen are a standard-library bashOS package that runs before the virtualenv](0006-boot-review-and-boot-screen.md) | proposed |
 | 0007 | [The LPIC-1 course lives in bashos, as lpic-1/](0007-lpic-1-course.md) | proposed |
 | 0008 | [One public site on GitHub Pages, made from the documents in the repository](0008-public-site.md) | proposed |
+| 0009 | [Local agents work on the LPIC-1 course through a harness that judges them](0009-agents-on-the-course.md) | proposed |

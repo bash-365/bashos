@@ -11,6 +11,7 @@ STATE=${LPIC1_STATE:-$ROOT/.lab}
 export LPIC1_STATE=$STATE
 export LPIC1_COMMAND=${LPIC1_COMMAND:-./lab} # what the person typed, for the messages
 PREFIX=${LPIC1_PREFIX:-lpic1} # container and network names; the self-test uses its own
+LABS=${LPIC1_LABS:-$ROOT/labs} # agents/ points it at the copy an agent works on
 MACHINES=(debian rocky suse vm)
 
 die() { printf 'lab: %s\n' "$*" >&2; exit 1; }
@@ -27,6 +28,7 @@ Practise
   check [lab]             check your work
   solution [lab]          show one way to do it
   shell [machine]         a shell as student (default: the current lab's machine)
+  run [machine] [user]    the script on stdin, in a new login (default: debian, student)
   console                 the VM's serial console, for GRUB and the boot; Ctrl-] leaves
 
 Questions
@@ -41,13 +43,17 @@ Machines: debian, rocky, suse, vm
   status                  what is running
   clean                   remove the machines, images and VM disks; keeps your progress
 
+Changing the course (AGENTS.md)
+  selftest [lab...]       prove labs in fresh machines of their own
+  agent <command>         let a local agent review, test, improve or expand it: agent help
+
 A lab is named by its objective: 103.7. Without a lab, a command uses the one you started last.
 HELP
 }
 
 # --- labs ---------------------------------------------------------------------------------------
 
-labs() { find "$ROOT/labs" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort -V; }
+labs() { find "$LABS" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort -V; }
 
 find_lab() { # find_lab [name or objective] -> the lab's directory name
   local want=${1:-} hits
@@ -55,16 +61,16 @@ find_lab() { # find_lab [name or objective] -> the lab's directory name
     [ -s "$STATE/current" ] || die "no lab started yet; try $LPIC1_COMMAND list"
     want=$(<"$STATE/current")
   fi
-  [ -d "$ROOT/labs/$want" ] && [[ $want != */* ]] && { echo "$want"; return; }
+  [ -d "$LABS/$want" ] && [[ $want != */* ]] && { echo "$want"; return; }
   hits=$(labs | grep -F -- "$want" || true)
   [ -n "$hits" ] || die "no lab matches '$want'; see $LPIC1_COMMAND list"
   [ "$(wc -l <<<"$hits")" -eq 1 ] || die "'$want' matches more than one lab:"$'\n'"$hits"
   echo "$hits"
 }
 
-lab_field() { sed -n "2,/^---\$/s/^$2: *//p" "$ROOT/labs/$1/task.md"; }
-lab_title() { sed -n '/^# /{s/^# //p;q}' "$ROOT/labs/$1/task.md"; }
-lab_text() { sed '1,/^---$/{1d;/^---$/!d;d}' "$ROOT/labs/$1/task.md"; }
+lab_field() { sed -n "2,/^---\$/s/^$2: *//p" "$LABS/$1/task.md"; }
+lab_title() { sed -n '/^# /{s/^# //p;q}' "$LABS/$1/task.md"; }
+lab_text() { sed '1,/^---$/{1d;/^---$/!d;d}' "$LABS/$1/task.md"; }
 
 # Sends a lab's script to its first machine. Checks and setup run as root, solutions as student.
 run_script() { # run_script <lab> <setup|check|solution>
@@ -74,7 +80,7 @@ run_script() { # run_script <lab> <setup|check|solution>
   {
     # A check must go on after a command that fails, and report everything.
     [ "$2" != check ] || echo 'set +e'
-    cat "$ROOT/labs/lib.sh" "$ROOT/labs/$1/$2.sh"
+    cat "$LABS/lib.sh" "$LABS/$1/$2.sh"
   } | on "${machine%% *}" "$user"
 }
 
@@ -120,7 +126,7 @@ cmd_check() {
   fi
 }
 
-cmd_solution() { local lab; lab=$(find_lab "${1:-}"); cat "$ROOT/labs/$lab/solution.sh"; }
+cmd_solution() { local lab; lab=$(find_lab "${1:-}"); cat "$LABS/$lab/solution.sh"; }
 
 # --- machines -----------------------------------------------------------------------------------
 
@@ -129,7 +135,8 @@ running() { [ "$(podman inspect -f '{{.State.Running}}' "$PREFIX-$1" 2>/dev/null
 
 on() { # on <machine> <user>: runs the script on stdin there, with the environment of a login
   # From a file, so that commands in the script which read stdin cannot swallow the rest of it.
-  local run='cd; f=$(mktemp); cat >"$f"; bash -e "$f" </dev/null; s=$?; rm -f "$f"; exit $s'
+  # LPIC1_TIMEOUT ends a script that hangs, for a caller who cannot press Ctrl-C.
+  local run='cd; f=$(mktemp); cat >"$f"; '"${LPIC1_TIMEOUT:+timeout $LPIC1_TIMEOUT }"'bash -e "$f" </dev/null; s=$?; rm -f "$f"; exit $s'
   if [ "$1" = vm ]; then
     vm_ssh -T "sudo -H -u $2 bash -lc '$run'"
   else
@@ -278,6 +285,13 @@ cmd_shell() {
   podman exec -it "$PREFIX-$machine" login -f student || true
 }
 
+cmd_run() {
+  local machine=${1:-debian}
+  known "$machine"
+  cmd_up "$machine"
+  on "$machine" "${2:-student}"
+}
+
 cmd_console() {
   cmd_up vm
   say "Ctrl-] leaves. Press Enter for a login prompt (student or root, password lpic1)."
@@ -289,6 +303,10 @@ cmd_console() {
 cmd_quiz() { python3 "$ROOT/quiz/quiz.py" quiz "$@"; }
 cmd_exam() { python3 "$ROOT/quiz/quiz.py" exam "$@"; }
 
+# --- agents -------------------------------------------------------------------------------------
+
+cmd_agent() { exec python3 "$ROOT/agents/agent.py" "$@"; }
+
 # --- self-test ----------------------------------------------------------------------------------
 
 # Each lab gets its own fresh machines, so labs run side by side and your machines are not touched.
@@ -298,7 +316,7 @@ selftest_one() { # the check must fail before the solution, pass after it, and f
   # shellcheck disable=SC2064 # PREFIX and the machines are those of now
   trap "for machine in $(lab_field "$lab" machines); do discard \$machine; done
     podman network rm $PREFIX >/dev/null 2>&1 || true" EXIT
-  lab_up "$lab" 2>/dev/null
+  out=$(lab_up "$lab" 2>&1) || { echo 'the machines did not start:'; tail -n 5 <<<"$out"; return 1; }
   run_script "$lab" setup >/dev/null 2>&1 || { echo 'setup failed'; run_script "$lab" setup 2>&1 | tail -n 5; return 1; }
   if out=$(run_script "$lab" check 2>&1); then echo 'the check passes before anything is done'; return 1; fi
   grep -q '^  missing ' <<<"$out" || { echo 'the check stopped without a result:'; echo "$out"; return 1; }
@@ -343,7 +361,7 @@ command=${1:-help}
 [ $# -eq 0 ] || shift
 case $command in
   help | -h | --help) usage ;;
-  list | start | task | check | solution | shell | console | quiz | exam | up | down | reset | build | \
-    status | clean | selftest) "cmd_$command" "$@" ;;
+  list | start | task | check | solution | shell | run | console | quiz | exam | up | down | reset | build | \
+    status | clean | selftest | agent) "cmd_$command" "$@" ;;
   *) die "no command '$command'; see $LPIC1_COMMAND help" ;;
 esac

@@ -57,6 +57,7 @@ bin/bashos one-os test ARGS="-k t21 -v"          # one-os: one harness test in Q
 bin/bashos one-os machine check x870e-dark-hero --system bashos   # a machine profile's chips against a system's kernel
 lpic-1/tools/check                               # the LPIC-1 course: shellcheck, objectives, links (in make lint)
 bin/bashos lpic-1 selftest                       # every lab in fresh practice machines (Podman, KVM; about a minute)
+bin/bashos lpic-1 agent improve 103.7            # a local agent on the course, behind gates (review, test, improve, expand, pr)
 make site                                        # the public site into site/_out; a broken link or anchor fails it
 ```
 
@@ -79,7 +80,7 @@ Before opening a PR: `make test`, `make lint` and `node --test tests/shell.test.
 - `amrchy/` — the framework: bamr87/amrchy, the Omarchy fork (Arch, Hyprland, its installer, updates and migrations), as a squashed git subtree in upstream's naming. Its one extension point, layers (`install/layers/<name>/`), is how bashOS installs on it. See **amrchy** below.
 - `os/` — the bashOS layer on Amrchy (primary) or Debian 13: `bashos os install` turns a machine into a bashOS machine (the shared tmux console on the desktop or tty1, the hub's Harness Console as a user service, updates + migrations). `os/amrchy/layer/` and `bashos-firstboot` put it on an Amrchy install, `os/iso/` builds the bashOS ISO and its `cidata` seed, and `os/image/` the Debian mkosi image. See **os** below.
 - `one-os/` — one-os, the tool that builds, boots, manages and deploys machines (formerly the standalone one-usb): a manifest of pinned ISOs, the Ventoy stick and its Debian home base, the PXE server, the SteamOS deployer, the flash wizard and a QEMU harness. Self-contained, with its own Makefile, builder container, docs and ADRs. See **one-os** below.
-- `lpic-1/` — the LPIC-1 course ([ADR 0007](docs/adr/0007-lpic-1-course.md)): notes, practice machines, labs, questions. Nothing in `src/bashos/` imports it. Read [lpic-1/AGENTS.md](lpic-1/AGENTS.md) before changing it.
+- `lpic-1/` — the LPIC-1 course ([ADR 0007](docs/adr/0007-lpic-1-course.md)): notes, practice machines, labs, questions, and the harness for local agents that work on it ([ADR 0009](docs/adr/0009-agents-on-the-course.md)). Nothing in `src/bashos/` imports it. Read [lpic-1/AGENTS.md](lpic-1/AGENTS.md) before changing it.
 - `site/` — the public site ([ADR 0008](docs/adr/0008-public-site.md)): `build.py` stages the documents for MkDocs. A renamed document or heading can break it, so run `make site` after one; [site/README.md](site/README.md) says what stays off it.
 - `tools/` — repository scripts that do not ship: `capture_desktop.py` (the stills/GIFs in `docs/DESKTOP-TOUR.md`; not in CI, re-run when the front end changes, needs `pip install playwright pillow`), `gen_commands_table.py`, and the vendored `docs_index.py` and `unwrap-prose.py` (the `markdown-oneline` gate's fixer).
 - `docker-compose.yml`, `docker/` — optional services: `phoenix` (:6006), `langgraph-dev` (serves the kernel graph via `langgraph.json`, :2024), `bashos` (the containerized terminal, profile `cli`). LangChain/LangGraph are in-process libraries otherwise.

@@ -440,3 +440,12 @@ features:
     surface: docs
     link: "site/"
     docs: "site/README.md"
+  - id: BASHOS-049
+    title: "Local agents on the LPIC-1 course"
+    description: "bashos lpic-1 agent: a coding agent on this computer (Claude Code or Codex) reviews an objective, does its lab from the task alone, fixes what was found or adds a lab, in a Git worktree of its own and without a shell on the computer. What it claims about a check is replayed in a fresh practice machine, its changes pass four gates and are read by other agents, and a separate step opens a draft pull request."
+    implemented: true
+    status: shipped
+    prd: [TBD]
+    surface: cli
+    link: "lpic-1/agents/"
+    docs: "lpic-1/AGENTS.md"
