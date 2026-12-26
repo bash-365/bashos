@@ -61,6 +61,15 @@ for number, objective in objectives.items():
         if not re.search(r"(?<![\w-])" + re.escape(term.lower()) + r"(?![\w])" if term[-1].isalnum() else re.escape(term.lower()), sections[number]):
             problems.append(f"notes: {number} does not mention {term}")
 
+# Companions: every topic leads to its quest, its business guide and its satire, and the README lists the same three.
+readme = (ROOT / "README.md").read_text()
+for file in sorted((ROOT / "notes").glob("*.md")):
+    row = next((line for line in readme.splitlines() if line.startswith(f"| [{file.name[:3]}](notes/{file.name})")), "")
+    for site in ("https://it-journey.dev/", "https://www.bash-365.com/", "https://lifehacker.dev/"):
+        link = re.search(r"\]\((" + re.escape(site) + r"[^)]+)\)", file.read_text())
+        if not link or link[1] not in row:
+            problems.append(f"notes/{file.name}: needs a link to {site}, and the same one in the README's table")
+
 # Links between the files of this repository.
 for file in [*ROOT.glob("*.md"), *ROOT.glob("notes/*.md"), *ROOT.glob("labs/*/*.md")]:
     for target in re.findall(r"\]\((?!https?:)([^)#]+)", file.read_text()):

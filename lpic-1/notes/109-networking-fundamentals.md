@@ -2,6 +2,8 @@
 
 > Exam 102, 14 questions: addresses, ports and protocols, a network configuration that lasts, finding faults, and DNS on the client.
 
+This topic elsewhere: the quest [The Roads Between](https://it-journey.dev/quests/1000/paladins-oath-09-the-roads-between/), the business guide [Network and host checks you can repeat](https://www.bash-365.com/tools/business/network-and-host-checks/), and the satire [The commands that left your server](https://lifehacker.dev/hacks/linux-exam-commands-that-left-your-server/).
+
 ## 109.1 Fundamentals of internet protocols
 
 Weight 4 · [lab](../labs/109.1-addresses/task.md)
