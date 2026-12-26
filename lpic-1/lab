@@ -114,17 +114,23 @@ cmd_start() {
 
 cmd_task() { local lab; lab=$(find_lab "${1:-}"); lab_text "$lab"; }
 
+# paint: colors the result of a check, for a person at a terminal. Pipes and NO_COLOR get plain text.
+paint() {
+  if [ ! -t 1 ] || [ -n "${NO_COLOR:-}" ]; then cat; return; fi
+  sed -u $'s/^  ok /  \e[32mok\e[0m /; s/^  missing /  \e[1;31mmissing\e[0m /; s/^Passed:/\e[1;32m&\e[0m/; s/^Not there yet\\./\e[1;33m&\e[0m/'
+}
+
 cmd_check() {
   local lab
   lab=$(find_lab "${1:-}")
   lab_up "$lab"
-  if run_script "$lab" check; then
-    printf '\nPassed: %s\n' "$(lab_title "$lab")"
+  if run_script "$lab" check | paint; then
+    printf '\nPassed: %s\n' "$(lab_title "$lab")" | paint
     grep -qsxF -- "$lab" "$STATE/passed" || echo "$lab" >>"$STATE/passed"
   else
     # A lab is named by its objective, and each objective has a section in the notes of its topic.
     printf '\nNot there yet. Section %s of %s has what you need.\n%s task shows the task, %s solution one way to do it.\n' \
-      "${lab%%-*}" "$(cd "$ROOT" && echo notes/"${lab%%.*}"-*.md)" "$LPIC1_COMMAND" "$LPIC1_COMMAND"
+      "${lab%%-*}" "$(cd "$ROOT" && echo notes/"${lab%%.*}"-*.md)" "$LPIC1_COMMAND" "$LPIC1_COMMAND" | paint
     return 1
   fi
 }

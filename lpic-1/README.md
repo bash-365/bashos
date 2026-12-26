@@ -82,6 +82,8 @@ Three sister sites cover the ten topics too. Each piece leads back to the labs h
 - **[bash-365.com](https://www.bash-365.com/tools/business/what-lpic-1-proves/)** shows in five parts what the skills are worth to a business, and how to use a lab when you hire or train someone.
 - **[lifehacker.dev](https://lifehacker.dev/tools/bashos-lpic-1-honest-review/)** runs everything for real and then makes fun of it. It has also reviewed this course, and [an AI took both mock exams](https://lifehacker.dev/posts/2026/12/25/perfect-score-broken-lab/) there.
 
+Their pictures are screenshots of these labs, in [CHUI](../chui/README.md), the terminal environment of bashOS for macOS. Its highlighting makes a long session easier to read. You do not need it: `./lab shell` opens plain Bash, and the commands are the same.
+
 | Topic | Quest | For a business | Satire |
 | --- | --- | --- | --- |
 | [101](notes/101-system-architecture.md) | [The First Light](https://it-journey.dev/quests/0010/paladins-oath-01-the-first-light/) | [Servers you can rebuild on purpose](https://www.bash-365.com/tools/business/servers-you-can-rebuild/) | [The commands that left your server](https://lifehacker.dev/hacks/linux-exam-commands-that-left-your-server/) |
