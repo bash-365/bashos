@@ -50,8 +50,12 @@ fresh_disks() {
   done
   vgs --noheadings -o vg_name 2>/dev/null | xargs -r -n 1 vgremove -qqff -y >/dev/null
   for disk in /dev/vdb /dev/vdc /dev/sda; do
-    for part in $(lsblk -nrpo NAME "$disk" | tac); do wipefs -qaf "$part"; done
-    blockdev --rereadpt "$disk"
+    # udev reads a disk that was written to, and the kernel refuses a new table while it does.
+    # With the lock, udev waits until both are done.
+    # shellcheck disable=SC2016 # the inner shell expands these
+    udevadm lock --device="$disk" bash -ec '
+      for part in $(lsblk -nrpo NAME "$1" | tac); do wipefs -qaf "$part"; done
+      blockdev --rereadpt "$1"' - "$disk"
   done
   udevadm settle
 }
