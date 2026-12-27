@@ -1,5 +1,6 @@
 ---
 machines: suse
+internet: yes
 ---
 # Manage packages with Zypper
 

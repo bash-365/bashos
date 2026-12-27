@@ -1,0 +1,27 @@
+{
+  "name": "first",
+  "made": "2026-12-26",
+  "sha256": "3d71ed91cf4bd78292b1926efb3a2c4044099396625b7d260ff6038f3b1fcea0",
+  "examples": 146,
+  "exercises": 81,
+  "class": "C: written and solved by an open-weight model on this computer, and kept because a machine verified it",
+  "authors": {
+    "qwen2.5-14b": "sha256:2049f5674b1e92b4464e5729975c9689fcfbf0b0e4443ccf10b5339f370f9a54"
+  },
+  "licence": "Apache-2.0",
+  "seeds": "commands and files of the odd objectives in objectives.toml, which LPI publishes",
+  "context": "the task alone: no notes, no system prompt",
+  "runs": [
+    "exercises-1226-1710-6f6e",
+    "exercises-1226-1713-71e0"
+  ],
+  "dropped": {
+    "the setup fails": 52,
+    "never solved": 254,
+    "no exercise": 8,
+    "the check passes before the work": 4
+  },
+  "leakage": "no 8 words in a row that also stand in the labs, notes, questions or README",
+  "secrets": "none matches -----BEGIN [A-Z ]*PRIVATE KEY|\\bgh[pousr]_\\w{20,}|\\bhf_\\w{20,}|\\bsk-[\\w-]{20,}|\\bAKIA[0-9A-Z]{16}\\b|\\bxox[abp]-[\\w-]{10,}|\\beyJ[\\w-]{20,}\\.",
+  "code": "e286fe8013929c966abbd3ec776e3c6b8e27913a"
+}

@@ -19,6 +19,8 @@ Weight 4 · [lab](../labs/109.1-addresses/task.md)
 | --- | --- | --- | --- |
 | /8 | 255.0.0.0 | 16,777,216 | 16,777,214 |
 | /16 | 255.255.0.0 | 65,536 | 65,534 |
+| /18 | 255.255.192.0 | 16,384 | 16,382 |
+| /22 | 255.255.252.0 | 1,024 | 1,022 |
 | /24 | 255.255.255.0 | 256 | 254 |
 | /25 | 255.255.255.128 | 128 | 126 |
 | /26 | 255.255.255.192 | 64 | 62 |
@@ -115,13 +117,13 @@ Weight 4 · [lab](../labs/109.3-troubleshooting/task.md)
 | Neighbours | `ip neigh` | `arp -a` |
 | Open ports | `ss -tulnp` | `netstat -tulnp` |
 
-None of these survive a reboot. For `ss` and `netstat`: `-t` TCP, `-u` UDP, `-l` listening, `-n` numbers, `-p` programs, `-a` all.
+None of these survive a reboot. For `ss` and `netstat`: `-t` TCP, `-u` UDP, `-l` listening, `-n` numbers, `-p` programs (with `sudo` also those of other users), `-a` all.
 
 Look for a fault from the bottom up:
 
 1. **Link and address:** `ip a`. Is the card UP, and does it have the address you expect?
 2. **Own network:** `ping` the gateway.
-3. **Route:** `ip route`, `ping 9.9.9.9`. `traceroute` and `tracepath` show where packets stop. tracepath needs no root, and finds the MTU.
+3. **Route:** `ip route`, `ping 9.9.9.9`. `ip route get 9.9.9.9` shows the one that is used. A route that begins with `blackhole`, `unreachable` or `prohibit` stops the packets: `ip route del` removes it. `traceroute` and `tracepath` show where packets stop. tracepath needs no root, and finds the MTU.
 4. **Names:** `ping example.org`. If only this step fails, the problem is DNS: 109.4.
 5. **Service:** does it listen (`ss -tlnp`), and does it answer? `netcat` tests a port: `nc -vz host 443`. `nc -l 5000` listens itself.
 

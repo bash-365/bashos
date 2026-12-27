@@ -12,7 +12,15 @@ Weight 3 · [lab](../labs/110.1-security-audit/task.md)
 find / -xdev -type f -perm -4000 -ls        # SUID; -2000 SGID; /6000 either
 ```
 
-**Passwords:** `passwd lena`, `passwd -l lena` locks, `passwd -e lena` forces a change. `chage -M 90 -W 7 lena` lets the password age, and `chage -l lena` shows it. `usermod -L lena`, `usermod -e 2030-12-31 lena`.
+**Passwords**
+
+```bash
+passwd -l lena               # lock the password, like usermod -L; -u unlocks
+passwd -e lena               # it must be changed at the next login
+chage -M 90 -W 7 lena        # and every 90 days, with a warning 7 days before
+chage -l lena                # show all this
+usermod -e 2030-12-31 lena   # the account itself ends on this day
+```
 
 **Open ports and files**
 
@@ -26,7 +34,7 @@ find / -xdev -type f -perm -4000 -ls        # SUID; -2000 SGID; /6000 either
 **Limits:** `ulimit -a` shows those of the shell: `-u` processes, `-n` open files, `-f` size of files, `-v` memory, `-t` seconds of processor time. `-S` is the soft limit, and `-H` the hard one, which only root can raise. Permanent ones are in `/etc/security/limits.conf` and `/etc/security/limits.d/`:
 
 ```
-lena    hard  nproc      50
+lena    hard  nproc      50        # at most 50 processes
 @staff  soft  nofile     2048
 *       hard  maxlogins  4
 ```
@@ -44,6 +52,14 @@ lena    hard  nproc      50
 # who    host=(as whom)    what
 lena     ALL=(ALL:ALL)     ALL
 %ops     ALL=(root)        NOPASSWD: /usr/bin/systemctl restart nginx
+```
+
+`visudo -f /etc/sudoers.d/ops` edits one file there. A script writes it in three steps:
+
+```bash
+echo '%ops ALL=(root) NOPASSWD: /usr/bin/systemctl restart nginx' | sudo tee /etc/sudoers.d/ops
+sudo chmod 440 /etc/sudoers.d/ops
+sudo visudo -c               # checks all of them
 ```
 
 ## 110.2 Setup host security
@@ -116,17 +132,25 @@ ssh -X server                             # X11 programs from there on the scree
 ssh -f -N -L ...                          # in the background, without a command
 ```
 
+With this in `~/.ssh/config`, `ssh web` is short for `ssh lena@server.example.org`:
+
+```
+Host web
+    HostName server.example.org
+    User lena
+```
+
 **GnuPG:** everything is in `~/.gnupg/`. `gpg-agent` remembers passphrases, and can also take the place of ssh-agent.
 
 | Task | Command |
 | --- | --- |
-| Create a key | `gpg --full-generate-key`, or `--gen-key` with fewer questions |
+| Create a key | `gpg --full-generate-key`, or `--gen-key` with fewer questions. In a script: `gpg --batch --passphrase '' --quick-generate-key lena@example.org` |
 | List keys | `gpg --list-keys`, `gpg --list-secret-keys` |
 | Export and import | `gpg --export --armor lena > lena.asc`, `gpg --import lena.asc` |
-| Encrypt for somebody | `gpg --encrypt --recipient lena file`: uses **their public** key |
+| Encrypt for somebody | `gpg --encrypt --recipient lena file` writes `file.gpg`, with **their public** key |
 | Encrypt with a password | `gpg --symmetric file` |
 | Decrypt | `gpg --decrypt file.gpg`: uses **your private** key |
-| Sign | `gpg --sign file`, `--clearsign` for text, `--detach-sign` into its own file |
+| Sign | `gpg --sign file`, `--clearsign` for text, `--detach-sign` into `file.sig` |
 | Verify | `gpg --verify file.sig file`: uses the signer's public key |
 | Trust a key | `gpg --edit-key lena`, then `sign` and `trust` |
 | Key servers | `gpg --keyserver URL --send-keys ID`, `--recv-keys`, `--search-keys` |

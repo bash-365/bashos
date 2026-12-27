@@ -47,6 +47,17 @@ What you do in them does not change your own computer, so try things out. `./lab
 
 `./lab console` is the screen of the virtual machine. Run `sudo reboot` in it, and you see GRUB's menu, where `e` edits an entry.
 
+## Working in a machine
+
+These hold for every lab:
+
+- **Answers.** If a task asks for some, the file `~/answers` already has a line `name = ` for each. Write the answer behind the `=`, and leave the name. Ask the machine rather than your memory: `echo "shell = $(which bash)" >> ~/answers` adds a line, and the last one counts.
+- **Rights.** You are `student`: begin every command that changes the system with `sudo`. On Debian, `groupadd: command not found` means the same, because only root's `PATH` has `/usr/sbin`.
+- **`sudo` and `>`.** Your own shell opens the file behind `>`, without the rights of `sudo`. Write `echo 'text' | sudo tee /etc/file`, or `sudo tee -a` to add a line and keep the others.
+- **Directories.** Neither `cp` nor `tee` creates the directory that a file goes into: `mkdir -p ~/old && cp -a letters ~/old/`.
+- **Quotes.** Between two `'` there cannot be a third one: write `"It's"`. In `"..."`, put a `\` before `$` and `"` that you mean as text.
+- **The result.** Look at it with another command than the one that made it, for example `id` after `useradd`.
+
 ## How to study
 
 1. Read the notes for one objective, and try the commands in `./lab shell`.

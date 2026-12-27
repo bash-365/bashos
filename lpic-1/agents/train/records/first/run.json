@@ -1,0 +1,44 @@
+{
+  "base": "sha256-a3de86cd1c132c822487ededd47a324c50491393e6565cd14bafa40d0b8e686f",
+  "dataset": "first",
+  "dataset_sha256": "3d71ed91cf4bd78292b1926efb3a2c4044099396625b7d260ff6038f3b1fcea0",
+  "adapter_sha256": "011d9a2598c916a3e86e5ca44dfc3930e4570ffa1f032f582a55ff50f00ae059",
+  "settings": {
+    "epochs": 3,
+    "rank": 16,
+    "rate": 0.0001,
+    "batch": 8,
+    "longest": 1024,
+    "seed": 1,
+    "alpha": 32,
+    "precision": "fp32 on NF4"
+  },
+  "learned": 132,
+  "watched": 14,
+  "steps": 51,
+  "of_steps": 51,
+  "history": [
+    {
+      "step": 0,
+      "watched": 0.7539356691496713
+    },
+    {
+      "step": 17,
+      "watched": 0.3242667647344725
+    },
+    {
+      "step": 34,
+      "watched": 0.30596778595021795
+    },
+    {
+      "step": 51,
+      "watched": 0.2999825972531523
+    }
+  ],
+  "minutes": 5.2,
+  "watt_hours": 26.5,
+  "most_memory_gib": 10.1,
+  "torch": "2.15.0+rocm10.2.0",
+  "hip": "7.17.26434",
+  "card": "AMD Radeon RX 9070 XT"
+}

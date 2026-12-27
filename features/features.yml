@@ -440,3 +440,21 @@ features:
     surface: docs
     link: "site/"
     docs: "site/README.md"
+  - id: BASHOS-049
+    title: "Local agents on the LPIC-1 course"
+    description: "bashos lpic-1 agent: a coding agent on this computer (Claude Code or Codex) reviews an objective, does its lab from the task alone, fixes what was found or adds a lab, in a Git worktree of its own and without a shell on the computer. What it claims about a check is replayed in a fresh practice machine, its changes pass four gates and are read by other agents, and a separate step opens a draft pull request."
+    implemented: true
+    status: shipped
+    prd: [TBD]
+    surface: cli
+    link: "lpic-1/agents/"
+    docs: "lpic-1/AGENTS.md"
+  - id: BASHOS-050
+    title: "A local model takes the LPIC-1 course"
+    description: "bashos lpic-1 pupil: a small open-weight model on this computer does the labs in fresh practice machines without internet, with the notes open, and each lab's check says what is missing. gaps lists what it still gets wrong, and compare measures an edit of the notes against the committed text. The notes can be written out as skills for coding agents. Exercises that a local model wrote and solved become a dataset, and a small adapter can be trained on an AMD card."
+    implemented: true
+    status: shipped
+    prd: [TBD]
+    surface: cli
+    link: "lpic-1/agents/pupil.py"
+    docs: "lpic-1/AGENTS.md"

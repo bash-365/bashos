@@ -42,7 +42,7 @@ for lab in sorted((ROOT / "labs").iterdir()):
     task = (lab / "task.md").read_text()
     if number not in objectives or f"\nObjective {number}\n" not in task:
         problems.append(f"{lab.name}: the name and the line 'Objective ...' must have the same known number")
-    machines = re.match(r"---\nmachines: (.+)\n---\n# ", task)
+    machines = re.match(r"---\nmachines: (.+)\n(?:internet: yes\n)?---\n# ", task)
     if not machines or not set(machines[1].split()) <= {"debian", "rocky", "suse", "vm"}:
         problems.append(f"{lab.name}: task.md must begin with its machines, and then the title")
     if not (lab / "check.sh").read_text().endswith("\nfinish\n"):

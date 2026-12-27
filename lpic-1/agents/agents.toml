@@ -1,0 +1,50 @@
+# The programs that can be the agent, and how to start each one so that it can do no harm.
+#
+#   program   the command. The task arrives on its stdin
+#   options   always added; then `read`, for an agent that may change nothing, or `edit`
+#   model     the default model, or "" for the program's own; --model takes another
+#   choose    added when there is a model, to choose it
+#   minutes   how long one call may take
+#   answer    "result": its stdout is JSON, and the answer is in that key. Without it: {answer}, a file
+#   like      begin with everything another entry says
+#
+# {mcp} is a file in Claude Code's format that names the tools of server.py, {serve} the arguments
+# of python3 that start them.
+#
+# An agent must not get a shell on this computer, or the web: the tools are its only hands. The rules
+# are in AGENTS.md. Your own entries, and another default, go in ~/.config/bashos/lpic-1-agents.toml.
+
+default = "claude"
+
+# Claude Code. --restricted takes away its shell and the web, keeps its file tools inside the
+# directory it starts in, and ignores your settings and hooks. Nobody is there to answer a question,
+# so what is not allowed is refused.
+[claude]
+program = ["claude", "-p"]
+model = "claude-opus-5-5"
+minutes = 60
+answer = "result"
+options = [
+  "--restricted", "--strict-mcp-config", "--mcp-config", "{mcp}", "--allowedTools", "mcp__lpic1__*",
+  "--permission-prompts", "none", "--no-session-persistence", "--output-format", "json",
+  "--max-budget-usd", "15",
+]
+choose = ["--model", "{model}"]
+read = ["--tools", "Read,Grep,Glob", "--permission-mode", "dontAsk"]
+edit = ["--tools", "Read,Grep,Glob,Edit,Write", "--permission-mode", "acceptEdits"]
+
+# Codex. It keeps a shell, inside its own sandbox: no network, and it writes only in its directory.
+# It can read the whole disk, so as a student it is on its honour not to look at the solution.
+[codex]
+program = ["codex", "exec"]
+model = ""
+minutes = 60
+options = [
+  "--ephemeral", "--skip-git-repo-check", "--ignore-user-config", "-c", "approval_policy=\"never\"",
+  "-c", "mcp_servers.lpic1.command=\"python3\"", "-c", "mcp_servers.lpic1.args={serve}",
+  "-c", "mcp_servers.lpic1.tool_timeout_sec=1800", "-c", "mcp_servers.lpic1.default_tools_approval_mode=\"approve\"",
+  "-o", "{answer}",
+]
+choose = ["--model", "{model}"]
+read = ["--sandbox", "read-only"]
+edit = ["--sandbox", "workspace-write"]

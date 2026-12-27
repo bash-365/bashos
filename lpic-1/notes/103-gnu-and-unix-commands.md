@@ -10,7 +10,7 @@ Weight 4 · [lab](../labs/103.1-command-line/task.md)
 
 | Command | What it does |
 | --- | --- |
-| `type NAME` | Says what the shell would run. `which NAME` searches only the PATH |
+| `type NAME` | Says what the shell would run, `type -t` in one word: `alias`, `keyword`, `function`, `builtin` or `file`. `which NAME` searches only the PATH |
 | `echo`, `pwd` | Print text, and the current directory |
 | `uname -a` | Prints the kernel's name, version and architecture. `-r` is only the release |
 | `man 5 passwd` | Shows the page from section 5. `man -k word` (`apropos`) searches |
@@ -30,6 +30,13 @@ The sections of the manual: 1 commands, 2 system calls, 3 library functions, 4 d
 | `"text"` | `$`, `` ` ``, `\` and `!` keep their meaning; spaces and `*` do not |
 | `\x` | Exactly the character x |
 | `$(cmd)`, `` `cmd` `` | The output of cmd |
+
+The names of files need quotes too:
+
+```bash
+rm 'what?'               # this one file; rm what? also deletes what1
+touch 'cost $1.txt'      # in "cost $1.txt" and cost\ $1.txt, the shell replaces $1
+```
 
 **Sequences:** `a; b` runs both, `a && b` runs b only if a succeeded, `a || b` only if it failed.
 
@@ -90,8 +97,9 @@ tar -cvf a.tar dir        # create; z gzip, j bzip2, J xz: tar -czf a.tar.gz dir
 tar -tf a.tar             # list
 tar -xf a.tar -C /target  # extract; tar recognises the compression itself
 find dir | cpio -o > a.cpio      # cpio takes the names from standard input
-cpio -id < a.cpio                # extract, and create directories
+cpio -id -D /target < a.cpio     # extract, and create directories; without -D into the current one
 dd if=/dev/sda of=disk.img bs=4M status=progress
+dd if=/dev/zero of=empty.img bs=1M count=64      # 64 blocks of 1 MiB
 ```
 
 `gzip`, `bzip2` and `xz` replace a file by its compressed version (`.gz`, `.bz2`, `.xz`), and `-k` keeps the original. `gunzip`, `bunzip2` and `unxz` go back, as does `-d`. xz makes the smallest files, gzip is the fastest.

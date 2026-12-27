@@ -1,5 +1,6 @@
 ---
 machines: debian
+internet: yes
 ---
 # Manage packages on Debian
 

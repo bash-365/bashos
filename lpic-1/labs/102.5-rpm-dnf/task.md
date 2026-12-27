@@ -1,5 +1,6 @@
 ---
 machines: rocky
+internet: yes
 ---
 # Manage packages with RPM and DNF
 
