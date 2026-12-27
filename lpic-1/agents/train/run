@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Trains an adapter on this computer's AMD card: run <base.gguf> <dataset folder> <output folder> [options of train.py]
+# The card can do one thing at a time: stop what uses its memory first. See ../../AGENTS.md.
+set -Eeuo pipefail
+[ $# -ge 3 ] || { sed -n '2,3s/^# //p' "$0" >&2; exit 2; }
+here=$(cd "$(dirname "$0")" && pwd) base=$(realpath "$1") dataset=$(realpath "$2")
+mkdir -p "$3"
+output=$(realpath "$3")
+shift 3
+podman image exists localhost/lpic1-train || podman build -t localhost/lpic1-train - <"$here/Containerfile"
+exec podman run --rm --name lpic1-train --network none --device /dev/kfd --device /dev/dri --security-opt label=disable \
+  -v "$here/train.py:/train.py:ro" -v "$(dirname "$base"):/base:ro" -v "$dataset:/dataset:ro" -v "$output:/output" \
+  localhost/lpic1-train python3 /train.py "/base/$(basename "$base")" /dataset /output "$@"

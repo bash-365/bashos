@@ -17,6 +17,7 @@
 | `env/<machine>/` | The image of each practice machine. `env/vm/vm` runs QEMU in its container |
 | `tools/check` | Static checks: ShellCheck, coverage of the objectives, links |
 | `agents/` | The harness for local agents: `agent.py` (jobs), `bench.py` (machines and gates), `server.py` (the agent's tools), `agents.toml`, `briefs/` |
+| `agents/pupil.py` | The harness for a local model that takes the course: `shelf.py` (database, search, skills), `workbook.py` (exercises, dataset), `train/` (an adapter) |
 | `.lab/` | Not in git: VM disks, the SSH key of the VM, progress. In `~/.local/state/bashos/lpic-1` when this directory is read-only |
 
 ## Tests
@@ -29,7 +30,7 @@ LPIC1_JOBS=4 ./lab selftest # fewer at once, for a machine with little memory
 
 The self-test gives each lab fresh machines of its own, and never touches yours. The check has to fail after the setup, pass after the solution, and fail again after a second setup. It also lists what a check finds true before any work was done. That is right for "leave this alone", and a mistake for anything else.
 
-A change is done when both pass. The `lpic-1` workflow runs them on GitHub, and `make test` includes the checks that need only Python, and the tests of the harness for agents (`tests/test_lpic1_agents.py`).
+A change is done when both pass. The `lpic-1` workflow runs them on GitHub, and `make test` includes the checks that need only Python, and the tests of the two harnesses (`tests/test_lpic1_agents.py`, `tests/test_lpic1_pupil.py`).
 
 ## Writing a lab
 
@@ -77,6 +78,43 @@ model = "qwen3:8b"
 ```
 
 A new entry must keep the agent away from a shell on your computer and from the web. When agents keep getting something wrong, change the brief in `agents/briefs/`, or add a gate.
+
+## A local model as the reader
+
+`./lab pupil` lets a small model on your computer take the course. It gets a task and the section of the notes that fits, writes one script, and the check says what is missing. A person fills a gap in the notes with a guess or a search. A small model fails there, every time, so it shows where the text lacks something. It costs no money, and takes minutes.
+
+```bash
+./lab pupil labs --read --tries 1 --repeat 3     # do the labs with the notes open; --look lets it see the machine first
+./lab pupil gaps <run>                           # what is still missing, lab by lab, and how often
+./lab pupil show <run> <lab>#0                   # what it was told, what it wrote, what came of it
+./lab pupil compare 104.1 108.1                  # after an edit, before the commit: the same labs with the old and the new text
+./lab pupil labs --part test --read              # the other half: does it help where nobody looked?
+./lab pupil quiz                                 # the questions; they are too easy to steer by
+```
+
+How to use it on the notes:
+
+1. **Take a point that is missing nearly every time**, and read what the model wrote. Is the note, the task or the check to blame? If the note already says it, leave it: more text does not help, and somebody has to read it.
+2. **Make the smallest addition that a person would want too.** What worked was a complete command or a few lines of a file, with other names than the lab's. A clause inside a paragraph mostly changed nothing.
+3. **Run a new command in a machine before you write it down.** Two of the first examples did not work.
+4. **Keep an edit only if `compare` shows a gain**, or if it fills a gap for a person. One lab moves by 20 points by chance: look at the sum and at its margin.
+5. **Never write the answer of a lab into the notes.**
+
+Objectives with an odd second number (103.7) are `dev`: tune on them. The even ones are `test`: measure there, once, and never read its scripts to change a text. Labs whose head says `internet: yes` are left out, as nobody has read the scripts that run.
+
+The default is `qwen3:8b` on Ollama. `--api openai --url ... --at-once 8` takes llama.cpp's server, which answers several at once and is four times as fast. Runs are in `pupil.db`, in the directory of the agents' jobs. The fleet's hub runs the test half as the eval set `lpic1-labs`.
+
+**Skills.** `./lab pupil skills ~/.claude/skills` writes the notes as ten skills for coding agents, one for each topic, with a page for each objective. They are made from the notes, so there is no second text: change the notes, and write them again.
+
+**Training.** An adapter for the model learns from exercises that an open-weight model wrote and solved on this computer:
+
+```bash
+./lab pupil exercises --count 200                # writes them, does each four times, and keeps what a machine verified
+./lab pupil dataset first --author qwen3:8b=sha256:... --licence Apache-2.0
+agents/train/run <base.gguf> <dataset> <output>  # an adapter, on an AMD card; it needs the whole card
+```
+
+No text of the course goes into an example, and none from a hosted model. The course was written with one, and the fleet does not train on that. `dataset` drops every example that shares eight words in a row with the course. The seeds are LPI's commands of the odd objectives, so the even labs can judge an adapter. A machine proves that a result fits its task, and not that the task is true: read a sample before you train. qwen3:8b invented settings that do not exist, and qwen2.5:14b wrote better exercises. Ollama does not load adapters: serve it with `llama-server --lora adapter.gguf`, and compare the even labs without and with it. The first one did not help, and did harm with the notes open ([ADR 0010](../docs/adr/0010-a-local-model-takes-the-course.md)). Its records are in `agents/train/records/first`; the data and the adapter stay on the computer.
 
 ## Conventions
 

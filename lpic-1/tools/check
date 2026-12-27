@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")/.."
 
-scripts=(lab env/vm/vm tools/check labs/lib.sh)
+scripts=(lab env/vm/vm tools/check labs/lib.sh agents/train/run)
 for script in labs/*/*.sh; do scripts+=("$script"); done
 if command -v shellcheck >/dev/null; then shellcheck=(shellcheck)
 else shellcheck=(podman run --rm -v "$PWD:/mnt:ro" --security-opt label=disable docker.io/koalaman/shellcheck:stable); fi

@@ -1,0 +1,7 @@
+# What trains an adapter on an AMD card: AMD's PyTorch, and a few libraries of Hugging Face.
+# The base is the one of the fleet's hf-lab image, by its digest. torch stays AMD's build.
+FROM docker.io/rocm/pytorch@sha256:fe66c7b7b2d746d028471685eab44b399c8a31b89a66bf5ca6c6473cd5432fb1
+RUN python3 -m pip install --no-cache-dir transformers accelerate peft safetensors bitsandbytes gguf sentencepiece \
+ && python3 -c "import torch; print('torch', torch.__version__, 'hip', torch.version.hip); assert torch.version.hip"
+# Without the last one, transformers fetches a faster routine for this card from the internet.
+ENV HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 USE_HUB_KERNELS=NO

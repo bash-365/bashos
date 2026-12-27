@@ -14,6 +14,7 @@ import re
 import shutil
 import signal
 import subprocess
+import threading
 from pathlib import Path
 
 COURSE = Path(__file__).resolve().parent.parent  # this copy of lpic-1/, whose programs are trusted
@@ -38,8 +39,14 @@ def jobs_folder() -> Path:
     return Path(os.environ.get("LPIC1_AGENTS") or Path(state) / "bashos" / "lpic-1-agents")
 
 
+RUNNING = set()  # the commands that run now, for whoever has to stop them all
+STOPPED = threading.Event()  # from then on, only the main thread may start one: to clean up
+
+
 def execute(command, *, stdin="", cwd=None, env=None, timeout=None) -> tuple[int, str]:
     """Runs a command with everything it starts, and returns its exit status and all its output."""
+    if STOPPED.is_set() and threading.current_thread() is not threading.main_thread():
+        raise Problem("stopped")
     try:
         process = subprocess.Popen(
             [str(part) for part in command], cwd=cwd, env=env, text=True, errors="replace", start_new_session=True,
@@ -47,6 +54,7 @@ def execute(command, *, stdin="", cwd=None, env=None, timeout=None) -> tuple[int
         )
     except FileNotFoundError:
         raise Problem(f"{command[0]} is not installed, or not on the PATH") from None
+    RUNNING.add(process)
     try:
         output, _ = process.communicate(stdin, timeout=timeout)
         return process.returncode, output
@@ -56,6 +64,8 @@ def execute(command, *, stdin="", cwd=None, env=None, timeout=None) -> tuple[int
     except BaseException:
         stop(process)
         raise
+    finally:
+        RUNNING.discard(process)
 
 
 def stop(process) -> None:
@@ -139,7 +149,7 @@ class Job:
 class Bench:
     """The practice machines of one job. The person's own machines have other names."""
 
-    def __init__(self, job: Job):
+    def __init__(self, job: Job, internet=True, seconds=SCRIPT_SECONDS):
         self.job = job
         self.name = f"lpic1-{job.id}"
         state = Path(job.folder, "lab")
@@ -153,10 +163,12 @@ class Bench:
             "LPIC1_LABS": str(Path(job.course, "labs")),
             "LPIC1_PREFIX": self.name,
             "LPIC1_STATE": str(state),
-            "LPIC1_TIMEOUT": str(SCRIPT_SECONDS),
+            "LPIC1_TIMEOUT": str(seconds),
             "LPIC1_COMMAND": "./lab",
             "PYTHONDONTWRITEBYTECODE": "1",
         }
+        if not internet:
+            self.env["LPIC1_OFFLINE"] = "1"
         # An agent's program may start us without these two, and Podman needs them.
         runtime = Path("/run/user", str(os.getuid()))
         if runtime.is_dir():
@@ -178,14 +190,7 @@ class Bench:
 
     def close(self) -> None:
         """Removes every container, network and VM disk of this job, also those of its self-tests."""
-        mine = f"name=^{re.escape(self.name)}"
-        for find, remove in (
-            (["ps", "-aq", "--filter", mine], ["rm", "-f", "-t", "2"]),
-            (["network", "ls", "-q", "--filter", mine], ["network", "rm"]),
-        ):
-            status, found = execute(["podman", *find], env=self.env, timeout=60)
-            if status == 0 and found.split():
-                execute(["podman", *remove, *found.split()], env=self.env, timeout=120)
+        sweep(self.name, self.env)
         for disks in Path(self.job.folder, "lab").glob("*-vm"):
             shutil.rmtree(disks, ignore_errors=True)
 
@@ -205,6 +210,18 @@ class Bench:
             return ended == 0, passed == 0, f"{output[-2000:]}\n{verdict}".strip()
         finally:
             self.close()
+
+
+def sweep(name, env=None) -> None:
+    """Removes every container and network whose name begins like this."""
+    mine = f"name=^{re.escape(name)}"
+    for find, remove in (
+        (["ps", "-aq", "--filter", mine], ["rm", "-f", "-t", "2"]),
+        (["network", "ls", "-q", "--filter", mine], ["network", "rm"]),
+    ):
+        status, found = execute(["podman", *find], env=env, timeout=60)
+        if status == 0 and found.split():
+            execute(["podman", *remove, *found.split()], env=env, timeout=120)
 
 
 # --- gates --------------------------------------------------------------------------------------

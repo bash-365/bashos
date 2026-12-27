@@ -52,7 +52,8 @@ def world(tmp_path, monkeypatch):
     repo, remote, steps = tmp_path / "repo", tmp_path / "remote.git", tmp_path / "steps.json"
     repo.mkdir()
     shutil.copytree(ROOT / "lpic-1", repo / "lpic-1", ignore=shutil.ignore_patterns(".lab", "__pycache__"))
-    linked = ("LICENSE", "AGENTS.md", "docs/adr/0007-lpic-1-course.md", "docs/adr/0009-agents-on-the-course.md", "site/README.md")
+    linked = ("LICENSE", "AGENTS.md", "docs/adr/0007-lpic-1-course.md", "docs/adr/0009-agents-on-the-course.md",
+              "docs/adr/0010-a-local-model-takes-the-course.md", "site/README.md")
     for name in ("README.md", "features/features.yml", "tools/unwrap-prose.py", *linked):
         (repo / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / name, repo / name)

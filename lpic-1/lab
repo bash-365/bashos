@@ -46,6 +46,7 @@ Machines: debian, rocky, suse, vm
 Changing the course (AGENTS.md)
   selftest [lab...]       prove labs in fresh machines of their own
   agent <command>         let a local agent review, test, improve or expand it: agent help
+  pupil <command>         let a model on this computer take it, and see what the notes lack: pupil --help
 
 A lab is named by its objective: 103.7. Without a lab, a command uses the one you started last.
 HELP
@@ -121,7 +122,9 @@ cmd_check() {
     printf '\nPassed: %s\n' "$(lab_title "$lab")"
     grep -qsxF -- "$lab" "$STATE/passed" || echo "$lab" >>"$STATE/passed"
   else
-    printf '\nNot there yet. %s task shows the task, %s solution one way to do it.\n' "$LPIC1_COMMAND" "$LPIC1_COMMAND"
+    # A lab is named by its objective, and each objective has a section in the notes of its topic.
+    printf '\nNot there yet. Section %s of %s has what you need.\n%s task shows the task, %s solution one way to do it.\n' \
+      "${lab%%-*}" "$(cd "$ROOT" && echo notes/"${lab%%.*}"-*.md)" "$LPIC1_COMMAND" "$LPIC1_COMMAND"
     return 1
   fi
 }
@@ -135,8 +138,10 @@ running() { [ "$(podman inspect -f '{{.State.Running}}' "$PREFIX-$1" 2>/dev/null
 
 on() { # on <machine> <user>: runs the script on stdin there, with the environment of a login
   # From a file, so that commands in the script which read stdin cannot swallow the rest of it.
-  # LPIC1_TIMEOUT ends a script that hangs, for a caller who cannot press Ctrl-C.
-  local run='cd; f=$(mktemp); cat >"$f"; '"${LPIC1_TIMEOUT:+timeout $LPIC1_TIMEOUT }"'bash -e "$f" </dev/null; s=$?; rm -f "$f"; exit $s'
+  local run='cd; f=$(mktemp); cat >"$f"; bash -e "$f" </dev/null; s=$?; rm -f "$f"; exit $s'
+  # LPIC1_TIMEOUT ends a script that hangs, for a caller who cannot press Ctrl-C. Its output takes the
+  # way over a file, because a program that it left in the background would keep the connection open.
+  [ -z "${LPIC1_TIMEOUT:-}" ] || run='cd; f=$(mktemp); cat >"$f"; timeout '"$LPIC1_TIMEOUT"' bash -e "$f" </dev/null >"$f.out" 2>&1; s=$?; cat "$f.out"; rm -f "$f" "$f.out"; exit $s'
   if [ "$1" = vm ]; then
     vm_ssh -T "sudo -H -u $2 bash -lc '$run'"
   else
@@ -172,7 +177,8 @@ create_network() {
   # forwarder guesses from the host's file, which often names an address it cannot reach.
   local server
   server=$(podman unshare --rootless-netns sed -n 's/^nameserver //p' /etc/resolv.conf 2>/dev/null | head -n 1)
-  podman network create ${server:+--dns "$server"} "$PREFIX" >/dev/null
+  # LPIC1_OFFLINE keeps the machines away from the internet, for scripts that nobody has read.
+  podman network create ${server:+--dns "$server"} ${LPIC1_OFFLINE:+--internal} "$PREFIX" >/dev/null
 }
 
 create() {
@@ -183,7 +189,7 @@ create() {
     mkdir -p "$STATE/cache" "$STATE/$PREFIX-vm"
     [ -e "$STATE/cache/base.qcow2" ] \
       || podman run --rm "${args[@]}" localhost/lpic1-vm prepare >&2
-    podman run -d --name "$PREFIX-vm" "${args[@]}" -v "$STATE/$PREFIX-vm:/vm" localhost/lpic1-vm >/dev/null
+    podman run -d --name "$PREFIX-vm" "${args[@]}" ${LPIC1_OFFLINE:+--network none} -v "$STATE/$PREFIX-vm:/vm" localhost/lpic1-vm >/dev/null
   else
     podman network exists "$PREFIX" || create_network
     # What a server lets you do and a container by default does not: edit /etc/hosts, change the
@@ -306,6 +312,7 @@ cmd_exam() { python3 "$ROOT/quiz/quiz.py" exam "$@"; }
 # --- agents -------------------------------------------------------------------------------------
 
 cmd_agent() { exec python3 "$ROOT/agents/agent.py" "$@"; }
+cmd_pupil() { exec python3 "$ROOT/agents/pupil.py" "$@"; }
 
 # --- self-test ----------------------------------------------------------------------------------
 
@@ -362,6 +369,6 @@ command=${1:-help}
 case $command in
   help | -h | --help) usage ;;
   list | start | task | check | solution | shell | run | console | quiz | exam | up | down | reset | build | \
-    status | clean | selftest | agent) "cmd_$command" "$@" ;;
+    status | clean | selftest | agent | pupil) "cmd_$command" "$@" ;;
   *) die "no command '$command'; see $LPIC1_COMMAND help" ;;
 esac
