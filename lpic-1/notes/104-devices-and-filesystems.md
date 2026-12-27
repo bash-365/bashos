@@ -13,9 +13,14 @@ Weight 2 · [lab](../labs/104.1-partitions/task.md)
 | Backup of the table | None | At the end of the disk |
 | Types | `83` Linux, `82` swap, `8e` LVM, `ef` EFI | `8300`, `8200`, `8e00`, `ef00` in gdisk |
 
-`fdisk /dev/sdb` works with both: `p` print, `n` new, `d` delete, `t` type, `g` new GPT, `o` new MBR, `w` write, `q` quit without writing. `gdisk` is for GPT, with nearly the same keys. `parted` works with both, writes every change **at once**, and can be used in scripts: `parted -s /dev/sdb mklabel gpt mkpart data ext4 1MiB 100%`. `partprobe` tells the kernel about a new table.
+`fdisk /dev/sdb` works with both: `p` print, `n` new, `d` delete, `t` type, `g` new GPT, `o` new MBR, `w` write, `q` quit without writing. `gdisk` is for GPT, with nearly the same keys. `parted` works with both, writes every change **at once**, and can be used in scripts. `partprobe` tells the kernel about a new table.
 
-`mkfs -t ext4 /dev/sdb1` is the same as `mkfs.ext4 /dev/sdb1`. `-L` sets a label (`-n` for VFAT).
+```bash
+parted -s /dev/sdb mklabel gpt mkpart data ext4 1MiB 301MiB mkpart old xfs 301MiB 100%     # GPT: each has a name
+parted -s /dev/sdc mklabel msdos mkpart primary ext4 1MiB 100%                             # MBR: primary or logical
+```
+
+`mkfs -t ext4 /dev/sdb1` is the same as `mkfs.ext4 /dev/sdb1`. `-L` sets a label (`-n` for VFAT). On a partition that had a filesystem before, `mkfs.xfs` and `mkfs.btrfs` need `-f`.
 
 | Filesystem | Remarks |
 | --- | --- |
@@ -162,8 +167,8 @@ The Filesystem Hierarchy Standard (FHS):
 | --- | --- |
 | `find` | The disk itself, by any property. Slow, and always up to date |
 | `locate NAME` | A database: fast, but only as fresh as the last `updatedb` |
-| `whereis CMD` | Program, source and manual page, in the standard places |
+| `whereis CMD` | Program, source and manual page, in the standard places. `man -w 5 crontab` is the path of one page |
 | `which CMD` | The PATH |
 | `type CMD` | What the shell would run: also aliases, functions and builtins |
 
-`/etc/updatedb.conf` keeps places out of the database: `PRUNEPATHS` directories, `PRUNEFS` types of filesystems, `PRUNENAMES` names.
+`/etc/updatedb.conf` keeps places out of the database: `PRUNEPATHS` directories (one line: `PRUNEPATHS="/tmp /var/spool"`), `PRUNEFS` types of filesystems, `PRUNENAMES` names. Run `updatedb` after a change.

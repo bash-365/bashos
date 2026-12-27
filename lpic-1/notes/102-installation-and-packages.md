@@ -23,6 +23,7 @@ With BIOS, GRUB is in the MBR and the gap behind it. On a GPT disk, a BIOS needs
 **LVM** puts a layer between partitions and filesystems:
 
 ```bash
+sgdisk -n 1:0:+9G -t 1:8e00 /dev/sdb   # a partition for it, without questions: number, start (0 is the next free place), size; type
 pvcreate /dev/sdb1 /dev/sdc1           # physical volumes: the raw material
 vgcreate data /dev/sdb1 /dev/sdc1      # a volume group: the pool
 lvcreate -n www -L 10G data            # a logical volume: /dev/data/www
@@ -58,7 +59,10 @@ Weight 1 · [lab](../labs/102.3-shared-libraries/task.md)
 Libraries are in `/lib`, `/usr/lib`, `/lib64`, `/usr/lib64` and `/usr/local/lib`. `libssl.so.3` is a shared library with its version, `libfoo.a` a static one.
 
 ```bash
-ldd /usr/bin/ssh           # the libraries a program needs, and where they were found
+ldd "$(which ssh)"         # the libraries a program needs, and where they were found
+#   libfoo.so.1 => not found
+find / -name 'libfoo.so*'  # where is that one? Write its directory into a file:
+echo /opt/app/lib | sudo tee /etc/ld.so.conf.d/app.conf
 ldconfig                   # rebuild the cache /etc/ld.so.cache, and the links to versions
 ldconfig -p                # show the cache
 ```

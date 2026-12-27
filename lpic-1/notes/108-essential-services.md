@@ -30,7 +30,17 @@ The time zone is the file `/etc/localtime`, a link into `/usr/share/zoneinfo/`, 
 | Look at the sources | `ntpq -p` | `chronyc sources`, `chronyc tracking` |
 | Set the clock once | `ntpdate pool.ntp.org`, `ntpd -gq` | `chronyc makestep` |
 
-Both files have lines such as `server 0.pool.ntp.org iburst` or `pool pool.ntp.org iburst`. In the output of ntpq -p, `*` marks the server in use, `offset` is the difference in milliseconds, and `reach` 377 means that the last eight requests were all answered. ntpd refuses to work if the clock is off by more than 1000 seconds, unless it starts with `-g`.
+Both files have `server` and `pool` lines, and `allow` is chrony's. Restart the daemon after a change:
+
+```
+# a name that stands for several servers, and one server
+pool pool.ntp.org iburst
+server time.example.org iburst
+# clients that may ask this machine
+allow 192.168.7.0/24
+```
+
+In the output of ntpq -p, `*` marks the server in use, `offset` is the difference in milliseconds, and `reach` 377 means that the last eight requests were all answered. ntpd refuses to work if the clock is off by more than 1000 seconds, unless it starts with `-g`.
 
 systemd has its own small client, `systemd-timesyncd`.
 
@@ -123,6 +133,7 @@ All of them have the commands of sendmail, so that programs do not need to know 
   root: lena, tom@example.org
   webteam: :include:/etc/mail/webteam
   ```
+  From a script: `echo 'office: lena' | sudo tee -a /etc/aliases && sudo newaliases`.
 - `~/.forward`, for one user, holds addresses. `\lena` in lena's own file keeps a copy in her mailbox. It must not be writable for others.
 
 `echo text | mail -s subject user` sends, and `mail` alone reads. Mailboxes are `/var/mail/USER` or `/var/spool/mail/USER`. In Postfix, `postqueue -f` delivers the queue now, and `postsuper -d ID` deletes a message. The log is `/var/log/mail.log` or `maillog`.

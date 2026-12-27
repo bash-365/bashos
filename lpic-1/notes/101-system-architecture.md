@@ -25,7 +25,12 @@ D-Bus is a message bus. Services and desktops use it to tell each other about ev
 | `modprobe NAME` | Loads a module, and first the modules it depends on. `-r` removes it |
 | `insmod FILE`, `rmmod NAME` | Load a file, or remove a module, without looking at dependencies |
 
-Files in `/etc/modprobe.d/` hold options (`options snd_hda_intel power_save=1`) and stop automatic loading (`blacklist pcspkr`). `/etc/modules-load.d/` names modules to load at every boot.
+Files in `/etc/modprobe.d/` hold options (`options snd_hda_intel power_save=1`) and stop automatic loading (`blacklist pcspkr`). `/etc/modules-load.d/` names modules to load at every boot. A module that needs both gets two files:
+
+```bash
+echo loop | sudo tee /etc/modules-load.d/loop.conf                     # load it at every boot
+echo 'options loop max_loop=16' | sudo tee /etc/modprobe.d/loop.conf   # with this option
+```
 
 Disks: `/dev/sda` is the first SATA, SAS or USB disk, `/dev/nvme0n1` an NVMe disk, `/dev/vda` a virtual one and `/dev/sr0` an optical drive. Partitions are `/dev/sda1` and `/dev/nvme0n1p1`.
 

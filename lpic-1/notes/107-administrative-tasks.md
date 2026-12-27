@@ -107,7 +107,7 @@ Linux counts seconds since 1 January 1970 UTC. The zone only changes how `date` 
 | `LC_*` | One area: `LC_TIME`, `LC_NUMERIC`, `LC_MONETARY`, `LC_COLLATE` (sorting), `LC_CTYPE` (characters), `LC_MESSAGES`, `LC_PAPER` |
 | `LC_ALL` | Overrides all others |
 
-`LC_ALL=C` in a script gives output in English and sorting by bytes. The default of the system is in `/etc/locale.conf`, or `/etc/default/locale`: use `localectl set-locale LANG=...`. Debian generates locales from `/etc/locale.gen` with `locale-gen`.
+`LC_ALL=C` in a script gives output in English and sorting by bytes. The default of the system is in `/etc/locale.conf`, or `/etc/default/locale`: use `localectl set-locale LANG=...`. Debian generates the locales in `/etc/locale.gen` with `locale-gen`: first remove the `#` before a line such as `pt_BR.UTF-8 UTF-8`.
 
 **Encodings**
 
