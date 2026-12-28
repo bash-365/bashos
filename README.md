@@ -28,7 +28,7 @@ bashOS does not implement a reasoning loop. It runs one: [OpenCode](https://open
 - **No API key** — your Claude Code OAuth reaches the engine through its environment, never disk; `ANTHROPIC_API_KEY` is the fallback.
 - **Deny-by-default tool policy**, enforced by the engine rather than a prompt; approval requests are refused, never awaited.
 - **Dry runs** — `bashos run -n` shows the routing and the rendered prompt without calling a model.
-- **A course for the LPIC-1 certification** — notes, practice machines, 41 labs that check your work, and mock exams, in [lpic-1](lpic-1/README.md).
+- **A course for the LPIC-1 certification** — notes, practice machines, 41 labs that check your work, and mock exams, in [lpic-1](lpic-1/README.md) and [in the browser](https://bash-365.github.io/bashos/lpic-1/).
 - **Optional extras** — the [chui](chui/README.md) macOS terminal environment, bashOS as a bootable operating system ([os](os/README.md) on [Amrchy](docs/AMRCHY.md), the maintainer's Omarchy fork), [one-os](docs/ONE-OS.md) for building, checking and deploying machines (custom PCs included), Phoenix tracing and a LangGraph API server.
 
 ## Quick start

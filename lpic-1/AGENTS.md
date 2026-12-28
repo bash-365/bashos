@@ -14,6 +14,7 @@
 | `labs/<objective>-<name>/` | `task.md`, `setup.sh`, `check.sh`, `solution.sh` |
 | `labs/lib.sh` | Functions for the lab scripts. `lab` sends it ahead of each one |
 | `quiz/` | The questions, one file per exam, and the program that asks them |
+| `tools/course.py`, `tools/site`, `study.lock` | The course as one file, the website made of it, and the release of [study](https://github.com/bash-365/study) that makes it |
 | `env/<machine>/` | The image of each practice machine. `env/vm/vm` runs QEMU in its container |
 | `tools/check` | Static checks: ShellCheck, coverage of the objectives, links |
 | `agents/` | The harness for local agents: `agent.py` (jobs), `bench.py` (machines and gates), `server.py` (the agent's tools), `agents.toml`, `briefs/` |
@@ -31,6 +32,20 @@ LPIC1_JOBS=4 ./lab selftest # fewer at once, for a machine with little memory
 The self-test gives each lab fresh machines of its own, and never touches yours. The check has to fail after the setup, pass after the solution, and fail again after a second setup. It also lists what a check finds true before any work was done. That is right for "leave this alone", and a mistake for anything else.
 
 A change is done when both pass. The `lpic-1` workflow runs them on GitHub, and `make test` includes the checks that need only Python, and the tests of the two harnesses (`tests/test_lpic1_agents.py`, `tests/test_lpic1_pupil.py`).
+
+## The website
+
+The course is a website at https://bash-365.github.io/bashos/lpic-1/, made from the files here by [study](https://github.com/bash-365/study), the platform that the LSAT course uses too ([ADR 0011](../docs/adr/0011-the-course-on-a-shared-platform.md)). There is nothing to write for it: change the notes, questions and labs.
+
+```bash
+tools/course.py > course.json     # the whole course in the format study/course/v1
+tools/site <directory>            # the site; needs Node 22 or later
+STUDY=<study>/dist tools/site ... # with your own build of study, to try a change there
+```
+
+- `study.lock` pins a release by its checksum. A new one is a change of its own: look at the site before you commit it.
+- A reader's progress is stored under the ids of the questions, which come from their text. A question with a changed `ask` counts as a new one.
+- What only this course needs is no reason to change study. What every course could use goes there.
 
 ## Writing a lab
 
@@ -118,9 +133,9 @@ No text of the course goes into an example, and none from a hosted model. The co
 
 ## Conventions
 
-- An objective has as many questions as its weight. Write your own; never copy questions from real exams or from sites that sell them.
+- An objective has at least twice as many questions as its weight, as a mock exam draws as many as the weight. Write your own; never copy questions from real exams or from sites that sell them.
 - Write in plain, short sentences: many readers take the exam in their second language.
 - `lab` calls itself `$LPIC1_COMMAND` in its messages, as `bashos lpic-1` starts it too.
-- The public site shows `README.md`, `notes/` and the list of labs ([site/README.md](../site/README.md)).
+- The public site shows the notes, questions and labs, and of `README.md` only the section about working in a machine. How to study with the site is in `START` in `tools/course.py`.
 - Every topic has a quest on it-journey.dev, a guide on bash-365.com and a satire on lifehacker.dev. The second paragraph of its notes and the table in `README.md` link them, and `tools/check` compares the two. Those pages quote the output of the labs, so when a lab changes, look at them too.
 - After LPI publishes new objectives, update `objectives.toml` first. `tools/check` then lists what is missing.

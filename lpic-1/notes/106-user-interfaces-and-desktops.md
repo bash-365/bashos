@@ -36,7 +36,7 @@ EndSection
 **Who may use the display?**
 
 - `xhost +rocky` lets everyone on the host rocky in, `xhost -rocky` ends it, and `xhost +` opens it to the world: do not.
-- `xauth` manages secrets (cookies) in `~/.Xauthority`. Only a program with the right cookie gets in. `ssh -X` sets this up by itself, and encrypts the connection.
+- `xauth` manages secrets (cookies) in `~/.Xauthority`; `xauth list` shows them. Only a program with the right cookie gets in. `ssh -X` sets this up by itself, and encrypts the connection.
 
 Messages of programs in the session are in `~/.xsession-errors`, those of the server in `/var/log/Xorg.0.log`. `xdpyinfo`, `xwininfo` and `xrandr` show details of the display, of a window, and of the resolution.
 

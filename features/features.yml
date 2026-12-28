@@ -458,3 +458,12 @@ features:
     surface: cli
     link: "lpic-1/agents/pupil.py"
     docs: "lpic-1/AGENTS.md"
+  - id: BASHOS-051
+    title: "The LPIC-1 course in the browser"
+    description: "https://bash-365.github.io/bashos/lpic-1/: a lesson for each of the 42 objectives, 240 questions with explanations, two timed mock exams, spaced review of what was missed, the 41 labs with their tasks and commands, search, and progress that stays in the browser. A static site, made from the course's files by a pinned release of the platform that the LSAT course uses too."
+    implemented: true
+    status: shipped
+    prd: [TBD]
+    surface: docs
+    link: "lpic-1/tools/site"
+    docs: "lpic-1/AGENTS.md"

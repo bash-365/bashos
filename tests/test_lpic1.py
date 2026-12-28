@@ -5,6 +5,8 @@
 
 from __future__ import annotations
 
+import collections
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -19,6 +21,29 @@ def _run(*command: str) -> subprocess.CompletedProcess[str]:
 def test_course_covers_the_objectives():
     result = _run(sys.executable, str(ROOT / "lpic-1" / "tools" / "check.py"))
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_a_mock_exam_draws_as_many_questions_as_the_weights(monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT / "lpic-1" / "quiz"))
+    import quiz
+
+    weights = {number: objective["weight"] for number, objective in quiz.load_objectives().items()}
+    for which in ("101", "102"):
+        paper = quiz.paper(which)
+        assert len(paper) == 60 == len({question["ask"] for question in paper})
+        assert all(weights[number] == count for number, count in collections.Counter(q["objective"] for q in paper).items())
+
+
+def test_the_course_file_has_everything():
+    result = _run(sys.executable, str(ROOT / "lpic-1" / "tools" / "course.py"))
+    assert result.returncode == 0, result.stderr
+    course = json.loads(result.stdout)
+    labs = {path.parent.name for path in (ROOT / "lpic-1").glob("labs/*/task.md")}
+    objectives = {objective["id"] for objective in course["objectives"]}
+    assert course["schema"] == "study/course/v1"
+    assert {lab["id"] for lab in course["labs"]} == labs
+    assert {lesson["id"] for lesson in course["lessons"]} == objectives and len(objectives) == 42
+    assert len({question["id"] for question in course["questions"]}) == len(course["questions"]) >= 240
 
 
 def test_launcher_forwards_to_the_course_without_a_virtualenv():
