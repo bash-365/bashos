@@ -15,8 +15,7 @@ Weight 2 · [Lab 104.1: partitions](../labs/104.1-partitions/task.md) · start w
 
 `fdisk /dev/sdb` works with both: `p` print, `n` new, `d` delete, `t` type, `g` new GPT, `o` new MBR, `w` write, `q` quit without writing. `gdisk` is for GPT, with nearly the same keys. `parted` works with both, writes every change **at once**, and can be used in scripts. `partprobe` tells the kernel about a new table.
 
-!!! warning "Confirm the disk with `lsblk`"
-    `parted` writes every change at once. `parted -s /dev/sdb mklabel gpt` destroys the partition table of whatever `/dev/sdb` is today. Run `lsblk` first and match the size and the model.
+**Warning: confirm the disk with `lsblk`.** `parted` writes every change at once. `parted -s /dev/sdb mklabel gpt` destroys the partition table of whatever `/dev/sdb` is today. Run `lsblk` first and match the size and the model.
 
 ```bash
 lsblk

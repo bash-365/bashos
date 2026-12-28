@@ -64,8 +64,7 @@ sudo install -m 440 "$tmp" /etc/sudoers.d/ops
 rm -f "$tmp"
 ```
 
-!!! warning "A bad sudoers file can lock out `sudo`"
-    Check the temporary file with `visudo -cf` before it lands in `/etc/sudoers.d/`. Keep a root shell open until `sudo -l` still works.
+**Warning: a bad sudoers file can lock out `sudo`.** Check the temporary file with `visudo -cf` before it lands in `/etc/sudoers.d/`. Keep a root shell open until `sudo -l` still works.
 
 ## 110.2 Setup host security
 

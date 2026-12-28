@@ -109,8 +109,7 @@ find . -name '*.tmp' -delete
 find . -type f -exec chmod 640 {} \;        # one command per file; + instead of \; groups them
 ```
 
-!!! warning "Look before you delete"
-    `find . -name '*.tmp' -delete` removes every match under the current directory, with no list and no undo. Run the same `find` without `-delete` first, and check that `.` is the tree you mean.
+**Warning: look before you delete.** `find . -name '*.tmp' -delete` removes every match under the current directory, with no list and no undo. Run the same `find` without `-delete` first, and check that `.` is the tree you mean.
 
 **Archives and compression**
 
@@ -124,8 +123,7 @@ dd if=/dev/sda of=disk.img bs=4M status=progress
 dd if=/dev/zero of=empty.img bs=1M count=64      # 64 blocks of 1 MiB
 ```
 
-!!! warning "`dd` writes the disk you name"
-    `dd if=/dev/sda of=disk.img` copies a whole disk. Swap `if` and `of` and it overwrites that disk. Confirm the device with `lsblk` first, and never aim `of=` at a disk that holds data you need.
+**Warning: `dd` writes the disk you name.** `dd if=/dev/sda of=disk.img` copies a whole disk. Swap `if` and `of` and it overwrites that disk. Confirm the device with `lsblk` first, and never aim `of=` at a disk that holds data you need.
 
 `gzip`, `bzip2` and `xz` replace a file by its compressed version (`.gz`, `.bz2`, `.xz`), and `-k` keeps the original. `gunzip`, `bunzip2` and `unxz` go back, as does `-d`. xz makes the smallest files, gzip is the fastest.
 
