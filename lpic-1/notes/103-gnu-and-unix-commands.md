@@ -2,6 +2,8 @@
 
 > Exam 101, 26 questions, the largest topic of both exams: the command line itself, from pipes, filters and regular expressions to processes and vi.
 
+This topic elsewhere: the quest [The River of Text](https://it-journey.dev/quests/0011/paladins-oath-03-the-river-of-text/), the business guide [Scripts your auditor can read](https://www.bash-365.com/tools/business/scripts-your-auditor-can-read/), and the satire [Why uniq lies until you sort](https://lifehacker.dev/hacks/sort-uniq-count-tally/).
+
 ## 103.1 Work on the command line
 
 Weight 4 · [lab](../labs/103.1-command-line/task.md)

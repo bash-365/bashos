@@ -2,6 +2,8 @@
 
 > Exam 102, 12 questions: the clock, the logs, mail, and printing.
 
+This topic elsewhere: the quest [The Daemons' Watch](https://it-journey.dev/quests/0110/paladins-oath-08-the-daemons-watch/), the business guide [Accounts, schedules and logs as controls](https://www.bash-365.com/tools/business/accounts-schedules-and-logs/), and the satire [The commands that left your server](https://lifehacker.dev/hacks/linux-exam-commands-that-left-your-server/).
+
 ## 108.1 Maintain system time
 
 Weight 3 · [lab](../labs/108.1-time/task.md)

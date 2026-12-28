@@ -122,4 +122,5 @@ No text of the course goes into an example, and none from a hosted model. The co
 - Write in plain, short sentences: many readers take the exam in their second language.
 - `lab` calls itself `$LPIC1_COMMAND` in its messages, as `bashos lpic-1` starts it too.
 - The public site shows `README.md`, `notes/` and the list of labs ([site/README.md](../site/README.md)).
+- Every topic has a quest on it-journey.dev, a guide on bash-365.com and a satire on lifehacker.dev. The second paragraph of its notes and the table in `README.md` link them, and `tools/check` compares the two. Those pages quote the output of the labs, so when a lab changes, look at them too.
 - After LPI publishes new objectives, update `objectives.toml` first. `tools/check` then lists what is missing.

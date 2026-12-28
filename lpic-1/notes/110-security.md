@@ -2,6 +2,8 @@
 
 > Exam 102, 10 questions: audit a system, secure a host, and protect data with SSH and GnuPG.
 
+This topic elsewhere: the quest [The Last Watch](https://it-journey.dev/quests/1011/paladins-oath-10-the-last-watch/), the business guide [Network and host checks you can repeat](https://www.bash-365.com/tools/business/network-and-host-checks/), and the satire [Your server may have two roots](https://lifehacker.dev/hacks/find-every-uid-0-account/).
+
 ## 110.1 Perform security administration tasks
 
 Weight 3 · [lab](../labs/110.1-security-audit/task.md)

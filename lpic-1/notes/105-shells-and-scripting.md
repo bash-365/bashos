@@ -2,6 +2,8 @@
 
 > Exam 102, 8 questions: set up the environment of a shell, and write simple scripts.
 
+This topic elsewhere: the quest [The Written Ritual](https://it-journey.dev/quests/0100/paladins-oath-05-the-written-ritual/), the business guide [Scripts your auditor can read](https://www.bash-365.com/tools/business/scripts-your-auditor-can-read/), and the satire [Make Bash fail loudly](https://lifehacker.dev/hacks/bash-strict-mode-fail-loudly/).
+
 ## 105.1 Customize and use the shell environment
 
 Weight 4 · [lab](../labs/105.1-shell-environment/task.md)

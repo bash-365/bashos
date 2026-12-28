@@ -2,6 +2,8 @@
 
 > Exam 101, 8 questions: find out what hardware a machine has, follow it from the firmware to the login prompt, and change its target or shut it down.
 
+This topic elsewhere: the quest [The First Light](https://it-journey.dev/quests/0010/paladins-oath-01-the-first-light/), the business guide [Servers you can rebuild on purpose](https://www.bash-365.com/tools/business/servers-you-can-rebuild/), and the satire [The commands that left your server](https://lifehacker.dev/hacks/linux-exam-commands-that-left-your-server/).
+
 ## 101.1 Determine and configure hardware settings
 
 Weight 2 · [lab](../labs/101.1-hardware/task.md)

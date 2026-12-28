@@ -2,6 +2,8 @@
 
 > Exam 102, 12 questions: users and groups, scheduled jobs, and the language and time zone of a system.
 
+This topic elsewhere: the quest [The Keeper's Roster](https://it-journey.dev/quests/0101/paladins-oath-07-the-keepers-roster/), the business guide [Accounts, schedules and logs as controls](https://www.bash-365.com/tools/business/accounts-schedules-and-logs/), and the satire [Locked out by my own umask](https://lifehacker.dev/hacks/umask-follows-you-through-sudo/).
+
 ## 107.1 Manage user and group accounts and related system files
 
 Weight 5, the highest of all · [lab](../labs/107.1-users/task.md)

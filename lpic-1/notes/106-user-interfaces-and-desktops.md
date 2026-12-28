@@ -2,6 +2,8 @@
 
 > Exam 102, 4 questions: X11 and Wayland, the desktops and remote access to them, and the tools for accessibility.
 
+This topic elsewhere: the quest [The Looking Glass](https://it-journey.dev/quests/0100/paladins-oath-06-the-looking-glass/), the business guide [Accounts, schedules and logs as controls](https://www.bash-365.com/tools/business/accounts-schedules-and-logs/), and the satire [A monitor lab with no monitor](https://lifehacker.dev/tools/bashos-lpic-1-honest-review/).
+
 ## 106.1 Install and configure X11
 
 Weight 2 · [lab](../labs/106.1-x11/task.md)
