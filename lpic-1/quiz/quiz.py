@@ -126,9 +126,19 @@ def matches(objective, what):
     return objective == what or str(topic) == what
 
 
-def exam(which):
+def paper(which):
+    """The questions of a mock exam: from each objective as many as its weight, which makes 60."""
     questions = load_questions(which)
-    random.shuffle(questions)
+    chosen = []
+    for number, objective in load_objectives().items():
+        there = [question for question in questions if question["objective"] == number]
+        chosen += random.sample(there, min(objective["weight"], len(there)))
+    random.shuffle(chosen)
+    return chosen
+
+
+def exam(which):
+    questions = paper(which)
     end = time.monotonic() + EXAM_MINUTES * 60
     print(f"Mock exam {which}: {len(questions)} questions in {EXAM_MINUTES} minutes. The answers come at the end.")
     print("Type quit to stop early; questions you have not answered count as wrong.")

@@ -51,4 +51,4 @@ All three use the same kernel and the same policy: the agent can look at your co
 - [All commands](commands.md), and what each one is for.
 - [A tour of the desktop](desktop-tour.md), with pictures.
 - [How it works](harness.md), from the line you type to the answer.
-- [LPIC-1](lpic-1/index.md), if you would rather know the commands yourself.
+- [LPIC-1](https://bash-365.github.io/bashos/lpic-1/), if you would rather know the commands yourself.

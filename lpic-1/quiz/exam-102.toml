@@ -18,6 +18,25 @@ why = "useradd -m copies /etc/skel. Users that exist already are not changed."
 ask = "Which command removes the variable TEMPDIR from the current shell? (Give the command with its argument.)"
 fill = ["unset TEMPDIR"]
 why = "TEMPDIR= would leave an empty variable. unset removes it, and unset -f removes a function."
+[["105.1"]]
+ask = "Which file in the home directory does Bash read when you open a new terminal window, which is an interactive shell but no login shell?"
+fill = ["~/.bashrc", ".bashrc", "$HOME/.bashrc"]
+why = "Aliases and functions belong there. A login shell reads ~/.bash_profile or ~/.profile, and these usually read ~/.bashrc in turn."
+[["105.1"]]
+ask = "Which command shows only the variables that a program gets when you start it from this shell?"
+right = ["env"]
+wrong = ["set", "alias", "declare"]
+why = "env, like printenv, shows the environment: the exported variables. set and declare show all variables of the shell, and its functions too."
+[["105.1"]]
+ask = "Which line defines a function that creates a directory and changes into it?"
+right = ["mkcd() { mkdir -p \"$1\" && cd \"$1\"; }"]
+wrong = ["alias mkcd='mkdir -p $1 && cd $1'", "mkcd = { mkdir -p \"$1\" && cd \"$1\" }", "export mkcd='mkdir -p \"$1\" && cd \"$1\"'"]
+why = "Only a function can use its arguments as $1, $2 and so on. An alias just replaces the word at the beginning of the line. In one line, a function needs a semicolon before the closing brace."
+[["105.1"]]
+ask = "The alias `rm='rm -i'` is set. How do you run rm once without the alias?"
+right = ["\\rm file"]
+wrong = ["rm --no-alias file", "unalias rm file", "./rm file"]
+why = "A backslash or quotes in front of a command switch off its alias. `command rm file` and the full path do so too. unalias would remove the alias for the rest of the session."
 
 [["105.2"]]
 ask = "Which variable holds the exit status of the last command?"
@@ -38,6 +57,28 @@ why = "-d is for directories, -x for executable files, and -z is true for an emp
 ask = "Which command prints the numbers from 1 to 10, for example for a loop: `for i in $(...); do`? (Give the shortest command with its argument.)"
 fill = ["seq 10", "seq 1 10"]
 why = "seq takes the last number, or the first and last, or the first, step and last."
+[["105.2"]]
+ask = "Which variable holds the number of arguments that a script was called with?"
+right = ["$#"]
+wrong = ["$*", "$0", "$$"]
+why = "$* and $@ are all arguments, $0 is the name of the script, and $$ is the process number of the shell."
+[["105.2"]]
+ask = "What is the line `#!/bin/bash` at the beginning of a script for?"
+right = ["It says which program runs the script when you start it"]
+wrong = ["It is a comment without any effect", "It allows only users of Bash to run the script", "It adds /bin to the PATH of the script"]
+why = "The kernel reads the first two characters, #!, and starts the program that follows them. The script also needs the permission x."
+[["105.2"]]
+ask = """What does this print?
+
+    for f in a b; do echo -n "$f "; done; echo "$f" """
+right = ["a b b"]
+wrong = ["a b", "a b a", "a b f"]
+why = "After the loop, the variable keeps its last value, so the echo at the end prints b once more. -n leaves out the line break."
+[["105.2"]]
+ask = "Which loop reads the file names.txt line by line into the variable `name`?"
+right = ["while read -r name; do echo \"$name\"; done < names.txt"]
+wrong = ["for name in names.txt; do echo \"$name\"; done", "while name < names.txt; do echo \"$name\"; done", "until read -r name; do echo \"$name\"; done < names.txt"]
+why = "read takes one line of the input, and fails at the end of the file, which ends a while loop. The for loop would run once, with the name of the file."
 
 [["106.1"]]
 ask = "What does DISPLAY=venus:0.1 mean?"
@@ -49,18 +90,38 @@ ask = "In which section of an Xorg configuration file do you set the keyboard la
 right = ["InputClass"]
 wrong = ["Monitor", "ServerLayout", "Device"]
 why = "An InputClass section with MatchIsKeyboard and Option \"XkbLayout\" matches every keyboard. Device is about graphics cards."
+[["106.1"]]
+ask = "What does `xhost +` do?"
+right = ["It lets every user on every host use your display"]
+wrong = ["It adds a second screen to your display", "It shows which hosts may use your display", "It copies your access cookie to another host"]
+why = "This is why you should not use it: others could read your keys and your screen. `xhost -` turns the check on again. Better ways are xauth and `ssh -X`."
+[["106.1"]]
+ask = "Which command shows the cookies that allow programs to use your X display?"
+right = ["xauth list"]
+wrong = ["xhost list", "echo $DISPLAY", "startx --cookies"]
+why = "The cookies are in ~/.Xauthority. A program that knows the cookie may connect to the X server. DISPLAY only says where the server is."
 
 [["106.2"]]
 ask = "Which of these is a protocol for remote desktops, developed for virtual machines and used with QEMU?"
 right = ["Spice"]
 wrong = ["XDMCP", "Xfce", "KDE"]
 why = "Xfce and KDE are desktops. XDMCP is an old protocol for logging in to an X display manager over the network, without encryption."
+[["106.2"]]
+ask = "With which protocol can an X server show the graphical login screen of another computer?"
+right = ["XDMCP"]
+wrong = ["VNC", "RDP", "Spice"]
+why = "XDMCP is spoken between an X server and a display manager. It is not encrypted. VNC, RDP and Spice send a picture of a desktop instead."
 
 [["106.3"]]
 ask = "Someone cannot hold down two keys at the same time. Which feature helps with key combinations such as Ctrl+C?"
 right = ["Sticky keys"]
 wrong = ["Slow keys", "Bounce keys", "Toggle keys"]
 why = "Sticky keys keep a modifier such as Ctrl active until the next key. Slow keys must be held for a while, bounce keys ignore quick repeats, and toggle keys make a sound for Caps Lock."
+[["106.3"]]
+ask = "Someone often touches keys by accident for a short moment. Which setting accepts a key only if it is held down for a while?"
+right = ["Slow keys"]
+wrong = ["Bounce keys", "Sticky keys", "Toggle keys"]
+why = "Bounce keys ignore a second press of the same key that comes too fast. Sticky keys keep Ctrl or Shift pressed, and toggle keys beep when Caps Lock changes."
 
 [["107.1"]]
 ask = "Which command adds the existing user lena to the group docker, and keeps all of her other groups?"
@@ -86,6 +147,31 @@ ask = "Why are the password hashes in /etc/shadow, and not in /etc/passwd?"
 right = ["Because all users must be able to read /etc/passwd"]
 wrong = ["Because /etc/passwd is too small for them", "Because /etc/shadow is encrypted", "Because the hashes belong to groups"]
 why = "Programs such as ls need /etc/passwd to turn UIDs into names. Only root, and on some systems a special group, can read /etc/shadow."
+[["107.1"]]
+ask = "Which command deletes the user tom together with the home directory?"
+right = ["userdel -r tom"]
+wrong = ["userdel tom", "userdel -h tom", "usermod -d tom"]
+why = "Without -r, /home/tom and the mailbox stay, and belong to a number without a name. usermod -d changes the home directory of a user."
+[["107.1"]]
+ask = "Which command locks the password of the user tom?"
+right = ["usermod -L tom"]
+wrong = ["usermod -l tom", "passwd -u tom", "chage -l tom"]
+why = "Capital L locks, and capital U unlocks. `passwd -l tom` does the same as usermod -L. Small l with usermod changes the login name, and chage -l lists the dates of the password."
+[["107.1"]]
+ask = "In /etc/shadow, the second field of the user tom begins with an exclamation mark. What does this mean?"
+right = ["The password is locked, so tom cannot log in with it"]
+wrong = ["Tom can log in without a password", "Tom has to choose a new password at the next login", "The password is stored without encryption"]
+why = "No password has a hash that begins with !. A login with an SSH key still works. An empty field would mean that no password is needed."
+[["107.1"]]
+ask = "Which command makes the user lena choose a new password at the next login?"
+right = ["chage -d 0 lena"]
+wrong = ["chage -E 0 lena", "chage -m 0 lena", "usermod -L lena"]
+why = "-d 0 sets the day of the last change to 0, so the password counts as too old. -E 0 sets the day on which the whole account ends, and -m the days before the next change is allowed."
+[["107.1"]]
+ask = "Which command creates the group `dev` with the group number 2000?"
+right = ["groupadd -g 2000 dev"]
+wrong = ["groupmod -g 2000 dev", "groupadd -n 2000 dev", "useradd -g 2000 dev"]
+why = "groupmod changes a group that exists already. useradd -g creates a user, whose main group is the one with the number 2000."
 
 [["107.2"]]
 ask = "When does this line in a crontab run its command?\n\n    0 4 * * 0 /usr/local/bin/backup"
@@ -106,6 +192,26 @@ why = "If cron.allow exists, it alone decides, and cron.deny is ignored. at.allo
 ask = "Which command shows the waiting jobs of `at`?"
 fill = ["atq", "at -l"]
 why = "atq is the same as at -l, and atrm (at -d) deletes a job by its number."
+[["107.2"]]
+ask = "Which line in a user's crontab runs /usr/local/bin/check every ten minutes?"
+right = ["*/10 * * * * /usr/local/bin/check"]
+wrong = ["10 * * * * /usr/local/bin/check", "* */10 * * * /usr/local/bin/check", "0-10 * * * * /usr/local/bin/check"]
+why = "The fields are minute, hour, day of the month, month and weekday. A plain 10 means ten minutes past every hour, and 0-10 each of the first eleven minutes of an hour."
+[["107.2"]]
+ask = "You are root. Which command opens the crontab of the user tom in an editor?"
+right = ["crontab -u tom -e"]
+wrong = ["crontab -e tom", "crontab -u tom -l", "crontab tom"]
+why = "-u names the user, -e edits, -l lists, and -r removes. `crontab tom` would replace your own crontab with the content of the file tom."
+[["107.2"]]
+ask = "Which command lists the systemd timers, with the time when each one runs next?"
+right = ["systemctl list-timers"]
+wrong = ["systemctl status cron", "timedatectl", "atq"]
+why = "A timer unit starts the service unit of the same name. --all also shows the timers that are not active. atq lists the jobs of at."
+[["107.2"]]
+ask = "Which command line runs the script /usr/local/bin/report once, at 22:00, even if you log out before?"
+right = ["echo /usr/local/bin/report | at 22:00"]
+wrong = ["at 22:00 /usr/local/bin/report", "crontab 22:00 /usr/local/bin/report", "sleep 22:00 && /usr/local/bin/report"]
+why = "at reads the commands from its standard input, or from a file with -f. In its arguments it expects only the time."
 
 [["107.3"]]
 ask = "Which variable overrides LANG and all other LC_ variables? (Give its name.)"
@@ -121,6 +227,21 @@ ask = "What is /etc/localtime on most systems today?"
 right = ["A symbolic link to a file below /usr/share/zoneinfo/"]
 wrong = ["A text file with the name of the time zone", "A script that sets the variable TZ", "A log of all changes to the clock"]
 why = "The text file with the name is /etc/timezone, on Debian. TZ sets another time zone for a single user or command."
+[["107.3"]]
+ask = "Which command lists all locales that are available on the system?"
+right = ["locale -a"]
+wrong = ["locale", "iconv -l", "tzselect"]
+why = "Without an option, locale shows the settings that count now. iconv -l lists the character sets that iconv can convert. On Debian, locale-gen creates more locales."
+[["107.3"]]
+ask = "A script has to sort in the same way for every user, whatever their language settings are. Which line helps?"
+right = ["export LC_ALL=C"]
+wrong = ["export LANG=C", "export LC_TIME=C", "export TZ=C"]
+why = "LC_ALL wins over LANG and over each single LC_ variable. LANG is only used where nothing else is set. LC_TIME is for dates, and TZ for the time zone."
+[["107.3"]]
+ask = "Which command shows the time in Tokyo, and changes no setting?"
+right = ["TZ=Asia/Tokyo date"]
+wrong = ["date -u Asia/Tokyo", "timedatectl set-timezone Asia/Tokyo", "LANG=Asia/Tokyo date"]
+why = "The variable TZ counts for this one command. date -u shows UTC, and timedatectl set-timezone changes the zone of the whole system."
 
 [["108.1"]]
 ask = "Which command copies the system time to the hardware clock?"
@@ -137,6 +258,21 @@ ask = "What is pool.ntp.org?"
 right = ["A large group of public time servers, given out through DNS"]
 wrong = ["The website where time servers must be registered", "The default configuration file of ntpd", "A single server run by the makers of Linux"]
 why = "DNS answers with different servers near you. Distributions often use names such as 0.debian.pool.ntp.org."
+[["108.1"]]
+ask = "Which line in the configuration of chrony makes it use the public time servers of the NTP pool?"
+right = ["pool pool.ntp.org iburst"]
+wrong = ["listen pool.ntp.org", "timezone pool.ntp.org", "nameserver pool.ntp.org"]
+why = "pool takes several servers behind one name, and `server` a single one. iburst makes the first synchronisation faster. ntpd knows the same two words."
+[["108.1"]]
+ask = "Which command turns on the synchronisation of the clock over the network on a system with systemd?"
+right = ["timedatectl set-ntp true"]
+wrong = ["timedatectl set-time ntp", "timedatectl set-local-rtc 1", "hwclock --systohc"]
+why = "It enables and starts the time service, such as systemd-timesyncd or chrony. set-time sets the clock by hand, and set-local-rtc decides whether the hardware clock has local time."
+[["108.1"]]
+ask = "The system clock is wrong, but the hardware clock is right. Which command corrects the system clock?"
+right = ["hwclock --hctosys"]
+wrong = ["hwclock --systohc", "hwclock --show", "timedatectl show"]
+why = "hc is the hardware clock and sys the system clock: --hctosys copies from the first to the second. --systohc would copy the wrong time to the hardware clock."
 
 [["108.2"]]
 ask = "What does the line `mail.err /var/log/mail.err` in rsyslog.conf do?"
@@ -157,6 +293,25 @@ why = "With auto, the journal goes to /var/log/journal if that directory exists,
 ask = "Which command sends its text to the system log, for example from a script? (Give only the command.)"
 fill = ["logger", "systemd-cat"]
 why = "logger -t name -p facility.priority text. systemd-cat connects the output of a program to the journal."
+[["108.2"]]
+ask = "Which option of journalctl shows new messages as they arrive, like `tail -f`? (Give the option.)"
+fill = ["-f", "--follow", "f"]
+why = "It goes well with others: `journalctl -f -u sshd` follows one service, and `-p err` shows only errors and worse."
+[["108.2"]]
+ask = "What do the lines `weekly`, `rotate 4` and `compress` in a file in /etc/logrotate.d/ do?"
+right = ["They begin a new log each week, and keep four old ones, compressed"]
+wrong = ["They begin a new log every four weeks, and compress it", "They compress a log when it is four weeks old", "They delete the log four times a week"]
+why = "The number after rotate says how many old logs stay before the oldest one is deleted. With `size 10M`, the size decides instead of the time."
+[["108.2"]]
+ask = "Which selector in rsyslog.conf stands for all messages of cron, whatever their priority?"
+right = ["cron.*"]
+wrong = ["*.cron", "cron.none", "cron.emerg"]
+why = "The facility is on the left of the dot, and the priority on the right. none leaves a facility out, as in `*.info;cron.none`."
+[["108.2"]]
+ask = "Which command deletes old entries of the journal, until it takes no more than 500 MB?"
+right = ["journalctl --vacuum-size=500M"]
+wrong = ["journalctl --disk-usage", "logrotate /etc/logrotate.conf", "journalctl --lines=500"]
+why = "--vacuum-time=2weeks deletes by age instead. --disk-usage only shows the size. For good, set SystemMaxUse= in /etc/systemd/journald.conf."
 
 [["108.3"]]
 ask = "You added a line to /etc/aliases. Which command must follow?"
@@ -172,6 +327,21 @@ ask = "Which command shows the messages that wait for delivery, with Postfix, Se
 right = ["mailq"]
 wrong = ["mail -q", "lpq", "newaliases"]
 why = "Postfix and Exim provide commands with the names that Sendmail used, such as mailq, newaliases and sendmail."
+[["108.3"]]
+ask = "The mail server is Postfix. What is the command /usr/sbin/sendmail then?"
+right = ["A program of Postfix with the name and options of Sendmail, so that other programs can go on using it"]
+wrong = ["The daemon of Sendmail, which Postfix starts for each message", "A program that shows the mailbox of a user", "A file left over from an older system, without a use"]
+why = "Many scripts and programs send mail with `sendmail`. Postfix and Exim therefore bring a command with this name, and also mailq and newaliases."
+[["108.3"]]
+ask = "What is the job of a Mail Transfer Agent (MTA)?"
+right = ["It takes messages, and passes them on to other mail servers or to local mailboxes"]
+wrong = ["It is the program in which users read and write mail", "It gives the messages in a mailbox to the user over IMAP", "It encrypts messages before they are sent"]
+why = "Postfix, Exim and Sendmail are MTAs, and speak SMTP. Programs for reading mail are called MUA, and an IMAP server such as Dovecot gives out mailboxes."
+[["108.3"]]
+ask = "Which line in /etc/aliases sends the mail for root to the user lena?"
+right = ["root: lena"]
+wrong = ["lena: root", "root = lena", "alias root='lena'"]
+why = "The name on the left gets the mail, and the right side says where it goes: a user, an address, several of them with commas, a file or a program. Run newaliases after the change."
 
 [["108.4"]]
 ask = "Which command prints the file a.txt on the printer `lp1`?"
@@ -182,6 +352,15 @@ why = "lpr prints, lpq shows the queue, and lprm removes jobs. The command of Sy
 ask = "On which TCP port is the web interface of CUPS?"
 fill = ["631"]
 why = "http://localhost:631 is the web interface, and the port of the Internet Printing Protocol (IPP)."
+[["108.4"]]
+ask = "Which command removes the print job 12 from the queue?"
+right = ["lprm 12"]
+wrong = ["lpq 12", "lpr 12", "rm /etc/cups/12"]
+why = "lpq shows the queue with the numbers of the jobs, and lpr prints. `cancel 12` does the same as lprm."
+[["108.4"]]
+ask = "Which directory holds the configuration files of CUPS? (Give the full path.)"
+fill = ["/etc/cups", "/etc/cups/"]
+why = "cupsd.conf sets up the server, and printers.conf lists the printers. The jobs that wait are in /var/spool/cups."
 
 [["109.1"]]
 ask = "How many hosts can have an address in the network 10.1.2.0/28? (Give the number.)"
@@ -202,6 +381,24 @@ ask = "What is the difference between TCP and UDP?"
 right = ["TCP sets up a connection and repeats lost packets, UDP does neither"]
 wrong = ["UDP sets up a connection and repeats lost packets, TCP does neither", "TCP works only with IPv4, UDP only with IPv6", "UDP is encrypted, TCP is not"]
 why = "UDP has less overhead, which suits DNS, NTP and streaming. ICMP carries messages about errors, and the packets of ping."
+[["109.1"]]
+ask = "Which file connects names of services, such as ssh, with their port numbers? (Give the full path.)"
+fill = ["/etc/services"]
+why = "Programs use it to show or accept a name instead of a number. It opens and closes no port."
+[["109.1"]]
+ask = "A host has the address 192.168.5.77/26. What is the address of its network?"
+fill = ["192.168.5.64", "192.168.5.64/26"]
+why = "/26 leaves 6 bits for hosts, so a network has 64 addresses: 0, 64, 128 and 192 begin one. 77 is between 64 and 127, and the broadcast address is 192.168.5.127."
+[["109.1"]]
+ask = "Which of these IPv6 addresses is a link-local address?"
+right = ["fe80::5054:ff:fe12:3456"]
+wrong = ["2001:db8::10", "fd12:3456:789a::1", "::1"]
+why = "Link-local addresses begin with fe80, and are valid only in the network of one interface. ::1 is the host itself, fd is for private networks, and 2001:db8 is for documentation."
+[["109.1"]]
+ask = "Which protocol does `ping` use?"
+right = ["ICMP"]
+wrong = ["TCP", "UDP", "ARP"]
+why = "It sends an ICMP echo request, and waits for the reply. ICMP has no ports. It also carries errors, such as `Destination unreachable`."
 
 [["109.2"]]
 ask = "Which command activates the NetworkManager connection `office`?"
@@ -222,6 +419,25 @@ ask = "Which line in /etc/resolv.conf names a DNS server?"
 right = ["nameserver 192.0.2.53"]
 wrong = ["dns 192.0.2.53", "server = 192.0.2.53", "search 192.0.2.53"]
 why = "search lists the domains that are tried for short names. On many systems, NetworkManager or systemd-resolved writes this file."
+[["109.2"]]
+ask = "Which command sets the hostname to web1, now and for all later boots?"
+right = ["hostnamectl set-hostname web1"]
+wrong = ["hostname web1", "hostnamectl status web1", "echo web1 >> /etc/hosts"]
+why = "hostnamectl also writes /etc/hostname. The command hostname changes only the running system."
+[["109.2"]]
+ask = "Which command lists the network devices with their state and connection, as NetworkManager sees them?"
+right = ["nmcli device status"]
+wrong = ["nmcli connection reload", "nmcli device wifi connect", "ip route show"]
+why = "A device is the hardware, such as enp1s0. A connection is a set of settings for it, and `nmcli connection show` lists them."
+[["109.2"]]
+ask = "Which file describes the network interfaces on a Debian system that uses ifup and ifdown? (Give the full path.)"
+fill = ["/etc/network/interfaces"]
+why = "`ifup eth0` reads the settings of eth0 there. More files can be in /etc/network/interfaces.d/. NetworkManager leaves the interfaces in this file alone."
+[["109.2"]]
+ask = "Which line in /etc/hosts gives the address 10.0.0.5 the names db.example.org and db?"
+right = ["10.0.0.5 db.example.org db"]
+wrong = ["db.example.org db 10.0.0.5", "10.0.0.5: db.example.org, db", "db.example.org 10.0.0.5 db"]
+why = "The address comes first, then the full name, and then any short names, with spaces or tabs between them."
 
 [["109.3"]]
 ask = "Which command adds a default route through 192.168.1.1?"
@@ -243,6 +459,25 @@ ask = "You can ping 192.0.2.10, but not www.example.org, although that is its na
 right = ["In the name resolution"]
 wrong = ["In the default route", "In the network cable", "In the netmask"]
 why = "Packets do reach the host, so only the step from name to address is left. Check /etc/resolv.conf, and test with host or dig."
+[["109.3"]]
+ask = "Which command shows the IP addresses of all network interfaces?"
+right = ["ip address show"]
+wrong = ["ip route show", "ip neighbour show", "ss -a"]
+why = "`ip a` is short for it, and `ifconfig -a` the old command. ip route shows the routing table, and ip neighbour the known MAC addresses in the network."
+[["109.3"]]
+ask = "Which command gives eth0 the additional address 192.0.2.10/24, until the next reboot?"
+right = ["ip address add 192.0.2.10/24 dev eth0"]
+wrong = ["ip link add 192.0.2.10/24 dev eth0", "ip route add 192.0.2.10/24 dev eth0", "ip address show 192.0.2.10/24 dev eth0"]
+why = "ip changes only the running system. For good, the address belongs in the settings of NetworkManager or in /etc/network/interfaces."
+[["109.3"]]
+ask = "Which command tests whether the TCP port 25 of mail.example.org accepts connections?"
+right = ["nc -zv mail.example.org 25"]
+wrong = ["ping -p 25 mail.example.org", "ss -t mail.example.org 25", "traceroute mail.example.org 25"]
+why = "nc (netcat) opens a connection to the port, and -z closes it again without sending anything. ping knows no ports, and ss shows only the connections of this host."
+[["109.3"]]
+ask = "Which command is the modern replacement for `netstat`? (Give only the command.)"
+fill = ["ss"]
+why = "Most options are the same: `ss -tuln` and `netstat -tuln`. In the same way, `ip address` replaces ifconfig and `ip route` replaces route."
 
 [["109.4"]]
 ask = "Which command asks the DNS server 9.9.9.9 for the mail servers of example.org?"
@@ -254,6 +489,16 @@ ask = "The name `printer` is in /etc/hosts. Which command shows that address?"
 right = ["getent hosts printer"]
 wrong = ["dig printer", "host printer", "ip neigh printer"]
 why = "getent uses /etc/nsswitch.conf, as programs do. dig and host ask a DNS server directly."
+[["109.4"]]
+ask = "Which line in /etc/resolv.conf makes the system look for db.example.org when you only type `db`?"
+right = ["search example.org"]
+wrong = ["nameserver example.org", "hosts example.org", "options example.org"]
+why = "The domains after `search` are added to short names, one after the other. nameserver takes the IP address of a DNS server."
+[["109.4"]]
+ask = "Which command asks a DNS server for www.example.org, even if the name is also in /etc/hosts?"
+right = ["host www.example.org"]
+wrong = ["getent hosts www.example.org", "ping -c 1 www.example.org", "hostname www.example.org"]
+why = "host and dig speak directly to a DNS server. getent and ping ask the system, which follows /etc/nsswitch.conf and usually looks at /etc/hosts first."
 
 [["110.1"]]
 ask = "Which command finds all files in the system with the SUID bit?"
@@ -269,6 +514,23 @@ ask = "Which command limits the current shell to 100 processes?"
 right = ["ulimit -u 100"]
 wrong = ["ulimit -f 100", "nice -n 100", "chage -M 100"]
 why = "Permanent limits belong in /etc/security/limits.conf. -f limits the size of files, and -n the number of open files."
+[["110.1"]]
+ask = "Which command shows the program that listens on the TCP port 80 of this computer?"
+right = ["lsof -i TCP:80"]
+wrong = ["lsof /dev/tcp/80", "nmap -p 80 localhost", "ulimit -n 80"]
+why = "`fuser 80/tcp` and `ss -tlnp` show it too. As root, you see the programs of all users. nmap only finds out from outside that the port is open."
+[["110.1"]]
+ask = "Which command lists earlier logins, with the time and the length of each session?"
+right = ["last"]
+wrong = ["who", "w", "id"]
+why = "last reads /var/log/wtmp, which Debian 13 keeps as a database, wtmp.db. who shows the users who are logged in now, and w also what they are doing."
+[["110.1"]]
+ask = """What does this line in /etc/sudoers allow?
+
+    lena ALL=(root) /usr/bin/systemctl restart nginx"""
+right = ["Lena may run exactly this command as root, with her own password"]
+wrong = ["Lena may run exactly this command as root, with the password of root", "Lena may run any systemctl command as root", "Lena may run exactly this command as root, without a password"]
+why = "sudo asks for the password of the user who types the command. `NOPASSWD:` in front of the command would leave out the question. If arguments are listed, they have to be the same."
 
 [["110.2"]]
 ask = "What happens if the file /etc/nologin exists?"
@@ -285,6 +547,21 @@ ask = "Which TWO stop a systemd service now, and keep it from starting at the ne
 right = ["systemctl disable --now telnet.service", "systemctl stop telnet.service; systemctl disable telnet.service"]
 wrong = ["systemctl stop telnet.service", "systemctl disable telnet.service", "systemctl reload telnet.service"]
 why = "stop works now, disable at the next boot. If the service has a socket unit, stop and disable that one as well."
+[["110.2"]]
+ask = "Which login shell is meant for accounts of services, which nobody should log in to?"
+right = ["/usr/sbin/nologin"]
+wrong = ["/etc/nologin", "/bin/login", "/bin/sh"]
+why = "The program prints a message and ends. /bin/false ends without one. /etc/nologin is something else: while this file exists, only root can log in."
+[["110.2"]]
+ask = "What does systemd do with the unit `cups.socket`?"
+right = ["It listens in place of CUPS, and starts the service when somebody connects"]
+wrong = ["It encrypts the connections to CUPS", "It blocks all connections to CUPS", "It restarts CUPS when the service crashes"]
+why = "Services that are rarely used do not have to run all the time. inetd and xinetd did the same before systemd. To turn such a service off, disable the socket as well."
+[["110.2"]]
+ask = "Which line in a file in /etc/xinetd.d/ turns the service off?"
+right = ["disable = yes"]
+wrong = ["enable = no", "service = off", "only_from = none"]
+why = "xinetd has to be restarted, or to read its files again, before the change counts. The settings for all services are in /etc/xinetd.conf."
 
 [["110.3"]]
 ask = "Which file on the server lists the public keys that may log in to an account?"
@@ -305,3 +582,23 @@ why = "Encryption uses the public key of the recipient, and only the matching pr
 ask = "You typed `eval $(ssh-agent)`. Which command now loads your private key, so that you type its passphrase only once?"
 fill = ["ssh-add"]
 why = "ssh-add asks for the passphrase and gives the key to the agent. ssh-add -l lists the loaded keys."
+[["110.3"]]
+ask = "Which command creates a pair of SSH keys of the type ed25519?"
+right = ["ssh-keygen -t ed25519"]
+wrong = ["ssh-keygen -f ed25519", "ssh-add -t ed25519", "ssh-agent -t ed25519"]
+why = "-t is the type, and -f the name of the file. The private key goes to ~/.ssh/id_ed25519, and the public one to id_ed25519.pub. With ssh-add and ssh-agent, -t limits how long a key is kept."
+[["110.3"]]
+ask = "Which permissions should the private key ~/.ssh/id_ed25519 have?"
+right = ["600"]
+wrong = ["644", "660", "755"]
+why = "Only the owner may read it. If others can, ssh refuses to use the key, and prints a warning. The public key, id_ed25519.pub, may be read by everybody."
+[["110.3"]]
+ask = "ssh warns: `REMOTE HOST IDENTIFICATION HAS CHANGED!` What has happened?"
+right = ["The key of the server is not the one that is stored in ~/.ssh/known_hosts"]
+wrong = ["Your public key is no longer in authorized_keys", "The server has a new IP address, but the same key", "Your own private key has changed"]
+why = "Either the server was installed again, or somebody pretends to be the server. Find out first. Then remove the old key with `ssh-keygen -R host`."
+[["110.3"]]
+ask = "You have the file tool.tar.gz, its signature tool.tar.gz.asc, and the public key of the author. Which command checks the file?"
+right = ["gpg --verify tool.tar.gz.asc tool.tar.gz"]
+wrong = ["gpg --decrypt tool.tar.gz", "gpg --import tool.tar.gz.asc", "gpg --sign tool.tar.gz"]
+why = "--verify shows whether the file is unchanged, and which key signed it. --import adds a key to your keyring, and --sign makes a signature of your own."

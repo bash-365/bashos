@@ -39,7 +39,7 @@ lena    hard  nproc      50        # at most 50 processes
 *       hard  maxlogins  4
 ```
 
-**Who is here?** `who` lists the logged-in users, `w` adds what they are doing and the load, `last` shows past logins from `/var/log/wtmp`, `lastb` failed ones, and `lastlog` the last login of every user.
+**Who is here?** `who` lists the logged-in users, `w` adds what they are doing and the load, `last` shows past logins from `/var/log/wtmp` (`wtmp.db` on Debian 13), `lastb` failed ones, and `lastlog` the last login of every user.
 
 **Becoming somebody else**
 

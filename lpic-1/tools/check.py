@@ -12,13 +12,13 @@ import quiz  # noqa: E402
 problems = []
 objectives = quiz.load_objectives()
 
-# Questions: as many as the weight, and each one complete.
+# Questions: twice the weight or more, so that a second mock exam is not the first one again. Each one complete.
 for exam in ("101", "102"):
     questions = quiz.load_questions(exam)
     count = collections.Counter(question["objective"] for question in questions)
     for number, objective in objectives.items():
-        if quiz.matches(number, exam) and count[number] != objective["weight"]:
-            problems.append(f"quiz: {number} has {count[number]} questions, but the weight {objective['weight']}")
+        if quiz.matches(number, exam) and count[number] < 2 * objective["weight"]:
+            problems.append(f"quiz: {number} has {count[number]} questions, and needs {2 * objective['weight']}, twice its weight")
     for question in questions:
         name = f"quiz: {question['objective']} '{question['ask'][:50]}'"
         if set(question) - {"objective"} not in ({"ask", "fill", "why"}, {"ask", "right", "wrong", "why"}):

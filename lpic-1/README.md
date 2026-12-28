@@ -12,6 +12,8 @@ cd bashos/lpic-1
 ./lab exam 101        # 60 questions, 90 minutes, weighted like the real exam
 ```
 
+**[Study in the browser](https://bash-365.github.io/bashos/lpic-1/)**: the same lessons, questions and mock exams, with search, and what you missed comes back for review. The labs run on your own computer.
+
 ## The certification
 
 You need both exams, in any order. There are no prerequisites, and the certification is valid for five years.
@@ -22,7 +24,7 @@ You need both exams, in any order. There are no prerequisites, and the certifica
 | Format | 60 questions, multiple choice and fill in the blank, 90 minutes | the same |
 | To pass | 500 points on a scale from 200 to 800 | the same |
 
-The numbers in brackets are the questions about each topic. An objective has as many questions as its weight, so spend your time where the weights are: [objectives.toml](objectives.toml) lists them all.
+The numbers in brackets are the questions about each topic. In the exam, an objective has as many questions as its weight, so spend your time where the weights are: [objectives.toml](objectives.toml) lists them all.
 
 The details can change. Before you register, check [LPI's page about LPIC-1](https://www.lpi.org/our-certifications/lpic-1-overview/) and the [official objectives](https://wiki.lpi.org/wiki/LPIC-1_Objectives_V5.0). These notes were last compared with both on 24 December 2026.
 
@@ -72,7 +74,7 @@ Two things to remember about the exam:
 - It asks about commands and files that current systems no longer have, such as `ifconfig`, `/etc/inittab` or GRUB Legacy. The notes include them.
 - You have to type some answers: a command, a path, an option. Practise typing, not only recognising.
 
-The questions here are written for this course. They are not questions from the real exam, and the score of a mock exam is not an LPI score.
+There are twice as many questions as in the two exams, so a second mock exam is a different one. They are written for this course. They are not questions from the real exam, and the score of a mock exam is not an LPI score.
 
 ## Changing things
 

@@ -84,8 +84,8 @@ kernel trace:
       {% endcall %}
       <div>
         <ul>
-          <li><strong>{{ page.meta.topics | map(attribute="labs") | map("length") | sum }} labs</strong> on Debian, Rocky Linux, openSUSE, and a virtual machine for boot and disks. <a href="{{ 'lpic-1/labs/' | url }}">See them all</a></li>
-          <li><strong>Two mock exams</strong> of 60 questions, weighted like the real ones.</li>
+          <li><strong>{{ page.meta.topics | map(attribute="labs") | sum }} labs</strong> on Debian, Rocky Linux, openSUSE, and a virtual machine for boot and disks. <a href="{{ 'lpic-1/labs/' | url }}">See them all</a></li>
+          <li><strong>Two mock exams</strong> of 60 questions, weighted like the real ones. What you miss comes back for review.</li>
           <li><strong>No root and no server.</strong> You need Linux with Podman. <code>./lab</code> does the rest.</li>
         </ul>
         <p class="actions"><a class="button button--main" href="{{ 'lpic-1/' | url }}">Open the course</a></p>
@@ -100,7 +100,7 @@ kernel trace:
         <ul class="weights">
           {% for topic in page.meta.topics if topic.exam == exam %}
           <li>
-            <a href="{{ (topic.page | replace('.md', '/')) | url }}">{{ topic.number }} {{ topic.title }}</a>
+            <a href="{{ topic.address }}">{{ topic.number }} {{ topic.title }}</a>
             <span class="bar" style="--share: {{ (100 * topic.questions / 26) | round(1) }}%">{{ topic.questions }}</span>
           </li>
           {% endfor %}
