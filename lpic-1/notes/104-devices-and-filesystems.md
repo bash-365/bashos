@@ -56,7 +56,7 @@ du -sh /var/*         # space used by directories; --max-depth=1
 | `tune2fs -l`, `-L`, `-c 30`, `-i 60d`, `-m 1` | Show the settings; label; check after 30 mounts, or 60 days; reserved share |
 | `debugfs` | Looks inside a filesystem |
 
-**XFS:** `xfs_repair` checks and repairs, `xfs_fsr` reorganises (defragments) a mounted filesystem, `xfs_db` looks inside, `xfs_growfs` grows it. `fsck.xfs` does nothing.
+**XFS:** `xfs_repair` checks and repairs (`-n` only checks), `xfs_fsr` reorganises (defragments) a mounted filesystem, `xfs_db` looks inside, `xfs_growfs` grows it. `fsck.xfs` does nothing.
 
 Never repair a mounted filesystem. The sixth field in `/etc/fstab` decides whether a filesystem is checked at boot, and in which order. What e2fsck finds without a name, it puts into `lost+found`.
 

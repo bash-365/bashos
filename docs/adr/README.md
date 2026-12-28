@@ -26,3 +26,4 @@ Add an ADR in the same PR as the change it justifies.
 | 0008 | [One public site on GitHub Pages, made from the documents in the repository](0008-public-site.md) | proposed |
 | 0009 | [Local agents work on the LPIC-1 course through a harness that judges them](0009-agents-on-the-course.md) | proposed |
 | 0010 | [A local model takes the LPIC-1 course, and its failures improve the text](0010-a-local-model-takes-the-course.md) | proposed |
+| 0011 | [The LPIC-1 course is a website on a platform that other courses share](0011-the-course-on-a-shared-platform.md) | proposed |

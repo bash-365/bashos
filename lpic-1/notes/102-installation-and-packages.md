@@ -51,7 +51,7 @@ Weight 2 · [Lab 102.2: GRUB](../labs/102.2-grub/task.md) · start with `./lab s
 
 GRUB 2 step by step:
 
-1. Change `/etc/default/grub`: `GRUB_DEFAULT`, `GRUB_TIMEOUT`, `GRUB_CMDLINE_LINUX`. Your own entries go in `/etc/grub.d/40_custom`.
+1. Change `/etc/default/grub`: `GRUB_DEFAULT`, `GRUB_TIMEOUT`, `GRUB_CMDLINE_LINUX` (kernel parameters for every boot; those in `GRUB_CMDLINE_LINUX_DEFAULT` not for the recovery mode). Your own entries go in `/etc/grub.d/40_custom`.
 2. Generate the configuration: `grub-mkconfig -o /boot/grub/grub.cfg`. Debian has `update-grub` for this; on Red Hat the command is `grub2-mkconfig`.
 
 `grub-install /dev/sda` writes the boot loader itself: with BIOS, to the MBR of the **disk**, not of a partition. With UEFI the same command writes a file to the EFI System Partition, for example `grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=debian`. On Red Hat the command is `grub2-install`. You need it after replacing a disk, or when another system has overwritten the boot loader. Install it on a second disk too, and you have a backup boot location.

@@ -14,6 +14,8 @@ cd bashos/lpic-1
 ./lab exam 101        # 60 questions, 90 minutes, weighted like the real exam
 ```
 
+**[Study in the browser](https://bash-365.github.io/bashos/lpic-1/)**: the same lessons, questions and mock exams, with search, and what you missed comes back for review. The labs run on your own computer.
+
 ## The certification
 
 You need both exams, in any order. There are no prerequisites, and the certification is valid for five years.
@@ -82,7 +84,7 @@ Two things to remember about the exam:
 - It asks about commands and files that current systems no longer have, such as `ifconfig`, `/etc/inittab` or GRUB Legacy. The notes include them.
 - You have to type some answers: a command, a path, an option. Practise typing, not only recognising.
 
-The questions here are written for this course. They are not questions from the real exam, and the score of a mock exam is not an LPI score.
+There are twice as many questions as in the two exams, so a second mock exam is a different one. They are written for this course. They are not questions from the real exam, and the score of a mock exam is not an LPI score.
 
 ## Further reading that still resolves
 
