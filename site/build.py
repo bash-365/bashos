@@ -4,9 +4,12 @@
     python3 site/build.py            # into site/_out; a broken link or anchor fails the build
     python3 site/build.py --serve    # preview on http://127.0.0.1:8001/bashos/
 
+The LPIC-1 course is a site of its own under lpic-1/, made by lpic-1/tools/site, which needs Node.
+The preview leaves it out.
+
 Documents keep their one home in the repository. This script copies the ones in PAGES into
-site/_src, points their links at each other or at GitHub, and derives the command and lab lists
-from their sources. It is a script and not a MkDocs hook, so that a successor of MkDocs that reads
+site/_src, points their links at each other or at GitHub, and derives the command list and the front
+page's topics from their sources. It is a script and not a MkDocs hook, so that a successor of MkDocs that reads
 mkdocs.yml can take over (docs/adr/0008-public-site.md).
 
 Needs site/requirements.txt.
@@ -45,16 +48,14 @@ PAGES = {
     "one-os.md": "docs/ONE-OS.md",
     "boot.md": "docs/BOOT.md",
     "chui.md": "chui/README.md",
-    "lpic-1/index.md": "lpic-1/README.md",
-    **{
-        f"lpic-1/{note.name}": f"lpic-1/notes/{note.name}"
-        for note in sorted((ROOT / "lpic-1" / "notes").glob("*.md"))
-    },
     "contributing.md": "CONTRIBUTING.md",
     "security.md": "SECURITY.md",
 }
 # Sections that stay in the repository: the plan for the maintainer's own machine is no guide.
 LEFT_OUT = {"docs/OS.md": ["The X870E, step by step"]}
+# The notes of the course, by topic, and the addresses in its site that something here links to.
+NOTES = {note.name[:3]: note for note in sorted((ROOT / "lpic-1" / "notes").glob("*.md"))}
+course_pages: set[str] = set()
 
 FENCE = re.compile(r"^\s*(```|~~~)")
 LIST = re.compile(r"^(?P<indent> *)(?P<marker>[-*+]|\d+[.)]) +")
@@ -99,6 +100,22 @@ def leave_out(body: str, headings: list[str], name: str) -> str:
     return body
 
 
+def course(page: str) -> str:
+    """The address of a page of the course's site. build_course() makes sure that it is there."""
+    course_pages.add(page)
+    return f"{URL}lpic-1/{page.removesuffix('index.html')}"
+
+
+def course_page(file: str, anchor: str) -> str | None:
+    """Where the course's site shows a file of lpic-1/, if it does."""
+    if file in ("lpic-1", "lpic-1/README.md"):
+        return "index.html"
+    if match := re.fullmatch(r"lpic-1/notes/(\d+)-.+\.md", file):
+        number = re.match(rf"#{match[1]}(\d)", anchor)  # GitHub's anchor for "## 103.7 ..." is #1037-...
+        return f"guide/{match[1]}.{number[1]}.html" if number else f"guide/index.html#topic-{match[1]}"
+    return None
+
+
 def resolve(target: str, source: str, page: str) -> str:
     """Where a link in `source` leads on the site: to a page, to a copied image, or to GitHub."""
     if re.match(r"[a-z][a-z0-9+.-]*:|/|#", target):
@@ -108,6 +125,8 @@ def resolve(target: str, source: str, page: str) -> str:
     file = posixpath.normpath(posixpath.join(posixpath.dirname(source), path))
     if not (ROOT / file).exists():
         raise Problem(f"{source}: the link to {target} leads nowhere")
+    if there := course_page(file, anchor):
+        return course(there)
     here = posixpath.dirname(page) or "."
     for other, document in PAGES.items():
         dropped = {slug(heading) for heading in LEFT_OUT.get(document, [])}
@@ -197,26 +216,19 @@ def commands() -> list[dict]:
 
 
 def topics() -> list[dict]:
-    """The topics of LPIC-1, with their number of questions, their notes and their labs."""
-    course = ROOT / "lpic-1"
-    objectives = tomllib.loads((course / "objectives.toml").read_text())
-    found = []
-    for number, topic in objectives.items():
-        labs = []
-        for task in sorted(course.glob(f"labs/{number}.*/task.md")):
-            meta, body = split_front_matter(task.read_text())
-            labs.append({"name": task.parent.name, "title": describe(body + "\n> -", str(task))[0], "machines": meta["machines"]})
-        found.append(
-            {
-                "number": number,
-                "title": topic["title"],
-                "exam": "101" if int(number) <= 104 else "102",
-                "questions": sum(value["weight"] for value in topic.values() if isinstance(value, dict)),
-                "page": next(page for page in PAGES if page.startswith(f"lpic-1/{number}-")),
-                "labs": labs,
-            }
-        )
-    return found
+    """The topics of LPIC-1, with their number of questions in the exam, their notes and their labs."""
+    objectives = tomllib.loads((ROOT / "lpic-1" / "objectives.toml").read_text())
+    return [
+        {
+            "number": number,
+            "title": topic["title"],
+            "exam": "101" if int(number) <= 104 else "102",
+            "questions": sum(value["weight"] for value in topic.values() if isinstance(value, dict)),
+            "address": course(f"guide/index.html#topic-{number}"),
+            "labs": len(list((ROOT / "lpic-1").glob(f"labs/{number}.*/task.md"))),
+        }
+        for number, topic in objectives.items()
+    ]
 
 
 def commands_page(found: list[dict]) -> str:
@@ -225,19 +237,6 @@ def commands_page(found: list[dict]) -> str:
         for c in found
     )
     return (SITE / "pages" / "commands.md").read_text().replace("{{ commands }}", rows)
-
-
-def labs_page(found: list[dict]) -> str:
-    parts = []
-    for topic in found:
-        parts.append(f"## {topic['number']} {topic['title']}\n")
-        parts.append("| Lab | What you do | Machines |\n| --- | --- | --- |")
-        for lab in topic["labs"]:
-            place = f"{GITHUB}/tree/main/lpic-1/labs/{lab['name']}"
-            parts.append(f"| [{lab['name']}]({place}) | {lab['title']} | {lab['machines']} |")
-        parts.append("")
-    text = (SITE / "pages" / "lpic-1" / "labs.md").read_text()
-    return text.replace("{{ labs }}", "\n".join(parts)).replace("{{ count }}", str(sum(len(t["labs"]) for t in found)))
 
 
 # --- the build --------------------------------------------------------------------------------
@@ -261,7 +260,7 @@ def stage() -> None:
         write(page, {"title": title, "description": description, "source": source}, body)
         listing.append((page, title, description))
 
-    made = {"commands.md": commands_page(known["commands"]), "lpic-1/labs.md": labs_page(known["topics"])}
+    made = {"commands.md": commands_page(known["commands"])}
     for file in sorted((SITE / "pages").rglob("*.md")):
         page = file.relative_to(SITE / "pages").as_posix()
         source = f"site/pages/{page}"
@@ -286,7 +285,40 @@ def llms(listing: list[tuple[str, str, str]]) -> None:
         else:
             address = URL + re.sub(r"(index)?\.md$", "", page).rstrip("/") + "/"
             lines.append(f"- [{title}]({address}): {description}")
+    title, description = describe((ROOT / "lpic-1/README.md").read_text(encoding="utf-8"), "lpic-1/README.md")
+    lines.append(f"- [{title}]({course('index.html')}): {description}")
     (SRC / "llms.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+# The course had a page for each topic here, and a list of its labs at the address it still has.
+MOVED = """<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>{title}</title>
+<link rel="canonical" href="{address}">
+<meta http-equiv="refresh" content="1; url={address}">
+<script>
+  const objective = /^#{number}(\\d)/.exec(location.hash)
+  location.replace(objective ? `../guide/{number}.${{objective[1]}}.html` : "../guide/index.html#topic-{number}")
+</script>
+<p>This page has moved: <a href="{address}">{title}</a>.</p>
+</html>
+"""
+
+
+def build_course() -> None:
+    """The course's own site (lpic-1/tools/site) in its place, and its old addresses."""
+    out = OUT / "lpic-1"
+    subprocess.run([ROOT / "lpic-1/tools/site", out, f"{URL}lpic-1/"], check=True)
+    for number, note in NOTES.items():
+        old = out / note.stem / "index.html"
+        old.parent.mkdir()
+        address = course(f"guide/index.html#topic-{number}")
+        old.write_text(MOVED.format(number=number, address=address, title=describe(note.read_text(), note.name)[0]))
+    for page in sorted(course_pages):
+        path, _, anchor = page.partition("#")
+        if not (out / path).is_file() or (anchor and f'id="{anchor}"' not in (out / path).read_text()):
+            raise Problem(f"something links to {page} of the course, which is not there")
 
 
 def main() -> int:
@@ -299,7 +331,15 @@ def main() -> int:
         print(f"site: {problem}", file=sys.stderr)
         return 1
     command = ["serve", "--dev-addr", "127.0.0.1:8001"] if arguments.serve else ["build", "--strict"]
-    return subprocess.call([sys.executable, "-m", "mkdocs", *command, "--config-file", str(SITE / "mkdocs.yml")])
+    status = subprocess.call([sys.executable, "-m", "mkdocs", *command, "--config-file", str(SITE / "mkdocs.yml")])
+    if status or arguments.serve:
+        return status
+    try:
+        build_course()
+    except (Problem, subprocess.CalledProcessError) as problem:
+        print(f"site: {problem}", file=sys.stderr)
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
