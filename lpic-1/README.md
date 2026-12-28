@@ -76,6 +76,29 @@ Two things to remember about the exam:
 
 There are twice as many questions as in the two exams, so a second mock exam is a different one. They are written for this course. They are not questions from the real exam, and the score of a mock exam is not an LPI score.
 
+## The same topics, told in other ways
+
+Three sister sites cover the ten topics too. Each piece leads back to the labs here, so you can start wherever you like:
+
+- **[IT-Journey](https://it-journey.dev/quests/codex/paladins-oath/)** makes an epic quest of the course, *The Paladin's Oath*: ten chapters, and a gate to pass after each exam's topics.
+- **[bash-365.com](https://www.bash-365.com/tools/business/what-lpic-1-proves/)** shows in five parts what the skills are worth to a business, and how to use a lab when you hire or train someone.
+- **[lifehacker.dev](https://lifehacker.dev/tools/bashos-lpic-1-honest-review/)** runs everything for real and then makes fun of it. It has also reviewed this course, and [an AI took both mock exams](https://lifehacker.dev/posts/2026/12/25/perfect-score-broken-lab/) there.
+
+Their pictures are screenshots of these labs, in [CHUI](../chui/README.md), the terminal environment of bashOS for macOS. Its highlighting makes a long session easier to read. You do not need it: `./lab shell` opens plain Bash, and the commands are the same.
+
+| Topic | Quest | For a business | Satire |
+| --- | --- | --- | --- |
+| [101](notes/101-system-architecture.md) | [The First Light](https://it-journey.dev/quests/0010/paladins-oath-01-the-first-light/) | [Servers you can rebuild on purpose](https://www.bash-365.com/tools/business/servers-you-can-rebuild/) | [The commands that left your server](https://lifehacker.dev/hacks/linux-exam-commands-that-left-your-server/) |
+| [102](notes/102-installation-and-packages.md) | [The Stocked Keep](https://it-journey.dev/quests/0010/paladins-oath-02-the-stocked-keep/) | [Servers you can rebuild on purpose](https://www.bash-365.com/tools/business/servers-you-can-rebuild/) | [The commands that left your server](https://lifehacker.dev/hacks/linux-exam-commands-that-left-your-server/) |
+| [103](notes/103-gnu-and-unix-commands.md) | [The River of Text](https://it-journey.dev/quests/0011/paladins-oath-03-the-river-of-text/) | [Scripts your auditor can read](https://www.bash-365.com/tools/business/scripts-your-auditor-can-read/) | [Why uniq lies until you sort](https://lifehacker.dev/hacks/sort-uniq-count-tally/) |
+| [104](notes/104-devices-and-filesystems.md) | [The Vault Foundations](https://it-journey.dev/quests/0011/paladins-oath-04-the-vault-foundations/) | [Servers you can rebuild on purpose](https://www.bash-365.com/tools/business/servers-you-can-rebuild/) | [One wrong line in fstab](https://lifehacker.dev/hacks/fstab-typo-nofail-findmnt-verify/) |
+| [105](notes/105-shells-and-scripting.md) | [The Written Ritual](https://it-journey.dev/quests/0100/paladins-oath-05-the-written-ritual/) | [Scripts your auditor can read](https://www.bash-365.com/tools/business/scripts-your-auditor-can-read/) | [Make Bash fail loudly](https://lifehacker.dev/hacks/bash-strict-mode-fail-loudly/) |
+| [106](notes/106-user-interfaces-and-desktops.md) | [The Looking Glass](https://it-journey.dev/quests/0100/paladins-oath-06-the-looking-glass/) | [Accounts, schedules and logs as controls](https://www.bash-365.com/tools/business/accounts-schedules-and-logs/) | [A monitor lab with no monitor](https://lifehacker.dev/tools/bashos-lpic-1-honest-review/) |
+| [107](notes/107-administrative-tasks.md) | [The Keeper's Roster](https://it-journey.dev/quests/0101/paladins-oath-07-the-keepers-roster/) | [Accounts, schedules and logs as controls](https://www.bash-365.com/tools/business/accounts-schedules-and-logs/) | [Locked out by my own umask](https://lifehacker.dev/hacks/umask-follows-you-through-sudo/) |
+| [108](notes/108-essential-services.md) | [The Daemons' Watch](https://it-journey.dev/quests/0110/paladins-oath-08-the-daemons-watch/) | [Accounts, schedules and logs as controls](https://www.bash-365.com/tools/business/accounts-schedules-and-logs/) | [The commands that left your server](https://lifehacker.dev/hacks/linux-exam-commands-that-left-your-server/) |
+| [109](notes/109-networking-fundamentals.md) | [The Roads Between](https://it-journey.dev/quests/1000/paladins-oath-09-the-roads-between/) | [Network and host checks you can repeat](https://www.bash-365.com/tools/business/network-and-host-checks/) | [The commands that left your server](https://lifehacker.dev/hacks/linux-exam-commands-that-left-your-server/) |
+| [110](notes/110-security.md) | [The Last Watch](https://it-journey.dev/quests/1011/paladins-oath-10-the-last-watch/) | [Network and host checks you can repeat](https://www.bash-365.com/tools/business/network-and-host-checks/) | [Your server may have two roots](https://lifehacker.dev/hacks/find-every-uid-0-account/) |
+
 ## Changing things
 
 [AGENTS.md](AGENTS.md) explains the layout, how to write a lab, and the tests.

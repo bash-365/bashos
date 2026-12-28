@@ -2,6 +2,8 @@
 
 > Exam 101, 14 questions: partitions and filesystems, mounting, permissions, links, and where every file belongs. LPI removed 104.4, so there is none.
 
+This topic elsewhere: the quest [The Vault Foundations](https://it-journey.dev/quests/0011/paladins-oath-04-the-vault-foundations/), the business guide [Servers you can rebuild on purpose](https://www.bash-365.com/tools/business/servers-you-can-rebuild/), and the satire [One wrong line in fstab](https://lifehacker.dev/hacks/fstab-typo-nofail-findmnt-verify/).
+
 ## 104.1 Create partitions and filesystems
 
 Weight 2 · [lab](../labs/104.1-partitions/task.md)

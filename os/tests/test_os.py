@@ -53,8 +53,24 @@ def home(tmp_path: Path) -> Path:
 
 @pytest.fixture
 def env(root: Path, home: Path, tmp_path: Path) -> dict[str, str]:
-    e = {k: v for k, v in os.environ.items() if not k.startswith(("BASHOS_", "CLAUDE_", "SUDO_"))}
+    """The layer's environment: the fake root, a throwaway $HOME, and no way to the real machine.
+
+    `systemctl` is a stand-in that records its calls in tmp_path/systemctl.calls and answers like a
+    machine with no user manager (as CI is), and the session bus and runtime dir point into
+    tmp_path, so a script that forgets the fake root can't reach the developer's own user manager:
+    a test run once disabled the real bashos-boot-review.timer that way.
+    """
+    e = {k: v for k, v in os.environ.items()
+         if not k.startswith(("BASHOS_", "CLAUDE_", "SUDO_", "DBUS_SESSION_BUS_"))}
+    bins, run_dir = tmp_path / "env-bin", tmp_path / "run"
+    bins.mkdir()
+    run_dir.mkdir(mode=0o700)
+    stub = bins / "systemctl"
+    stub.write_text(f'#!/bin/sh\necho "systemctl $*" >>{tmp_path / "systemctl.calls"}\nexit 1\n')
+    stub.chmod(0o755)
     e.update(
+        PATH=f"{bins}:{os.environ.get('PATH', '/usr/bin:/bin')}",
+        XDG_RUNTIME_DIR=str(run_dir),
         HOME=str(home),
         BASHOS_OS_ROOT=str(root),
         BASHOS_USER="amr",
@@ -243,6 +259,33 @@ def test_uninstall_removes_what_install_added(env, root, home):
     assert (root / "opt/bashos").is_dir() and (root / "etc/bashos/os.conf").is_file()  # kept without --purge
     run(str(OS / "os.sh"), "uninstall", "--purge", env=env)
     assert not (root / "opt/bashos").exists() and not (root / "etc/bashos").exists()
+
+
+def _systemctl_calls(tmp_path: Path) -> list[str]:
+    f = tmp_path / "systemctl.calls"
+    return f.read_text().splitlines() if f.exists() else []
+
+
+@needs_bash
+@pytest.mark.parametrize("flags", [(), ("--dry-run",)])
+def test_uninstall_under_a_fake_root_never_calls_the_user_manager(env, tmp_path, flags):
+    # It used to run `systemctl --user disable --now …` for real whenever it wasn't a dry run, so
+    # uninstalling a fake root switched off the units of whoever ran it (2026-12-23 health review).
+    install(env)
+    before = _systemctl_calls(tmp_path)
+    p = run(str(OS / "os.sh"), "uninstall", *flags, env=env)
+    assert _systemctl_calls(tmp_path) == before == []
+    assert ("skip (fake root): systemctl --user disable --now bashos-harness.service bashos-heal.timer "
+            "bashos-boot-review.timer bashos-boot-screen.service") in p.stdout
+
+
+@needs_bash
+def test_the_env_fixture_cannot_reach_a_real_user_manager(env, tmp_path):
+    p = run("-c", 'command -v systemctl; echo "$XDG_RUNTIME_DIR"; echo "${DBUS_SESSION_BUS_ADDRESS:-none}"',
+            env=env)
+    systemctl, runtime, bus = p.stdout.split()
+    assert systemctl == str(tmp_path / "env-bin" / "systemctl")
+    assert runtime == str(tmp_path / "run") and bus == "none"
 
 
 # ---------------------------------------------------------------- boot review (docs/BOOT.md)

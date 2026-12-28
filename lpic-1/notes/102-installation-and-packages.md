@@ -2,6 +2,8 @@
 
 > Exam 101, 12 questions: plan a disk, install GRUB, find a missing library, and manage packages with APT, RPM, YUM and Zypper.
 
+This topic elsewhere: the quest [The Stocked Keep](https://it-journey.dev/quests/0010/paladins-oath-02-the-stocked-keep/), the business guide [Servers you can rebuild on purpose](https://www.bash-365.com/tools/business/servers-you-can-rebuild/), and the satire [The commands that left your server](https://lifehacker.dev/hacks/linux-exam-commands-that-left-your-server/).
+
 ## 102.1 Design hard disk layout
 
 Weight 2 · [lab](../labs/102.1-disk-layout/task.md)
