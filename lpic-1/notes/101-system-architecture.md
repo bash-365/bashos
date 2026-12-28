@@ -2,11 +2,9 @@
 
 > Exam 101, 8 questions: find out what hardware a machine has, follow it from the firmware to the login prompt, and change its target or shut it down.
 
-This topic elsewhere: the quest [The First Light](https://it-journey.dev/quests/0010/paladins-oath-01-the-first-light/), the business guide [Servers you can rebuild on purpose](https://www.bash-365.com/tools/business/servers-you-can-rebuild/), and the satire [The commands that left your server](https://lifehacker.dev/hacks/linux-exam-commands-that-left-your-server/).
-
 ## 101.1 Determine and configure hardware settings
 
-Weight 2 · [lab](../labs/101.1-hardware/task.md)
+Weight 2 · [Lab 101.1: hardware](../labs/101.1-hardware/task.md) · start with `./lab start 101.1`
 
 The firmware (BIOS or UEFI) has the settings for integrated devices: switch off what you do not use, such as a serial port, and choose the boot order. Linux shows what is left in three virtual filesystems:
 
@@ -15,6 +13,8 @@ The firmware (BIOS or UEFI) has the settings for integrated devices: switch off 
 | `/proc/` | Processes and the kernel's view: `/proc/cpuinfo`, `/proc/meminfo`, `/proc/interrupts`, `/proc/ioports`, `/proc/dma`, `/proc/cmdline` |
 | `/sys/` | sysfs: devices, drivers and buses as a tree. Some values can be changed by writing to them |
 | `/dev/` | Device files. udev creates them when the kernel reports a device; its rules are in `/etc/udev/rules.d/` |
+
+`/proc/interrupts` lists IRQs: an interrupt request is how a device asks the processor for attention. `/proc/ioports` lists I/O ports, the addresses older hardware uses for commands and data. `/proc/dma` lists DMA channels: direct memory access lets a device move data to memory without the processor copying every byte.
 
 D-Bus is a message bus. Services and desktops use it to tell each other about events, for example that a USB stick was plugged in.
 
@@ -34,13 +34,22 @@ echo loop | sudo tee /etc/modules-load.d/loop.conf                     # load it
 echo 'options loop max_loop=16' | sudo tee /etc/modprobe.d/loop.conf   # with this option
 ```
 
-Disks: `/dev/sda` is the first SATA, SAS or USB disk, `/dev/nvme0n1` an NVMe disk, `/dev/vda` a virtual one and `/dev/sr0` an optical drive. Partitions are `/dev/sda1` and `/dev/nvme0n1p1`.
+Mass storage, and the names Linux gives it:
+
+| Type | What it is | Typical device |
+| --- | --- | --- |
+| NVMe | Flash on PCI Express, the fastest common disk | `/dev/nvme0n1`, partitions `/dev/nvme0n1p1` |
+| SATA | The usual spinning disk or SSD on a desktop | `/dev/sda`, partitions `/dev/sda1` |
+| SCSI / SAS | Server disks; Linux often still names them like SATA | `/dev/sda` |
+| USB | Sticks and external disks | `/dev/sdb` and the like |
+
+`/dev/vda` is a virtual disk in a guest, and `/dev/sr0` an optical drive.
 
 **Easy to mix up:** lsmod lists what is loaded, modinfo describes one module, and modprobe loads it.
 
 ## 101.2 Boot the system
 
-Weight 3 · [lab](../labs/101.2-boot/task.md)
+Weight 3 · [Lab 101.2: boot](../labs/101.2-boot/task.md) · start with `./lab start 101.2`
 
 1. **Firmware.** BIOS runs the code in the first sector (the MBR) of the boot disk. UEFI starts a file from the EFI System Partition, and remembers its boot entries in the firmware (`efibootmgr`).
 2. **Bootloader.** GRUB 2 loads the kernel and the initramfs, and passes the kernel its options.
@@ -69,7 +78,7 @@ Without systemd, look in `/var/log/messages`, `/var/log/syslog` or `/var/log/boo
 
 ## 101.3 Change runlevels / boot targets and shutdown or reboot system
 
-Weight 3 · [lab](../labs/101.3-targets/task.md)
+Weight 3 · [Lab 101.3: targets](../labs/101.3-targets/task.md) · start with `./lab start 101.3`
 
 | Runlevel | Meaning | systemd target |
 | --- | --- | --- |

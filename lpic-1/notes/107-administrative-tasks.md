@@ -2,11 +2,9 @@
 
 > Exam 102, 12 questions: users and groups, scheduled jobs, and the language and time zone of a system.
 
-This topic elsewhere: the quest [The Keeper's Roster](https://it-journey.dev/quests/0101/paladins-oath-07-the-keepers-roster/), the business guide [Accounts, schedules and logs as controls](https://www.bash-365.com/tools/business/accounts-schedules-and-logs/), and the satire [Locked out by my own umask](https://lifehacker.dev/hacks/umask-follows-you-through-sudo/).
-
 ## 107.1 Manage user and group accounts and related system files
 
-Weight 5, the highest of all · [lab](../labs/107.1-users/task.md)
+Weight 5, the highest of all · [Lab 107.1: users](../labs/107.1-users/task.md) · start with `./lab start 107.1`
 
 **The files**
 
@@ -42,9 +40,55 @@ Weight 5, the highest of all · [lab](../labs/107.1-users/task.md)
 
 Accounts for services have the shell `/usr/sbin/nologin` or `/bin/false`. New groups count only after the next login.
 
+**A worked account.** Create a group, a person whose files come from `/etc/skel`, and a second group she only belongs to:
+
+```bash
+sudo groupadd -g 4000 staff
+sudo useradd -m -u 4001 -g staff -s /bin/bash -c 'Nina Costa' nina
+sudo passwd nina
+id nina
+# uid=4001(nina) gid=4000(staff) groups=4000(staff)
+ls -A /home/nina
+# .bash_logout  .bashrc  .profile     (copied from /etc/skel)
+```
+
+`-m` creates the home directory and copies `/etc/skel`. `-g staff` makes `staff` the **primary** group: new files of `nina` belong to it. A **supplementary** group is extra membership:
+
+```bash
+sudo groupadd -g 4002 web
+sudo usermod -aG web nina          # -a adds; without -a, -G replaces every supplementary group
+id nina
+# uid=4001(nina) gid=4000(staff) groups=4000(staff),4002(web)
+```
+
+`chage` reads and sets the password dates in `/etc/shadow`:
+
+```bash
+sudo chage -M 90 -W 14 nina        # change at least every 90 days, warn 14 days before
+sudo chage -l nina
+# Last password change                    : Dec 28, 2026
+# Password expires                        : Mar 28, 2027
+# Password inactive                       : never
+# Account expires                         : never
+# Minimum number of days between password change : 0
+# Maximum number of days between password change : 90
+# Number of days of warning before password expires : 14
+```
+
+Lock the password, or expire the whole account:
+
+```bash
+sudo usermod -L nina               # or passwd -l nina: a ! in front of the hash
+sudo passwd -S nina
+# nina L ...
+sudo usermod -U nina               # unlock
+sudo chage -E 2030-01-31 nina      # the account itself ends on this day
+sudo usermod -e 1 nina             # expire now: login is refused even with an SSH key
+```
+
 ## 107.2 Automate system administration tasks by scheduling jobs
 
-Weight 4 · [lab](../labs/107.2-scheduling/task.md)
+Weight 4 · [Lab 107.2: scheduling](../labs/107.2-scheduling/task.md) · start with `./lab start 107.2`
 
 **cron**
 
@@ -89,7 +133,7 @@ Enable the timer, not the service: `systemctl enable --now report.timer`. `syste
 
 ## 107.3 Localisation and internationalisation
 
-Weight 3 · [lab](../labs/107.3-localisation/task.md)
+Weight 3 · [Lab 107.3: localisation](../labs/107.3-localisation/task.md) · start with `./lab start 107.3`
 
 **Time zone.** `/etc/localtime` is a link to a file below `/usr/share/zoneinfo/`. Debian also has the name in `/etc/timezone`.
 

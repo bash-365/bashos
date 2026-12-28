@@ -61,14 +61,32 @@ for number, objective in objectives.items():
         if not re.search(r"(?<![\w-])" + re.escape(term.lower()) + r"(?![\w])" if term[-1].isalnum() else re.escape(term.lower()), sections[number]):
             problems.append(f"notes: {number} does not mention {term}")
 
-# Companions: every topic leads to its quest, its business guide and its satire, and the README lists the same three.
+# Companions: only URLs that still resolve. Broken sister-site links stay out of the notes and the README.
+WORKING_COMPANIONS = {
+    "103-gnu-and-unix-commands.md": "https://lifehacker.dev/hacks/sort-uniq-count-tally/",
+    "105-shells-and-scripting.md": "https://lifehacker.dev/hacks/bash-strict-mode-fail-loudly/",
+}
+DEAD_COMPANION_HOSTS = ("it-journey.dev", "bash-365.com", "www.bash-365.com")
 readme = (ROOT / "README.md").read_text()
+course_text = readme + "".join(file.read_text() for file in (ROOT / "notes").glob("*.md"))
+for host in DEAD_COMPANION_HOSTS:
+    if host in course_text:
+        problems.append(f"companion: {host} currently returns 404; remove those links until the pages are published")
 for file in sorted((ROOT / "notes").glob("*.md")):
-    row = next((line for line in readme.splitlines() if line.startswith(f"| [{file.name[:3]}](notes/{file.name})")), "")
-    for site in ("https://it-journey.dev/", "https://www.bash-365.com/", "https://lifehacker.dev/"):
-        link = re.search(r"\]\((" + re.escape(site) + r"[^)]+)\)", file.read_text())
-        if not link or link[1] not in row:
-            problems.append(f"notes/{file.name}: needs a link to {site}, and the same one in the README's table")
+    text = file.read_text()
+    wanted = WORKING_COMPANIONS.get(file.name)
+    elsewhere = text.rfind("This topic elsewhere:")
+    last_objective = text.rfind("\n## ")
+    if wanted:
+        if wanted not in text or wanted not in readme:
+            problems.append(f"notes/{file.name}: needs the working companion {wanted}, and the same URL in the README")
+        if elsewhere < last_objective:
+            problems.append(f"notes/{file.name}: put 'This topic elsewhere' after the last objective, not at the top")
+    elif "This topic elsewhere:" in text:
+        problems.append(f"notes/{file.name}: no working companion link, so drop the 'This topic elsewhere' block")
+for url in re.findall(r"https://lifehacker\.dev/[^)\s]+", course_text):
+    if url not in WORKING_COMPANIONS.values():
+        problems.append(f"companion: {url} is not one of the lifehacker.dev pages that currently resolve")
 
 # Links between the files of this repository.
 for file in [*ROOT.glob("*.md"), *ROOT.glob("notes/*.md"), *ROOT.glob("labs/*/*.md")]:

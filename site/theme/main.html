@@ -18,7 +18,8 @@
   <meta property="og:image" content="{{ config.site_url }}assets/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="bashOS: an AI runtime that lives in your terminal">
+  {% set og_alt = "LPIC-1 study notes, labs and mock exams" if page and page.url and page.url.startswith("lpic-1") else "bashOS: an AI runtime that lives in your terminal" %}
+  <meta property="og:image:alt" content="{{ og_alt }}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#eeefe9" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#16171d" media="(prefers-color-scheme: dark)">

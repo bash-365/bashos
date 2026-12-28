@@ -101,6 +101,9 @@ def leave_out(body: str, headings: list[str], name: str) -> str:
 
 def resolve(target: str, source: str, page: str) -> str:
     """Where a link in `source` leads on the site: to a page, to a copied image, or to GitHub."""
+    if target.rstrip("/") == f"{URL}lpic-1/labs":
+        here = posixpath.dirname(page) or "."
+        return posixpath.relpath("lpic-1/labs.md", here)
     if re.match(r"[a-z][a-z0-9+.-]*:|/|#", target):
         return target
     path, _, anchor = target.partition("#")

@@ -269,7 +269,7 @@ cmd_build() {
 cmd_status() {
   podman ps -a --filter "name=^$PREFIX-(debian|rocky|suse|vm)\$" --format 'table {{.Names}} {{.Status}}'
   [ ! -s "$STATE/current" ] || printf 'Current lab: %s\n' "$(<"$STATE/current")"
-  printf 'Passed: %s of %s labs\n' "$(cat "$STATE/passed" 2>/dev/null | wc -l)" "$(labs | wc -l)"
+  printf 'Passed: %s of %s labs\n' "$(wc -l < "$STATE/passed" 2>/dev/null || echo 0)" "$(labs | wc -l)"
 }
 
 cmd_clean() {
