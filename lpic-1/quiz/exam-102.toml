@@ -1,4 +1,4 @@
-# Questions for exam 102. exam-101.toml explains the fields. Each objective has at least twice as many questions as its weight.
+# Questions for exam 102. exam-101.toml explains the fields. Each objective has at least three times as many questions as its weight.
 
 [["105.1"]]
 ask = "Which files does Bash look for in the home directory when it starts as a login shell, and in which order? It reads only the first one it finds."
@@ -582,7 +582,7 @@ why = "Encryption uses the public key of the recipient, and only the matching pr
 ask = "You typed `eval $(ssh-agent)`. Which command now loads your private key, so that you type its passphrase only once?"
 fill = ["ssh-add"]
 why = "ssh-add asks for the passphrase and gives the key to the agent. ssh-add -l lists the loaded keys."
-# A second set, so that a mock exam can draw questions that the first set did not use.
+# A third set, so that a mock exam can draw questions that the earlier sets did not use.
 
 [["105.1"]]
 ask = "Which file does Bash read for every user, before the files in the home directory, when it starts as a login shell? (Give the full path.)"
@@ -816,10 +816,10 @@ fill = ["ping"]
 why = "ping uses ICMP. ping6, or ping -6, does the same for IPv6. A host can be configured not to answer."
 
 [["109.4"]]
-ask = "Which command asks DNS for the address of www.example.org and prints a short answer?"
-right = ["host www.example.org"]
-wrong = ["getent hosts www.example.org", "hostname www.example.org", "ip host www.example.org"]
-why = "host and dig ask a DNS server. getent hosts follows /etc/nsswitch.conf, so it may answer from /etc/hosts and never ask DNS."
+ask = "Which command asks DNS for the name that belongs to the address 192.0.2.1?"
+right = ["dig -x 192.0.2.1"]
+wrong = ["dig 192.0.2.1", "host -r 192.0.2.1", "getent hosts -x 192.0.2.1"]
+why = "-x asks for the PTR record, the name of an address. dig 192.0.2.1 looks up that string as a name. host 192.0.2.1 also finds the name, without -x."
 [["109.4"]]
 ask = "Which file names the DNS servers that the resolver asks? (Give the full path.)"
 fill = ["/etc/resolv.conf"]

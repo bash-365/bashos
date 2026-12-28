@@ -6,7 +6,7 @@ You may change these files, and no others:
 
 - `labs/{{objective}}-*/`: {{labs}}. Do not add, rename or remove a lab.
 - the section `## {{objective}}` in `{{notes}}`
-- the questions `[["{{objective}}"]]` in `{{quiz}}`. There are at least {{questions}}, twice the weight: replace a bad one, and do not only remove it.
+- the questions `[["{{objective}}"]]` in `{{quiz}}`. There are at least {{questions}}, three times the weight: replace a bad one, and do not only remove it.
 
 ## What to do
 

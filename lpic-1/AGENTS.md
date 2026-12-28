@@ -133,7 +133,7 @@ No text of the course goes into an example, and none from a hosted model. The co
 
 ## Conventions
 
-- An objective has at least twice as many questions as its weight, as a mock exam draws as many as the weight. Write your own; never copy questions from real exams or from sites that sell them.
+- An objective has at least three times as many questions as its weight, as a mock exam draws as many as the weight. Write your own; never copy questions from real exams or from sites that sell them.
 - Write in plain, short sentences: many readers take the exam in their second language.
 - `lab` calls itself `$LPIC1_COMMAND` in its messages, as `bashos lpic-1` starts it too.
 - The public site shows the notes, questions and labs, and of `README.md` only the section about working in a machine. How to study with the site is in `START` in `tools/course.py`.

@@ -74,7 +74,7 @@ Two things to remember about the exam:
 - It asks about commands and files that current systems no longer have, such as `ifconfig`, `/etc/inittab` or GRUB Legacy. The notes include them.
 - You have to type some answers: a command, a path, an option. Practise typing, not only recognising.
 
-There are twice as many questions as in the two exams, so a second mock exam is a different one. They are written for this course. They are not questions from the real exam, and the score of a mock exam is not an LPI score.
+There are three times as many questions as in the two exams, so a third mock exam can still be a different one. They are written for this course. They are not questions from the real exam, and the score of a mock exam is not an LPI score.
 
 ## The same topics, told in other ways
 

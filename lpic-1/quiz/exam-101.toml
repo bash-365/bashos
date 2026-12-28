@@ -1,4 +1,4 @@
-# Questions for exam 101. Each objective has at least twice as many questions as its weight in objectives.toml.
+# Questions for exam 101. Each objective has at least three times as many questions as its weight in objectives.toml.
 #   ask            the question
 #   right, wrong   the options; two or more right ones make it a "choose N" question
 #   fill           instead of options: every answer that counts as right when typed in
@@ -591,7 +591,7 @@ ask = "According to the FHS, where does data belong that changes all the time, s
 right = ["/var"]
 wrong = ["/etc", "/usr", "/opt"]
 why = "/var holds variable data, such as /var/log and /var/spool. /usr can be read-only and shared between machines."
-# A second set, so that a mock exam can draw questions that the first set did not use.
+# A third set, so that a mock exam can draw questions that the earlier sets did not use.
 
 [["101.1"]]
 ask = "Which command lists the PCI devices and the kernel driver that uses each of them?"
@@ -871,10 +871,10 @@ right = ["umask -S"]
 wrong = ["umask -p", "chmod -S", "ls -l"]
 why = "umask -S prints the mask in symbolic form. umask alone prints the octal mask, and umask -p prints a command that sets it again."
 [["104.5"]]
-ask = "What does `chmod g+s /srv/share` do to that directory?"
-right = ["New files in it get the group of the directory"]
-wrong = ["Only the owner of a file can delete it", "Programs in it run with the rights of the group", "The directory can no longer be listed"]
-why = "On a directory, SGID passes the group on to new files. On a program file, SGID runs the program with the rights of the group."
+ask = "In the output of `ls -l`, a program shows the permissions `rwsr-xr-x`. What does the `s` mean?"
+right = ["The program runs with the rights of its owner"]
+wrong = ["The program runs with the rights of its group", "Only the owner may delete the program", "The program is a symbolic link"]
+why = "The s in place of the owner's x is SUID. An s in place of the group's x is SGID. A t at the end is the sticky bit."
 
 [["104.6"]]
 ask = "You copy a file with `cp`. What is true of the copy?"
