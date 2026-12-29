@@ -2,11 +2,9 @@
 
 > Exam 101, 12 questions: plan a disk, install GRUB, find a missing library, and manage packages with APT, RPM, YUM and Zypper.
 
-This topic elsewhere: the quest [The Stocked Keep](https://it-journey.dev/quests/0010/paladins-oath-02-the-stocked-keep/), the business guide [Servers you can rebuild on purpose](https://www.bash-365.com/tools/business/servers-you-can-rebuild/), and the satire [The commands that left your server](https://lifehacker.dev/hacks/linux-exam-commands-that-left-your-server/).
-
 ## 102.1 Design hard disk layout
 
-Weight 2 · [lab](../labs/102.1-disk-layout/task.md)
+Weight 2 · [Lab 102.1: disk layout](../labs/102.1-disk-layout/task.md) · start with `./lab start 102.1`
 
 Everything hangs in one tree. A filesystem on a partition, or on a logical volume, appears at its mount point.
 
@@ -22,6 +20,14 @@ Everything hangs in one tree. A filesystem on a partition, or on a logical volum
 
 With BIOS, GRUB is in the MBR and the gap behind it. On a GPT disk, a BIOS needs a small BIOS boot partition for that.
 
+Sample layouts:
+
+| Machine | Typical partitions |
+| --- | --- |
+| Desktop | ESP 512 MiB at `/boot/efi`, then one ext4 root that fills the rest. `/home` stays on `/` unless several people share the machine |
+| Laptop | Like a desktop, plus swap at least as large as RAM if the machine should hibernate |
+| Server | ESP, `/boot` 1 GiB, LVM for `/` and a separate `/var` so logs cannot fill the system, swap without hibernation. Data disks mount at `/srv` or `/home` |
+
 **LVM** puts a layer between partitions and filesystems:
 
 ```bash
@@ -35,9 +41,9 @@ pvs; vgs; lvs                          # short lists; pvdisplay and so on for de
 
 ## 102.2 Install a boot manager
 
-Weight 2 · [lab](../labs/102.2-grub/task.md)
+Weight 2 · [Lab 102.2: GRUB](../labs/102.2-grub/task.md) · start with `./lab start 102.2`
 
-| | GRUB Legacy | GRUB 2 |
+| Feature | GRUB Legacy | GRUB 2 |
 | --- | --- | --- |
 | Configuration | `/boot/grub/menu.lst`, or `grub.conf` on Red Hat; edited by hand | `/boot/grub/grub.cfg`, or `/boot/grub2/grub.cfg`; generated |
 | First disk, first partition | `(hd0,0)` | `(hd0,1)`, `(hd0,msdos1)` or `(hd0,gpt1)` |
@@ -48,7 +54,7 @@ GRUB 2 step by step:
 1. Change `/etc/default/grub`: `GRUB_DEFAULT`, `GRUB_TIMEOUT`, `GRUB_CMDLINE_LINUX` (kernel parameters for every boot; those in `GRUB_CMDLINE_LINUX_DEFAULT` not for the recovery mode). Your own entries go in `/etc/grub.d/40_custom`.
 2. Generate the configuration: `grub-mkconfig -o /boot/grub/grub.cfg`. Debian has `update-grub` for this; on Red Hat the command is `grub2-mkconfig`.
 
-`grub-install /dev/sda` writes the boot loader itself: with BIOS, to the MBR of the **disk**, not of a partition. You need it after replacing a disk, or when another system has overwritten the boot loader. Install it on a second disk too, and you have a backup boot location.
+`grub-install /dev/sda` writes the boot loader itself: with BIOS, to the MBR of the **disk**, not of a partition. With UEFI the same command writes a file to the EFI System Partition, for example `grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=debian`. On Red Hat the command is `grub2-install`. You need it after replacing a disk, or when another system has overwritten the boot loader. Install it on a second disk too, and you have a backup boot location.
 
 In the menu, `e` edits an entry and `c` opens GRUB's command line. There, `ls` shows the disks, and `set root=(hd0,gpt2)`, `linux /vmlinuz root=/dev/sda2`, `initrd /initrd.img` and `boot` start a system by hand.
 
@@ -56,7 +62,7 @@ The MBR is the first 512 bytes of a disk: 446 for boot code, 64 for the partitio
 
 ## 102.3 Manage shared libraries
 
-Weight 1 · [lab](../labs/102.3-shared-libraries/task.md)
+Weight 1 · [Lab 102.3: shared libraries](../labs/102.3-shared-libraries/task.md) · start with `./lab start 102.3`
 
 Libraries are in `/lib`, `/usr/lib`, `/lib64`, `/usr/lib64` and `/usr/local/lib`. `libssl.so.3` is a shared library with its version, `libfoo.a` a static one.
 
@@ -73,7 +79,7 @@ To add a directory for everybody, write it into `/etc/ld.so.conf`, or into a fil
 
 ## 102.4 Use Debian package management
 
-Weight 3 · [lab](../labs/102.4-debian-packages/task.md)
+Weight 3 · [Lab 102.4: Debian packages](../labs/102.4-debian-packages/task.md) · start with `./lab start 102.4`
 
 `dpkg` works with single package files. APT gets packages from repositories, with everything they depend on. The repositories are in `/etc/apt/sources.list` and `/etc/apt/sources.list.d/`:
 
@@ -101,7 +107,7 @@ deb http://deb.debian.org/debian trixie main contrib non-free-firmware
 
 ## 102.5 Use RPM and YUM package management
 
-Weight 3 · labs for [RPM and YUM](../labs/102.5-rpm-dnf/task.md) and for [Zypper](../labs/102.5-zypper/task.md)
+Weight 3 · [Lab 102.5: RPM and DNF](../labs/102.5-rpm-dnf/task.md) and [Lab 102.5: Zypper](../labs/102.5-zypper/task.md) · start with `./lab start 102.5`
 
 `rpm` is the counterpart of dpkg:
 
@@ -135,7 +141,7 @@ SUSE uses `zypper`: `install` (`in`), `remove` (`rm`), `update` (`up`), `search`
 
 ## 102.6 Linux as a virtualization guest
 
-Weight 1 · [lab](../labs/102.6-cloned-machine/task.md)
+Weight 1 · [Lab 102.6: cloned machine](../labs/102.6-cloned-machine/task.md) · start with `./lab start 102.6`
 
 - **Virtual machine:** has its own kernel, on virtual hardware from a hypervisor (KVM, VMware, Hyper-V, Xen).
 - **Linux container:** shares the kernel of the host, and feels like a whole system (LXC, systemd-nspawn).

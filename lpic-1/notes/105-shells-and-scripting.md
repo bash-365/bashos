@@ -2,11 +2,9 @@
 
 > Exam 102, 8 questions: set up the environment of a shell, and write simple scripts.
 
-This topic elsewhere: the quest [The Written Ritual](https://it-journey.dev/quests/0100/paladins-oath-05-the-written-ritual/), the business guide [Scripts your auditor can read](https://www.bash-365.com/tools/business/scripts-your-auditor-can-read/), and the satire [Make Bash fail loudly](https://lifehacker.dev/hacks/bash-strict-mode-fail-loudly/).
-
 ## 105.1 Customize and use the shell environment
 
-Weight 4 · [lab](../labs/105.1-shell-environment/task.md)
+Weight 4 · [Lab 105.1: shell environment](../labs/105.1-shell-environment/task.md) · start with `./lab start 105.1`
 
 Which files Bash reads depends on how it starts:
 
@@ -40,9 +38,9 @@ New users start with a copy of `/etc/skel`. Bash's prompt is in `PS1`.
 
 ## 105.2 Customize or write simple scripts
 
-Weight 4 · [lab](../labs/105.2-scripts/task.md)
+Weight 4 · [Lab 105.2: scripts](../labs/105.2-scripts/task.md) · start with `./lab start 105.2`
 
-The first line, `#!/bin/bash`, chooses the interpreter (the shebang). The script needs read and execute permission, and a place in the PATH, such as `/usr/local/bin`. Linux ignores the SUID bit on scripts.
+The first line, `#!/bin/bash`, chooses the interpreter (the shebang). The script needs read and execute permission. You can always run it as `./script` or `bash script`. A place in the PATH, such as `/usr/local/bin`, is only needed to run it by its bare name. Linux ignores the SUID bit on scripts.
 
 | Variable | Content |
 | --- | --- |
@@ -59,7 +57,7 @@ The first line, `#!/bin/bash`, chooses the interpreter (the shebang). The script
 | `-r`, `-w`, `-x`, `-s` | It can be read, written, executed; is not empty |
 | `-z "$a"`, `-n "$a"` | The text is empty; is not empty |
 | `"$a" = "$b"`, `!=` | Texts are equal; differ |
-| `$a -eq $b`, `-ne`, `-lt`, `-le`, `-gt`, `-ge` | Numbers: equal, not equal, less, less or equal, greater, greater or equal |
+| `"$a" -eq "$b"`, `-ne`, `-lt`, `-le`, `-gt`, `-ge` | Numbers: equal, not equal, less, less or equal, greater, greater or equal |
 | `! A`, `A -a B`, `A -o B` | Not, and, or. Better: `[ A ] && [ B ]` |
 
 ```bash
@@ -97,3 +95,9 @@ esac
 Mail for the superuser: `df -h | mail -s 'Disk space' root`, for example only if a test finds something wrong.
 
 `bash -n script` checks the syntax, and `bash -x script` shows each command as it runs.
+
+<div data-search-exclude markdown="1">
+
+This topic elsewhere: the satire [Make Bash fail loudly](https://lifehacker.dev/hacks/bash-strict-mode-fail-loudly/).
+
+</div>

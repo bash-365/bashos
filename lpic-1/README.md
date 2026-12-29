@@ -2,6 +2,8 @@
 
 > Everything to prepare for the LPIC-1 certification (Linux Administrator, version 5.0) in one place: notes for every objective, practice machines to break and repair, labs that check your work, and mock exams.
 
+**Start here:** [Start with Topic 101](notes/101-system-architecture.md) · [Set up the labs](#what-you-need) · [All labs](https://bash-365.github.io/bashos/lpic-1/labs/)
+
 ```bash
 git clone https://github.com/bash-365/bashos.git
 cd bashos/lpic-1
@@ -18,13 +20,13 @@ cd bashos/lpic-1
 
 You need both exams, in any order. There are no prerequisites, and the certification is valid for five years.
 
-| | Exam 101 (101-500) | Exam 102 (102-500) |
+| Exam | Exam 101 (101-500) | Exam 102 (102-500) |
 | --- | --- | --- |
 | Topics | [101 System architecture](notes/101-system-architecture.md) (8)<br>[102 Installation and packages](notes/102-installation-and-packages.md) (12)<br>[103 GNU and Unix commands](notes/103-gnu-and-unix-commands.md) (26)<br>[104 Devices and filesystems](notes/104-devices-and-filesystems.md) (14) | [105 Shells and scripting](notes/105-shells-and-scripting.md) (8)<br>[106 User interfaces and desktops](notes/106-user-interfaces-and-desktops.md) (4)<br>[107 Administrative tasks](notes/107-administrative-tasks.md) (12)<br>[108 Essential services](notes/108-essential-services.md) (12)<br>[109 Networking](notes/109-networking-fundamentals.md) (14)<br>[110 Security](notes/110-security.md) (10) |
 | Format | 60 questions, multiple choice and fill in the blank, 90 minutes | the same |
 | To pass | 500 points on a scale from 200 to 800 | the same |
 
-The numbers in brackets are the questions about each topic. In the exam, an objective has as many questions as its weight, so spend your time where the weights are: [objectives.toml](objectives.toml) lists them all.
+The numbers in brackets are the questions about each topic. On the real LPI exam, an objective's weight is its relative importance: a heavier objective usually brings more questions, but the count is not a promise. This course's mock exams (`./lab exam`) do give each objective as many questions as its weight. Spend your time where the weights are: [objectives.toml](objectives.toml) lists them all.
 
 The details can change. Before you register, check [LPI's page about LPIC-1](https://www.lpi.org/our-certifications/lpic-1-overview/) and the [official objectives](https://wiki.lpi.org/wiki/LPIC-1_Objectives_V5.0). These notes were last compared with both on 24 December 2026.
 
@@ -33,6 +35,14 @@ The details can change. Before you register, check [LPI's page about LPIC-1](htt
 A Linux machine with [Podman](https://podman.io), Bash and Python 3.11 or later. No root. For the virtual machine, `/dev/kvm` should be available, or it will be slow, and it takes about 1.5 GB of memory while it runs. With all images, plan for 4 GB on the disk.
 
 There is nothing to install: `./lab` builds each machine when you first need it. It needs nothing else of bashOS, and on a machine that has bashOS, `bashos lpic-1 start 103.7` works from any directory.
+
+### macOS
+
+The labs expect a Linux host. On a Mac, install [Podman](https://podman.io/docs/installation#macos) and start its Linux machine (`podman machine init` and `podman machine start`), then run `./lab` from a clone of this repository. The `lab` script uses GNU `readlink -f` and Linux `/dev/kvm`, so the supported path is a Linux VM (or a remote Linux machine) rather than macOS itself. Nested virtualisation is often missing, so the `vm` labs will be slow or unavailable.
+
+### Windows (WSL2)
+
+Use WSL2 with a Linux distribution such as Debian or Ubuntu, install Podman inside that distribution, and run `./lab` there. Enable nested virtualisation if you want the `vm` machine (`/dev/kvm` inside WSL2). Native Windows without WSL2 is not supported.
 
 ## The practice machines
 
@@ -67,7 +77,7 @@ These hold for every lab:
 3. Ask yourself: `./lab quiz 104.3`, later `./lab quiz 104`.
 4. After the last topic, take `./lab exam 101`. It ends with a list of what went wrong. Go back to step 1 for those.
 
-`./lab list` shows all 41 labs, and which ones you have passed. Only 106.2 (desktops) and 106.3 (accessibility) have none, as the exam asks only for awareness of them. `./lab help` lists every command.
+`./lab list` shows all 41 labs, and which ones you have passed. The same list is on the [All labs](https://bash-365.github.io/bashos/lpic-1/labs/) page. Only 106.2 (desktops) and 106.3 (accessibility) have none, as the exam asks only for awareness of them. `./lab help` lists every command.
 
 Two things to remember about the exam:
 
@@ -76,28 +86,14 @@ Two things to remember about the exam:
 
 There are three times as many questions as in the two exams, so a third mock exam can still be a different one. They are written for this course. They are not questions from the real exam, and the score of a mock exam is not an LPI score.
 
-## The same topics, told in other ways
+## Further reading that still resolves
 
-Three sister sites cover the ten topics too. Each piece leads back to the labs here, so you can start wherever you like:
+Two articles on lifehacker.dev still match these notes. Other companion pages that used to be linked from this course currently return HTTP 404, so those links are gone until the pages are published again.
 
-- **[IT-Journey](https://it-journey.dev/quests/codex/paladins-oath/)** makes an epic quest of the course, *The Paladin's Oath*: ten chapters, and a gate to pass after each exam's topics.
-- **[bash-365.com](https://www.bash-365.com/tools/business/what-lpic-1-proves/)** shows in five parts what the skills are worth to a business, and how to use a lab when you hire or train someone.
-- **[lifehacker.dev](https://lifehacker.dev/tools/bashos-lpic-1-honest-review/)** runs everything for real and then makes fun of it. It has also reviewed this course, and [an AI took both mock exams](https://lifehacker.dev/posts/2026/12/25/perfect-score-broken-lab/) there.
+- Topic 103: [Why uniq lies until you sort](https://lifehacker.dev/hacks/sort-uniq-count-tally/)
+- Topic 105: [Make Bash fail loudly](https://lifehacker.dev/hacks/bash-strict-mode-fail-loudly/)
 
-Their pictures are screenshots of these labs, in [CHUI](../chui/README.md), the terminal environment of bashOS for macOS. Its highlighting makes a long session easier to read. You do not need it: `./lab shell` opens plain Bash, and the commands are the same.
-
-| Topic | Quest | For a business | Satire |
-| --- | --- | --- | --- |
-| [101](notes/101-system-architecture.md) | [The First Light](https://it-journey.dev/quests/0010/paladins-oath-01-the-first-light/) | [Servers you can rebuild on purpose](https://www.bash-365.com/tools/business/servers-you-can-rebuild/) | [The commands that left your server](https://lifehacker.dev/hacks/linux-exam-commands-that-left-your-server/) |
-| [102](notes/102-installation-and-packages.md) | [The Stocked Keep](https://it-journey.dev/quests/0010/paladins-oath-02-the-stocked-keep/) | [Servers you can rebuild on purpose](https://www.bash-365.com/tools/business/servers-you-can-rebuild/) | [The commands that left your server](https://lifehacker.dev/hacks/linux-exam-commands-that-left-your-server/) |
-| [103](notes/103-gnu-and-unix-commands.md) | [The River of Text](https://it-journey.dev/quests/0011/paladins-oath-03-the-river-of-text/) | [Scripts your auditor can read](https://www.bash-365.com/tools/business/scripts-your-auditor-can-read/) | [Why uniq lies until you sort](https://lifehacker.dev/hacks/sort-uniq-count-tally/) |
-| [104](notes/104-devices-and-filesystems.md) | [The Vault Foundations](https://it-journey.dev/quests/0011/paladins-oath-04-the-vault-foundations/) | [Servers you can rebuild on purpose](https://www.bash-365.com/tools/business/servers-you-can-rebuild/) | [One wrong line in fstab](https://lifehacker.dev/hacks/fstab-typo-nofail-findmnt-verify/) |
-| [105](notes/105-shells-and-scripting.md) | [The Written Ritual](https://it-journey.dev/quests/0100/paladins-oath-05-the-written-ritual/) | [Scripts your auditor can read](https://www.bash-365.com/tools/business/scripts-your-auditor-can-read/) | [Make Bash fail loudly](https://lifehacker.dev/hacks/bash-strict-mode-fail-loudly/) |
-| [106](notes/106-user-interfaces-and-desktops.md) | [The Looking Glass](https://it-journey.dev/quests/0100/paladins-oath-06-the-looking-glass/) | [Accounts, schedules and logs as controls](https://www.bash-365.com/tools/business/accounts-schedules-and-logs/) | [A monitor lab with no monitor](https://lifehacker.dev/tools/bashos-lpic-1-honest-review/) |
-| [107](notes/107-administrative-tasks.md) | [The Keeper's Roster](https://it-journey.dev/quests/0101/paladins-oath-07-the-keepers-roster/) | [Accounts, schedules and logs as controls](https://www.bash-365.com/tools/business/accounts-schedules-and-logs/) | [Locked out by my own umask](https://lifehacker.dev/hacks/umask-follows-you-through-sudo/) |
-| [108](notes/108-essential-services.md) | [The Daemons' Watch](https://it-journey.dev/quests/0110/paladins-oath-08-the-daemons-watch/) | [Accounts, schedules and logs as controls](https://www.bash-365.com/tools/business/accounts-schedules-and-logs/) | [The commands that left your server](https://lifehacker.dev/hacks/linux-exam-commands-that-left-your-server/) |
-| [109](notes/109-networking-fundamentals.md) | [The Roads Between](https://it-journey.dev/quests/1000/paladins-oath-09-the-roads-between/) | [Network and host checks you can repeat](https://www.bash-365.com/tools/business/network-and-host-checks/) | [The commands that left your server](https://lifehacker.dev/hacks/linux-exam-commands-that-left-your-server/) |
-| [110](notes/110-security.md) | [The Last Watch](https://it-journey.dev/quests/1011/paladins-oath-10-the-last-watch/) | [Network and host checks you can repeat](https://www.bash-365.com/tools/business/network-and-host-checks/) | [Your server may have two roots](https://lifehacker.dev/hacks/find-every-uid-0-account/) |
+You do not need [CHUI](../chui/README.md), the terminal environment of bashOS for macOS. `./lab shell` opens plain Bash, and the commands are the same.
 
 ## Changing things
 

@@ -1,0 +1,27 @@
+# Scheduled, non-blocking check of the external links in the LPIC-1 notes and README.
+# Internal links stay in lpic-1/tools/check and the site build. A failure here does not block a pull request.
+name: lpic-1 external links
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+  pull_request:
+    paths: ["lpic-1/README.md", "lpic-1/notes/**", "lpic-1/tools/check_external_links.py", "lpic-1/tools/check-external-links", ".github/workflows/lpic-1-external-links.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lpic-1-external-links-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: external links
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - run: lpic-1/tools/check-external-links

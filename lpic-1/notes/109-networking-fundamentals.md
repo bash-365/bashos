@@ -2,11 +2,9 @@
 
 > Exam 102, 14 questions: addresses, ports and protocols, a network configuration that lasts, finding faults, and DNS on the client.
 
-This topic elsewhere: the quest [The Roads Between](https://it-journey.dev/quests/1000/paladins-oath-09-the-roads-between/), the business guide [Network and host checks you can repeat](https://www.bash-365.com/tools/business/network-and-host-checks/), and the satire [The commands that left your server](https://lifehacker.dev/hacks/linux-exam-commands-that-left-your-server/).
-
 ## 109.1 Fundamentals of internet protocols
 
-Weight 4 · [lab](../labs/109.1-addresses/task.md)
+Weight 4 · [Lab 109.1: addresses](../labs/109.1-addresses/task.md) · start with `./lab start 109.1`
 
 | Protocol | What it does |
 | --- | --- |
@@ -63,7 +61,7 @@ Hosts can make up their address from the prefix that a router announces (SLAAC),
 
 ## 109.2 Persistent network configuration
 
-Weight 4 · [lab](../labs/109.2-network-configuration/task.md)
+Weight 4 · [Lab 109.2: network configuration](../labs/109.2-network-configuration/task.md) · start with `./lab start 109.2`
 
 | File | Content |
 | --- | --- |
@@ -106,7 +104,7 @@ Interface names such as `enp0s3` come from the place on the bus: Ethernet, PCI b
 
 ## 109.3 Basic network troubleshooting
 
-Weight 4 · [lab](../labs/109.3-troubleshooting/task.md)
+Weight 4 · [Lab 109.3: troubleshooting](../labs/109.3-troubleshooting/task.md) · start with `./lab start 109.3`
 
 | Task | iproute2 | Legacy net-tools |
 | --- | --- | --- |
@@ -133,7 +131,7 @@ Look for a fault from the bottom up:
 
 ## 109.4 Configure client side DNS
 
-Weight 2 · [lab](../labs/109.4-dns-client/task.md)
+Weight 2 · [Lab 109.4: DNS client](../labs/109.4-dns-client/task.md) · start with `./lab start 109.4`
 
 How a program finds an address: `/etc/nsswitch.conf` gives the order (`hosts: files dns`), `files` is `/etc/hosts`, and `dns` asks the servers in `/etc/resolv.conf`, three at most. `search example.org` lets you type `www` for `www.example.org`.
 
@@ -143,6 +141,6 @@ How a program finds an address: `/etc/nsswitch.conf` gives the order (`hosts: fi
 | `host NAME`, `host -t MX example.org`, `host NAME 9.9.9.9` | Only DNS; the last form asks a certain server |
 | `dig NAME`, `dig @9.9.9.9 example.org MX`, `dig -x 192.0.2.1`, `dig +short NAME` | Only DNS, with every detail. `-x` finds the name of an address |
 
-If getent finds a name but dig does not, it is in `/etc/hosts`. Types of records: A (IPv4), AAAA (IPv6), MX (mail), NS (name server), CNAME (another name), PTR (address to name), SOA, TXT.
+If getent finds a name but dig does not, the name came from another NSS source in `/etc/nsswitch.conf`: most often `/etc/hosts`, sometimes mDNS or `systemd-resolved`. Types of records: A (IPv4), AAAA (IPv6), MX (mail), NS (name server), CNAME (another name), PTR (address to name), SOA, TXT.
 
 **systemd-resolved** runs a small DNS server on 127.0.0.53, which `/etc/resolv.conf` then names. `resolvectl status` shows the real servers, `resolvectl query NAME` asks, and its settings are in `/etc/systemd/resolved.conf`.

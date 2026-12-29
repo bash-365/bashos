@@ -2,11 +2,9 @@
 
 > Exam 101, 26 questions, the largest topic of both exams: the command line itself, from pipes, filters and regular expressions to processes and vi.
 
-This topic elsewhere: the quest [The River of Text](https://it-journey.dev/quests/0011/paladins-oath-03-the-river-of-text/), the business guide [Scripts your auditor can read](https://www.bash-365.com/tools/business/scripts-your-auditor-can-read/), and the satire [Why uniq lies until you sort](https://lifehacker.dev/hacks/sort-uniq-count-tally/).
-
 ## 103.1 Work on the command line
 
-Weight 4 · [lab](../labs/103.1-command-line/task.md)
+Weight 4 · [Lab 103.1: command line](../labs/103.1-command-line/task.md) · start with `./lab start 103.1`
 
 `bash` looks for a command as an alias, a function, a builtin, and then a program in the directories of `PATH`. A program outside of the PATH needs its path: `./script`, `/opt/app/run`.
 
@@ -46,7 +44,7 @@ touch 'cost $1.txt'      # in "cost $1.txt" and cost\ $1.txt, the shell replaces
 
 ## 103.2 Process text streams using filters
 
-Weight 2 · [lab](../labs/103.2-text-filters/task.md)
+Weight 2 · [Lab 103.2: text filters](../labs/103.2-text-filters/task.md) · start with `./lab start 103.2`
 
 | Command | What it does |
 | --- | --- |
@@ -66,14 +64,33 @@ Weight 2 · [lab](../labs/103.2-text-filters/task.md)
 | `zcat`, `bzcat`, `xzcat` | `cat` for files compressed with gzip, bzip2 and xz |
 | `md5sum`, `sha256sum`, `sha512sum` | Print checksums. `-c FILE` compares |
 
+A pipeline is several of these filters in a row. Count the login shells in `/etc/passwd`:
+
+```bash
+cut -d: -f7 /etc/passwd | sort | uniq -c | sort -rn
+#      18 /usr/sbin/nologin
+#       3 /bin/bash
+#       1 /bin/sync
+```
+
+`cut` keeps the last field, `sort` puts equal lines together, `uniq -c` counts each run, and `sort -rn` puts the largest count first.
+
+The same shape answers a log: which addresses hit a 404, busiest first.
+
+```bash
+grep ' 404 ' access.log | cut -d' ' -f1 | sort | uniq -c | sort -rn | head
+#     12 192.0.2.10
+#      4 198.51.100.7
+```
+
 ## 103.3 Perform basic file management
 
-Weight 4 · [lab](../labs/103.3-files/task.md)
+Weight 4 · [Lab 103.3: files](../labs/103.3-files/task.md) · start with `./lab start 103.3`
 
 | Command | Options worth knowing |
 | --- | --- |
 | `ls` | `-l` long, `-a` hidden files, `-d` the directory itself, `-h` readable sizes, `-t` by time, `-R` recursive, `-i` inodes |
-| `cp` | `-r` recursive, `-p` keep mode, owner and times, `-a` everything, `-i` ask, `-u` only newer |
+| `cp` | `-r` recursive, `-p` keep mode, owner and times, `-a` everything, `-i` ask, `-u` only newer. Only root can keep another user's owner; as anyone else the copy belongs to you |
 | `mv` | Moves and renames. `-i` ask, `-n` never overwrite |
 | `rm` | `-r` recursive, `-f` without asking. `rmdir` removes only empty directories |
 | `mkdir` | `-p` with parents, `-m 750` with this mode |
@@ -92,6 +109,8 @@ find . -name '*.tmp' -delete
 find . -type f -exec chmod 640 {} \;        # one command per file; + instead of \; groups them
 ```
 
+**Warning: look before you delete.** `find . -name '*.tmp' -delete` removes every match under the current directory, with no list and no undo. Run the same `find` without `-delete` first, and check that `.` is the tree you mean.
+
 **Archives and compression**
 
 ```bash
@@ -104,11 +123,13 @@ dd if=/dev/sda of=disk.img bs=4M status=progress
 dd if=/dev/zero of=empty.img bs=1M count=64      # 64 blocks of 1 MiB
 ```
 
+**Warning: `dd` writes the disk you name.** `dd if=/dev/sda of=disk.img` copies a whole disk. Swap `if` and `of` and it overwrites that disk. Confirm the device with `lsblk` first, and never aim `of=` at a disk that holds data you need.
+
 `gzip`, `bzip2` and `xz` replace a file by its compressed version (`.gz`, `.bz2`, `.xz`), and `-k` keeps the original. `gunzip`, `bunzip2` and `unxz` go back, as does `-d`. xz makes the smallest files, gzip is the fastest.
 
 ## 103.4 Use streams, pipes and redirects
 
-Weight 4 · [lab](../labs/103.4-streams/task.md)
+Weight 4 · [Lab 103.4: streams](../labs/103.4-streams/task.md) · start with `./lab start 103.4`
 
 Each process starts with three streams: 0 standard input, 1 standard output, 2 standard error.
 
@@ -116,20 +137,40 @@ Each process starts with three streams: 0 standard input, 1 standard output, 2 s
 | --- | --- |
 | `> file`, `>> file` | Output replaces the file, or is added to it |
 | `2> file`, `2>> file` | The same for errors |
-| `> file 2>&1`, `&> file` | Both into the file. In the first form the order matters |
+| `> file 2>&1`, `&> file` | Both into the file. In the first form the order matters: see the example below |
 | `2>/dev/null` | Throw errors away |
 | `< file` | Input from the file |
 | `<< END` | Here document: the following lines are the input, up to `END` |
 | `<<< "text"` | Here string |
 | `a \| b` | The output of a is the input of b. `a \|& b` takes the errors too |
 
+Redirections are applied from left to right. A command that writes `out` to standard output and `err` to standard error:
+
+```bash
+{ echo out; echo err >&2; } > both.txt 2>&1
+cat both.txt
+# out
+# err
+
+{ echo out; echo err >&2; } 2>&1 > out.txt
+# err          (still on the terminal)
+cat out.txt
+# out
+```
+
+`> both.txt 2>&1` first sends standard output to the file, then points standard error at the same place. `2>&1 > out.txt` first points standard error at the terminal (where standard output still is), then sends standard output to the file, so `err` never reaches `out.txt`.
+
 `tee` writes its input to a file and passes it on: `make | tee build.log`, with `-a` to append. It also helps with sudo: `echo x | sudo tee /etc/file`.
 
-`xargs` turns its input into arguments: `cat names | xargs mkdir`. `-n 1` takes one at a time, `-I {}` puts them in place: `ls *.txt | xargs -I {} mv {} {}.old`. For names with spaces: `find . -print0 | xargs -0 rm`.
+`xargs` turns its input into arguments: `cat names | xargs mkdir`. `-n 1` takes one at a time, `-I {}` puts them in place. Names with spaces break `ls *.txt | xargs ...`, so ask `find` for names that end with a null byte:
+
+```bash
+find . -maxdepth 1 -name '*.txt' -print0 | xargs -0 -I {} mv {} {}.old
+```
 
 ## 103.5 Create, monitor and kill processes
 
-Weight 4 · [lab](../labs/103.5-processes/task.md)
+Weight 4 · [Lab 103.5: processes](../labs/103.5-processes/task.md) · start with `./lab start 103.5`
 
 **Jobs** belong to a shell. `cmd &` starts one in the background, Ctrl+Z stops the current one, `jobs` lists them, `fg %1` and `bg %1` continue number 1 in front or behind. `nohup cmd &` survives a logout and writes to `nohup.out`; `disown -h %1` does so for a job that already runs.
 
@@ -161,7 +202,7 @@ States in ps: R running, S sleeping, D waiting for a device, T stopped, Z zombie
 
 ## 103.6 Modify process execution priorities
 
-Weight 2 · [lab](../labs/103.6-priorities/task.md)
+Weight 2 · [Lab 103.6: priorities](../labs/103.6-priorities/task.md) · start with `./lab start 103.6`
 
 The nice value goes from **-20** (gets the most time) to **19** (gives way to all others). The default is **0**. Only root may lower it.
 
@@ -176,7 +217,7 @@ top                                    # columns NI and PR (PR is 20 + NI); r ch
 
 ## 103.7 Search text files using regular expressions
 
-Weight 3 · [lab](../labs/103.7-regular-expressions/task.md)
+Weight 3 · [Lab 103.7: regular expressions](../labs/103.7-regular-expressions/task.md) · start with `./lab start 103.7`
 
 | Element | Matches |
 | --- | --- |
@@ -209,7 +250,7 @@ sed 's|/usr|/opt|g' f     # another separator
 
 ## 103.8 Basic file editing
 
-Weight 3 · [lab](../labs/103.8-vi/task.md)
+Weight 3 · [Lab 103.8: vi](../labs/103.8-vi/task.md) · start with `./lab start 103.8`
 
 vi starts in **command mode**. `i` leads to **insert mode**, Esc back. A colon opens the **command line**. Most of the exam's questions are about these keys:
 
@@ -233,3 +274,9 @@ vi starts in **command mode**. `i` leads to **insert mode**, Esc back. A colon o
 | `:!cmd`, `:r file` | Run a command; read a file in |
 
 `EDITOR` (and `VISUAL`) names the editor that crontab, visudo and others start: `export EDITOR=vi` in `~/.bash_profile` or `~/.profile`. Debian also has `update-alternatives --config editor`. `vim` is the improved vi; `nano` shows its keys at the bottom of the screen; Emacs is a large, programmable editor that is left with Ctrl+X Ctrl+C.
+
+<div data-search-exclude markdown="1">
+
+This topic elsewhere: the satire [Why uniq lies until you sort](https://lifehacker.dev/hacks/sort-uniq-count-tally/).
+
+</div>

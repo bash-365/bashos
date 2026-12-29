@@ -118,6 +118,8 @@ def course_page(file: str, anchor: str) -> str | None:
 
 def resolve(target: str, source: str, page: str) -> str:
     """Where a link in `source` leads on the site: to a page, to a copied image, or to GitHub."""
+    if target.rstrip("/") == f"{URL}lpic-1/labs":
+        return course("labs/index.html")
     if re.match(r"[a-z][a-z0-9+.-]*:|/|#", target):
         return target
     path, _, anchor = target.partition("#")

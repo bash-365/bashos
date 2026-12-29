@@ -29,7 +29,9 @@ START = """
 3. **Practise its questions.** What you miss comes back in the review, first after a day, then later and later.
 4. **Take a mock exam** when you have read the topics of one exam. You need both exams for the certification, in any order.
 
-For the labs you need Linux with [Podman](https://podman.io), Bash and Python 3.11 or later, and no root rights:
+**Start here:** read [[lesson:101.1|Topic 101]], then set up the labs. The [labs](https://bash-365.github.io/bashos/lpic-1/labs/) are listed on this site.
+
+For the labs you need Linux with [Podman](https://podman.io), Bash and Python 3.11 or later, and no root rights. On a Mac, install Podman, run `podman machine init` and `podman machine start`, and use a Linux VM if `/dev/kvm` is missing. On Windows, use WSL2 with Podman inside the Linux distribution. Native Windows is not supported.
 
 ```bash
 git clone https://github.com/bash-365/bashos.git
@@ -43,7 +45,7 @@ cd bashos/lpic-1
 """
 
 ABOUT_EXAM = """
-The real exam {code} has 60 questions in 90 minutes. Most are multiple choice, and for some you type a command, an option or a path. The questions here are written for this course, and none is from the real exam. Each objective has as many of them as its weight, as in the real one.
+The real exam {code} has 60 questions in 90 minutes. Most are multiple choice, and for some you type a command, an option or a path. The questions here are written for this course, and none is from the real exam. On the real exam, an objective's weight is its relative importance: a heavier objective usually brings more questions, but the count is not a promise. This mock exam does give each objective as many questions as its weight.
 
 LPI reports a score from 200 to 800, and 500 passes. How many right answers that takes depends on the questions, so your share here is not an LPI score.
 """
@@ -140,8 +142,8 @@ def topic(file, objectives):
     summary = re.search(r"^> (.+)$", head, re.M)[1]
     about = re.sub(r"^(#|>) .*\n?", "", head, flags=re.M).strip()
     out = {"id": number, "code": number, "title": title, "summary": summary}
-    # The same topic on the other sites is a line of links in the notes.
-    if elsewhere := re.search(r"^This topic elsewhere: (.+)$", about, re.M):
+    # The same topic on the other sites is a line of links in the notes, kept at the bottom.
+    if elsewhere := re.search(r"^This topic elsewhere: (.+)$", file.read_text(), re.M):
         out["links"] = []
         for part in re.finditer(r"(?:the |and the )?([a-z ]+) \[([^\]]+)\]\((https:[^)]+)\)", elsewhere[1]):
             out["links"].append({"title": part[2], "url": part[3], "note": part[1].removeprefix("and ").removeprefix("the ")})
@@ -155,6 +157,8 @@ def topic(file, objectives):
         if title != objectives[code]["title"]:
             sys.exit(f"{file.name}: {code} is called '{title}', and in objectives.toml '{objectives[code]['title']}'")
         body = re.sub(r"\A\s*Weight \d+[^\n]*\n", "", body).strip()
+        body = re.sub(r"\n*<div data-search-exclude markdown=\"1\">\s*This topic elsewhere: .+?\s*</div>\s*", "\n", body, flags=re.S)
+        body = re.sub(r"^This topic elsewhere: .+$", "", body, flags=re.M).strip()
         lessons.append({"id": code, "code": code, "topic": number, "title": title, "objectives": [code], "body": linked(body, file.parent)})
     return out, lessons
 

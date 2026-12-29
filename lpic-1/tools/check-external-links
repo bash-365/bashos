@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Check the external links of the LPIC-1 notes and README. Used by the scheduled workflow.
+set -euo pipefail
+cd "$(dirname "$(readlink -f "$0")")/.."
+python3 tools/check_external_links.py

@@ -2,13 +2,11 @@
 
 > Exam 101, 14 questions: partitions and filesystems, mounting, permissions, links, and where every file belongs. LPI removed 104.4, so there is none.
 
-This topic elsewhere: the quest [The Vault Foundations](https://it-journey.dev/quests/0011/paladins-oath-04-the-vault-foundations/), the business guide [Servers you can rebuild on purpose](https://www.bash-365.com/tools/business/servers-you-can-rebuild/), and the satire [One wrong line in fstab](https://lifehacker.dev/hacks/fstab-typo-nofail-findmnt-verify/).
-
 ## 104.1 Create partitions and filesystems
 
-Weight 2 · [lab](../labs/104.1-partitions/task.md)
+Weight 2 · [Lab 104.1: partitions](../labs/104.1-partitions/task.md) · start with `./lab start 104.1`
 
-| | MBR | GPT |
+| Table | MBR | GPT |
 | --- | --- | --- |
 | Largest disk | 2 TiB | Practically unlimited |
 | Partitions | 4 primary, or 3 and an extended one with logical ones inside (from number 5) | 128 |
@@ -17,7 +15,10 @@ Weight 2 · [lab](../labs/104.1-partitions/task.md)
 
 `fdisk /dev/sdb` works with both: `p` print, `n` new, `d` delete, `t` type, `g` new GPT, `o` new MBR, `w` write, `q` quit without writing. `gdisk` is for GPT, with nearly the same keys. `parted` works with both, writes every change **at once**, and can be used in scripts. `partprobe` tells the kernel about a new table.
 
+**Warning: confirm the disk with `lsblk`.** `parted` writes every change at once. `parted -s /dev/sdb mklabel gpt` destroys the partition table of whatever `/dev/sdb` is today. Run `lsblk` first and match the size and the model.
+
 ```bash
+lsblk
 parted -s /dev/sdb mklabel gpt mkpart data ext4 1MiB 301MiB mkpart old xfs 301MiB 100%     # GPT: each has a name
 parted -s /dev/sdc mklabel msdos mkpart primary ext4 1MiB 100%                             # MBR: primary or logical
 ```
@@ -28,14 +29,15 @@ parted -s /dev/sdc mklabel msdos mkpart primary ext4 1MiB 100%                  
 | --- | --- |
 | ext2, ext3, ext4 | ext3 is ext2 with a journal. `mke2fs -t ext4`, `-j` adds a journal, `-m` sets the reserved share |
 | XFS | Good with large files. Can grow, but not shrink. The default on Red Hat |
-| VFAT, exFAT | For USB sticks and the ESP. No Linux permissions. VFAT files end at 4 GiB |
+| VFAT | FAT32. USB sticks and the EFI System Partition (the ESP uses FAT32, not exFAT). No Linux permissions. Files end at 4 GiB |
+| exFAT | USB sticks and SD cards that need files larger than 4 GiB. No Linux permissions. Not used for the ESP |
 | Btrfs | Snapshots, subvolumes, compression, several devices: `mkfs.btrfs /dev/sdb /dev/sdc`, `btrfs subvolume create /mnt/home`, `mount -o compress=zstd` |
 
 Swap: `mkswap /dev/sdb2`, `swapon /dev/sdb2`, `swapon --show`, `swapoff`. In fstab: `UUID=... none swap sw 0 0`. A file works too.
 
 ## 104.2 Maintain the integrity of filesystems
 
-Weight 2 · [lab](../labs/104.2-filesystem-repair/task.md)
+Weight 2 · [Lab 104.2: filesystem repair](../labs/104.2-filesystem-repair/task.md) · start with `./lab start 104.2`
 
 ```bash
 df -h                 # free space of each filesystem; -T with the type
@@ -59,7 +61,7 @@ Never repair a mounted filesystem. The sixth field in `/etc/fstab` decides wheth
 
 ## 104.3 Control mounting and unmounting of filesystems
 
-Weight 3 · [lab](../labs/104.3-mounting/task.md)
+Weight 3 · [Lab 104.3: mounting](../labs/104.3-mounting/task.md) · start with `./lab start 104.3`
 
 ```bash
 mount /dev/sdb1 /mnt                     # -t type, -o ro,noexec
@@ -91,9 +93,9 @@ A systemd mount unit has the name of its mount point, `srv-data.mount` for `/srv
 
 ## 104.5 Manage file permissions and ownership
 
-Weight 3 · [lab](../labs/104.5-permissions/task.md)
+Weight 3 · [Lab 104.5: permissions](../labs/104.5-permissions/task.md) · start with `./lab start 104.5`
 
-| | r (4) | w (2) | x (1) |
+| Permission | r (4) | w (2) | x (1) |
 | --- | --- | --- | --- |
 | File | Read | Change | Run |
 | Directory | List the names | Create and delete files in it | Enter it, and reach the files |
@@ -129,9 +131,9 @@ The first character of ls -l is the kind: `-` file, `d` directory, `l` link, `b`
 
 ## 104.6 Create and change hard and symbolic links
 
-Weight 2 · [lab](../labs/104.6-links/task.md)
+Weight 2 · [Lab 104.6: links](../labs/104.6-links/task.md) · start with `./lab start 104.6`
 
-| | Hard link: `ln old new` | Symbolic link: `ln -s old new` |
+| Property | Hard link: `ln old new` | Symbolic link: `ln -s old new` |
 | --- | --- | --- |
 | What it is | One more name for the same inode | A small file that holds a path |
 | Another filesystem | No | Yes |
@@ -145,7 +147,7 @@ A relative path in a symbolic link starts from the directory of the **link**, no
 
 ## 104.7 Find system files and place files in the correct location
 
-Weight 2 · [lab](../labs/104.7-find-files/task.md)
+Weight 2 · [Lab 104.7: find files](../labs/104.7-find-files/task.md) · start with `./lab start 104.7`
 
 The Filesystem Hierarchy Standard (FHS):
 

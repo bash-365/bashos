@@ -137,5 +137,5 @@ No text of the course goes into an example, and none from a hosted model. The co
 - Write in plain, short sentences: many readers take the exam in their second language.
 - `lab` calls itself `$LPIC1_COMMAND` in its messages, as `bashos lpic-1` starts it too.
 - The public site shows the notes, questions and labs, and of `README.md` only the section about working in a machine. How to study with the site is in `START` in `tools/course.py`.
-- Every topic has a quest on it-journey.dev, a guide on bash-365.com and a satire on lifehacker.dev. The second paragraph of its notes and the table in `README.md` link them, and `tools/check` compares the two. Those pages quote the output of the labs, so when a lab changes, look at them too.
+- The two working lifehacker.dev articles on topics 103 and 105 are linked at the bottom of those notes and in `README.md`. Other companion pages are linked only while they resolve; `tools/check` rejects the URLs that currently return 404, and a scheduled workflow checks the remaining external links.
 - After LPI publishes new objectives, update `objectives.toml` first. `tools/check` then lists what is missing.

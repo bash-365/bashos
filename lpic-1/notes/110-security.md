@@ -2,11 +2,9 @@
 
 > Exam 102, 10 questions: audit a system, secure a host, and protect data with SSH and GnuPG.
 
-This topic elsewhere: the quest [The Last Watch](https://it-journey.dev/quests/1011/paladins-oath-10-the-last-watch/), the business guide [Network and host checks you can repeat](https://www.bash-365.com/tools/business/network-and-host-checks/), and the satire [Your server may have two roots](https://lifehacker.dev/hacks/find-every-uid-0-account/).
-
 ## 110.1 Perform security administration tasks
 
-Weight 3 · [lab](../labs/110.1-security-audit/task.md)
+Weight 3 · [Lab 110.1: security audit](../labs/110.1-security-audit/task.md) · start with `./lab start 110.1`
 
 **SUID and SGID programs** run with the rights of their owner or group, so you should know them all:
 
@@ -56,17 +54,21 @@ lena     ALL=(ALL:ALL)     ALL
 %ops     ALL=(root)        NOPASSWD: /usr/bin/systemctl restart nginx
 ```
 
-`visudo -f /etc/sudoers.d/ops` edits one file there. A script writes it in three steps:
+`visudo -f /etc/sudoers.d/ops` edits one file there. A script writes a temporary file, checks it, and only then installs it:
 
 ```bash
-echo '%ops ALL=(root) NOPASSWD: /usr/bin/systemctl restart nginx' | sudo tee /etc/sudoers.d/ops
-sudo chmod 440 /etc/sudoers.d/ops
-sudo visudo -c               # checks all of them
+tmp=$(mktemp)
+echo '%ops ALL=(root) NOPASSWD: /usr/bin/systemctl restart nginx' > "$tmp"
+sudo visudo -cf "$tmp"       # refuse a file with a syntax error
+sudo install -m 440 "$tmp" /etc/sudoers.d/ops
+rm -f "$tmp"
 ```
+
+**Warning: a bad sudoers file can lock out `sudo`.** Check the temporary file with `visudo -cf` before it lands in `/etc/sudoers.d/`. Keep a root shell open until `sudo -l` still works.
 
 ## 110.2 Setup host security
 
-Weight 3 · [lab](../labs/110.2-host-security/task.md)
+Weight 3 · [Lab 110.2: host security](../labs/110.2-host-security/task.md) · start with `./lab start 110.2`
 
 **Shadow passwords:** `/etc/passwd` must be readable for all, so the hashes are in `/etc/shadow`, which is not. `pwconv` moves them there, and `pwunconv` back.
 
@@ -95,7 +97,7 @@ xinetd listened on many ports, and started a service only when somebody connecte
 
 ## 110.3 Securing data with encryption
 
-Weight 4 · [lab](../labs/110.3-ssh-gpg/task.md)
+Weight 4 · [Lab 110.3: SSH and GPG](../labs/110.3-ssh-gpg/task.md) · start with `./lab start 110.3`
 
 **OpenSSH: the files**
 

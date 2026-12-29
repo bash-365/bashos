@@ -1,0 +1,57 @@
+{#- Previous and next stay inside the current top-level section, so LPIC-1 does not jump to chui or Contributing. -#}
+{% set section = (page.url or "").split("/")[0] %}
+{% set previous = page.previous_page if page.previous_page and (page.previous_page.url or "").split("/")[0] == section else none %}
+{% set following = page.next_page if page.next_page and (page.next_page.url or "").split("/")[0] == section else none %}
+<footer class="md-footer">
+  {% if "navigation.footer" in features %}
+    {% if previous or following %}
+      {% if page.meta and page.meta.hide %}
+        {% set hidden = "hidden" if "footer" in page.meta.hide %}
+      {% endif %}
+      <nav class="md-footer__inner md-grid" aria-label="{{ lang.t('footer') }}" {{ hidden }}>
+        {% if previous %}
+          {% set direction = lang.t("footer.previous") %}
+          <a href="{{ previous.url | url }}" class="md-footer__link md-footer__link--prev" aria-label="{{ direction }}: {{ previous.title | e }}">
+            <div class="md-footer__button md-icon">
+              {% set icon = config.theme.icon.previous or "material/arrow-left" %}
+              {% include ".icons/" ~ icon ~ ".svg" %}
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                {{ direction }}
+              </span>
+              <div class="md-ellipsis">
+                {{ previous.title }}
+              </div>
+            </div>
+          </a>
+        {% endif %}
+        {% if following %}
+          {% set direction = lang.t("footer.next") %}
+          <a href="{{ following.url | url }}" class="md-footer__link md-footer__link--next" aria-label="{{ direction }}: {{ following.title | e }}">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                {{ direction }}
+              </span>
+              <div class="md-ellipsis">
+                {{ following.title }}
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              {% set icon = config.theme.icon.next or "material/arrow-right" %}
+              {% include ".icons/" ~ icon ~ ".svg" %}
+            </div>
+          </a>
+        {% endif %}
+      </nav>
+    {% endif %}
+  {% endif %}
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      {% include "partials/copyright.html" %}
+      {% if config.extra.social %}
+        {% include "partials/social.html" %}
+      {% endif %}
+    </div>
+  </div>
+</footer>

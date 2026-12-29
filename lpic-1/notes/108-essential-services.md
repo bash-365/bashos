@@ -2,11 +2,9 @@
 
 > Exam 102, 12 questions: the clock, the logs, mail, and printing.
 
-This topic elsewhere: the quest [The Daemons' Watch](https://it-journey.dev/quests/0110/paladins-oath-08-the-daemons-watch/), the business guide [Accounts, schedules and logs as controls](https://www.bash-365.com/tools/business/accounts-schedules-and-logs/), and the satire [The commands that left your server](https://lifehacker.dev/hacks/linux-exam-commands-that-left-your-server/).
-
 ## 108.1 Maintain system time
 
-Weight 3 · [lab](../labs/108.1-time/task.md)
+Weight 3 · [Lab 108.1: time](../labs/108.1-time/task.md) · start with `./lab start 108.1`
 
 There are two clocks. The **system clock** is in the kernel, and counts in UTC. The **hardware clock** (RTC) runs on a battery while the machine is off, and should be in UTC too.
 
@@ -25,7 +23,7 @@ The time zone is the file `/etc/localtime`, a link into `/usr/share/zoneinfo/`, 
 
 **NTP** (UDP port 123) keeps clocks right. Servers have a **stratum**: 0 is an atomic clock or GPS, 1 a server connected to it, and so on. `pool.ntp.org` hands out public servers near you.
 
-| | Classic NTP | chrony |
+| Setting | Classic NTP | chrony |
 | --- | --- | --- |
 | Daemon | `ntpd` | `chronyd` |
 | Configuration | `/etc/ntp.conf` | `/etc/chrony.conf`, on Debian `/etc/chrony/chrony.conf` |
@@ -48,7 +46,7 @@ systemd has its own small client, `systemd-timesyncd`.
 
 ## 108.2 System logging
 
-Weight 4 · [lab](../labs/108.2-logging/task.md)
+Weight 4 · [Lab 108.2: logging](../labs/108.2-logging/task.md) · start with `./lab start 108.2`
 
 **syslog.** A message has a facility and a priority.
 
@@ -108,7 +106,7 @@ Usual files in `/var/log/`: `syslog` or `messages`, `auth.log` or `secure`, `mai
 
 ## 108.3 Mail Transfer Agent (MTA) basics
 
-Weight 3 · [lab](../labs/108.3-mail/task.md)
+Weight 3 · [Lab 108.3: mail](../labs/108.3-mail/task.md) · start with `./lab start 108.3`
 
 An **MTA** moves mail between machines by SMTP (port 25), an MDA puts it into a mailbox, and an MUA such as `mail` is what people use.
 
@@ -142,7 +140,7 @@ All of them have the commands of sendmail, so that programs do not need to know 
 
 ## 108.4 Manage printers and printing
 
-Weight 2 · [lab](../labs/108.4-printing/task.md)
+Weight 2 · [Lab 108.4: printing](../labs/108.4-printing/task.md) · start with `./lab start 108.4`
 
 **CUPS** speaks IPP on port 631. `http://localhost:631` is its web interface. In `/etc/cups/`:
 
