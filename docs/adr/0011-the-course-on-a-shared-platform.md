@@ -18,7 +18,7 @@ The public site showed the notes and a list of the labs. The questions and mock 
 3. **`lpic-1/study.lock` pins a release by its SHA-256.** `lpic-1/tools/site` downloads it, compares the checksum and runs it. It needs Node, and no npm: nothing of the platform is installed or built here.
 4. **The site replaces the notes in the MkDocs site**, at the same address, `lpic-1/`. The old address of each topic leads to its place in the guide, also with an anchor. The front page and every other document stay with MkDocs.
 5. **The terminal stays complete.** `./lab quiz` and `./lab exam` ask the same questions, and the labs run only there.
-6. **An objective has at least twice as many questions as its weight.** A mock exam draws as many as the weight, so the second one is not the first one again.
+6. **An objective has at least three times as many questions as its weight.** A mock exam draws as many as the weight, so a third one can still differ from the first two.
 
 ## Consequences
 

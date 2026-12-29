@@ -174,7 +174,7 @@ def about(job) -> dict:
         "objective": job.objective,
         "title": objective["title"],
         "weight": objective["weight"],
-        "questions": 2 * objective["weight"],
+        "questions": 3 * objective["weight"],
         "notes": f"notes/{notes.name}",
         "quiz": f"quiz/exam-{'101' if int(topic) <= 104 else '102'}.toml",
         "labs": ", ".join(f"`labs/{lab}/`" for lab in labs) or "none",

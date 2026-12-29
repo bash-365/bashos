@@ -1,4 +1,4 @@
-# Questions for exam 101, as many for each objective as its weight in objectives.toml.
+# Questions for exam 101. Each objective has at least three times as many questions as its weight in objectives.toml.
 #   ask            the question
 #   right, wrong   the options; two or more right ones make it a "choose N" question
 #   fill           instead of options: every answer that counts as right when typed in
@@ -591,6 +591,311 @@ ask = "According to the FHS, where does data belong that changes all the time, s
 right = ["/var"]
 wrong = ["/etc", "/usr", "/opt"]
 why = "/var holds variable data, such as /var/log and /var/spool. /usr can be read-only and shared between machines."
+# A third set, so that a mock exam can draw questions that the earlier sets did not use.
+
+[["101.1"]]
+ask = "Which command lists the PCI devices and the kernel driver that uses each of them?"
+right = ["lspci -k"]
+wrong = ["lsusb -k", "lsmod -k", "lspci -r"]
+why = "-k adds the driver in use. lsusb is for USB devices, and lsmod lists the modules that are loaded, without the PCI devices."
+[["101.1"]]
+ask = "In which directory do you write your own udev rules? (Give the full path.)"
+fill = ["/etc/udev/rules.d", "/etc/udev/rules.d/"]
+why = "Rules from packages are in /usr/lib/udev/rules.d/. A file in /etc/udev/rules.d/ with the same name replaces the one from the package."
+
+[["101.2"]]
+ask = "Which file shows the kernel parameters of the boot that is running now? (Give the full path.)"
+fill = ["/proc/cmdline"]
+why = "The kernel writes the options that the boot loader passed into /proc/cmdline. They are not stored in a file that you edit."
+[["101.2"]]
+ask = "What does the kernel parameter `init=/bin/bash` do?"
+right = ["It starts a shell as process 1, instead of the usual init"]
+wrong = ["It starts Bash after the login, instead of the user's shell", "It makes GRUB read its menu from /bin/bash", "It loads Bash as a kernel module"]
+why = "This is a way into a system whose init does not start. The usual init is /sbin/init, which today is often systemd."
+[["101.2"]]
+ask = "Which command lists the systemd units that failed to start?"
+right = ["systemctl --failed"]
+wrong = ["journalctl --failed", "systemctl list-units --type=target", "dmesg --failed"]
+why = "systemctl --failed is the short form of list-units with the state failed. journalctl then shows why a unit failed."
+
+[["101.3"]]
+ask = "Which systemd target gives only a root shell, with the root filesystem mounted read-only? (Give the name of the target.)"
+fill = ["emergency.target", "emergency"]
+why = "emergency.target is more limited than rescue.target. rescue starts a few more services, and mounts the filesystems."
+[["101.3"]]
+ask = "On a system with SysVinit, what does a link named `K20ssh` in `/etc/rc3.d/` mean?"
+right = ["The service ssh is stopped when the system enters runlevel 3"]
+wrong = ["The service ssh is started when the system enters runlevel 3", "The service ssh is started 20 seconds after the boot", "The service ssh may run only in runlevel 3"]
+why = "K means kill, S means start, and the number is the order. A link that starts the service would be named S20ssh."
+[["101.3"]]
+ask = "Which command prevents a service from being started at all, even by hand, until you undo it?"
+right = ["systemctl mask ssh"]
+wrong = ["systemctl disable ssh", "systemctl stop ssh", "systemctl isolate ssh"]
+why = "mask links the unit to /dev/null. disable only stops it from starting at boot. unmask undoes a mask."
+
+[["102.1"]]
+ask = "Where is swap space usually placed, if it is not a file?"
+right = ["On a partition of its own"]
+wrong = ["Inside the EFI System Partition", "In the directory /boot", "Only in RAM, never on a disk"]
+why = "A swap partition is listed in /etc/fstab with the type swap. A swap file is the other common choice. Swap is not stored in /boot or on the ESP."
+[["102.1"]]
+ask = "On which directory is the EFI System Partition usually mounted on Linux? (Give the full path.)"
+fill = ["/boot/efi", "/boot/efi/"]
+why = "The firmware reads the ESP. Linux mounts it on /boot/efi, or sometimes on /efi, so that the boot loader files can be updated."
+
+[["102.2"]]
+ask = "Which file does GRUB 2 read for its menu? Give the usual path on Debian. (Give the full path.)"
+fill = ["/boot/grub/grub.cfg"]
+why = "Do not edit grub.cfg by hand. grub-mkconfig writes it from /etc/default/grub and the scripts in /etc/grub.d/. On Red Hat the file is /boot/grub2/grub.cfg."
+[["102.2"]]
+ask = "Which directory holds the scripts that grub-mkconfig runs to build the GRUB 2 menu? (Give the full path.)"
+fill = ["/etc/grub.d", "/etc/grub.d/"]
+why = "The scripts are numbered, so that they run in a fixed order. 40_custom is the place for menu entries of your own."
+
+[["102.3"]]
+ask = "Which environment variable adds directories that the dynamic linker searches for shared libraries? (Give its name.)"
+fill = ["LD_LIBRARY_PATH"]
+why = "The linker looks there before the cache and the usual directories. It is useful for a test, and a poor way to install a library for everyone."
+
+[["102.4"]]
+ask = "Which command shows the description and the version of the package `openssh-client` from the package lists, without installing it?"
+right = ["apt-cache show openssh-client"]
+wrong = ["dpkg -L openssh-client", "apt-get show openssh-client", "dpkg -i openssh-client"]
+why = "apt-cache reads the lists of the repositories. dpkg -L lists the files of a package that is already installed."
+[["102.4"]]
+ask = "On Debian, which command prints the path of every file that was installed from the package `coreutils`?"
+right = ["dpkg -L coreutils"]
+wrong = ["dpkg -S coreutils", "dpkg -l coreutils", "apt-cache depends coreutils"]
+why = "-L lists the files of an installed package. -S needs a path and names the package, -l shows the status of the package, and apt-cache depends lists dependencies."
+[["102.4"]]
+ask = "Which file lists APT repositories, besides the files in /etc/apt/sources.list.d/? (Give the full path.)"
+fill = ["/etc/apt/sources.list"]
+why = "Each line names a repository. After a change, apt-get update reads the lists again."
+
+[["102.5"]]
+ask = "Which command installs the package file `foo.rpm` only if an older version of that package is already installed?"
+right = ["rpm -Fvh foo.rpm"]
+wrong = ["rpm -Uvh foo.rpm", "rpm -ivh foo.rpm", "rpm -e foo.rpm"]
+why = "-F freshens: it upgrades, and does nothing if the package is not installed. -U upgrades or installs, and -i installs."
+[["102.5"]]
+ask = "Which command checks the signature of the package file foo.rpm?"
+right = ["rpm -K foo.rpm"]
+wrong = ["rpm -V foo.rpm", "rpm -qi foo.rpm", "rpm -e foo.rpm"]
+why = "-K, or --checksig, checks the signature of a package file. -V verifies installed files against the database. The public key must already be imported with rpm --import."
+[["102.5"]]
+ask = "Which command lists the repositories that zypper knows?"
+right = ["zypper repos"]
+wrong = ["zypper refresh", "zypper search", "yum repolist"]
+why = "repos, or lr, lists them. refresh reads the repositories again, and search looks for packages. The files are in /etc/zypp/repos.d/."
+
+[["102.6"]]
+ask = "What is a difference between a virtual machine and a Linux container?"
+right = ["A virtual machine has a kernel of its own, and a container shares the kernel of the host"]
+wrong = ["A container has a kernel of its own, and a virtual machine shares the kernel of the host", "Only a container can run Linux", "A virtual machine cannot have a network of its own"]
+why = "The hypervisor gives the guest virtual hardware. A container is a group of processes that the host kernel keeps apart."
+
+[["103.1"]]
+ask = "Which command searches the short descriptions of the manual pages for the word `partition`?"
+right = ["man -k partition"]
+wrong = ["man -f partition", "man 5 partition", "which partition"]
+why = "man -k is the same as apropos. man -f, like whatis, looks only at the name of the page."
+[["103.1"]]
+ask = "What does `set -o noclobber` do in Bash?"
+right = ["It stops > from overwriting a file that exists already"]
+wrong = ["It stops >> from appending to a file", "It deletes a file before > writes to it", "It makes every new file read-only"]
+why = ">| still overwrites when noclobber is set. set +o noclobber switches the option off again."
+[["103.1"]]
+ask = "Which section of the manual describes file formats such as /etc/passwd? (Give the number.)"
+fill = ["5"]
+why = "Section 1 is user commands, 5 is file formats, and 8 is administration commands. man 5 passwd opens the format of the file."
+[["103.1"]]
+ask = "The program is installed in /opt/bin/report, but the shell says that report was not found. What should you check first?"
+right = ["Whether /opt/bin is in PATH"]
+wrong = ["Whether report has the SUID bit", "Whether /opt/bin is listed in /etc/fstab", "Whether the manual page of report is installed"]
+why = "The shell searches only the directories in PATH, unless you give a path such as /opt/bin/report. type and which show what the shell would run."
+
+[["103.2"]]
+ask = "Which command joins the lines of a.txt and b.txt side by side, with a tab between them?"
+right = ["paste a.txt b.txt"]
+wrong = ["cat a.txt b.txt", "join -t a.txt b.txt", "cut a.txt b.txt"]
+why = "paste puts lines next to each other. cat writes one file after the other. join needs a common field."
+[["103.2"]]
+ask = "Which command prints the SHA-256 checksum of the file image.iso?"
+fill = ["sha256sum image.iso"]
+why = "sha256sum, sha512sum and md5sum print a checksum that you can compare with the one from the publisher. md5sum is no longer safe against a deliberate change."
+
+[["103.3"]]
+ask = "Which command tells you what kind of data is in the file `mystery`, for example that it is a PDF document?"
+fill = ["file mystery"]
+why = "file looks at the content, not only at the name. A wrong ending does not fool it."
+[["103.3"]]
+ask = "Which command creates an empty file, or updates the time of a file that exists already? (Give only the command.)"
+fill = ["touch"]
+why = "touch notes.txt creates notes.txt if it is missing. If the file exists, touch changes its times and leaves the content as it is."
+[["103.3"]]
+ask = "An archive was written with `find . | cpio -o > backup.cpio`. Which command unpacks it?"
+right = ["cpio -id < backup.cpio"]
+wrong = ["cpio -o < backup.cpio", "cpio -t > backup.cpio", "tar -xf backup.cpio"]
+why = "-i extracts, and -d creates directories. -o writes an archive, and -t lists it. cpio reads the list of names from standard input."
+[["103.3"]]
+ask = "Which TWO commands show the content of notes.gz without changing the file?"
+right = ["zcat notes.gz", "gzip -dc notes.gz"]
+wrong = ["gzip notes.gz", "gunzip notes.gz", "xzcat notes.gz"]
+why = "zcat and gzip -d -c write the uncompressed text to standard output. gunzip replaces the compressed file, and xzcat is for xz files."
+
+[["103.4"]]
+ask = "Which command line saves only the normal output of `make` in the file log, so that the error messages still appear on the terminal?"
+right = ["make > log"]
+wrong = ["make 2> log", "make > log 2>&1", "make &> log"]
+why = "> alone redirects only standard output, which is stream 1. 2> redirects only the errors. &> and 2>&1 take both."
+[["103.4"]]
+ask = "What does `command < /dev/null` do?"
+right = ["The command reads nothing, because its standard input is empty"]
+wrong = ["The command writes its output to /dev/null", "The command reads from the terminal", "The command fails, because /dev/null cannot be read"]
+why = "/dev/null gives an end of file at once when it is read, and throws away everything that is written to it."
+[["103.4"]]
+ask = "Which command line runs gzip once for each name that find prints, one name on each line?"
+right = ["find . -name '*.log' | xargs gzip"]
+wrong = ["find . -name '*.log' | gzip", "find . -name '*.log' > gzip", "xargs find . -name '*.log' | gzip"]
+why = "xargs builds command lines from its standard input. Without xargs, gzip would try to compress the list of names, not the files."
+[["103.4"]]
+ask = "Which number does the shell use for the standard error stream? (Give the number.)"
+fill = ["2"]
+why = "0 is standard input, 1 is standard output, and 2 is standard error. That is why 2> redirects the error messages."
+
+[["103.5"]]
+ask = "Which command lists the processes of all users, with their process IDs, in a form that stays still?"
+right = ["ps aux"]
+wrong = ["top", "jobs", "free"]
+why = "ps prints a snapshot. top updates the list. jobs shows only the jobs of the current shell."
+[["103.5"]]
+ask = "Which command shows how much memory and swap the system uses, in a unit that is easy to read?"
+right = ["free -h"]
+wrong = ["df -h", "du -h", "uptime -h"]
+why = "free reads /proc/meminfo. df and du are about the space on disks."
+[["103.5"]]
+ask = "Which key combination ends the program that is running in the foreground of the terminal?"
+right = ["Ctrl+C"]
+wrong = ["Ctrl+Z", "Ctrl+D", "Ctrl+L"]
+why = "Ctrl+C sends SIGINT. Ctrl+Z stops the job without ending it, and Ctrl+D sends an end of file."
+[["103.5"]]
+ask = "Which command runs `df -h` again and again, and shows the newest output each time?"
+right = ["watch df -h"]
+wrong = ["top df -h", "jobs df -h", "nohup df -h"]
+why = "watch repeats a command, every two seconds unless you set another interval with -n."
+
+[["103.6"]]
+ask = "Which command starts `backup` with the nice value 5?"
+right = ["nice -n 5 backup"]
+wrong = ["nice -n -5 backup", "renice 5 backup", "nice 5 backup"]
+why = "nice -n sets the value of a new process. renice changes a process that is already running, and takes a process ID, not a name."
+[["103.6"]]
+ask = "A normal user started process 4321 with the nice value 0. Which command can that user run to give it the nice value 10?"
+right = ["renice 10 -p 4321"]
+wrong = ["renice 0 -p 4321", "renice -10 -p 4321", "nice -n 10 4321"]
+why = "A normal user may raise the nice value, which makes the process nicer. Only root may lower it. The process ID here is 4321."
+
+[["103.7"]]
+ask = "Which command shows the lines of file.txt that contain `error`, with upper and lower case treated as the same?"
+right = ["grep -i error file.txt"]
+wrong = ["grep -v error file.txt", "grep -c error file.txt", "grep -w ERROR file.txt"]
+why = "-i ignores the case. -v inverts the match, -c counts the lines, and -w needs a whole word but still respects the case."
+[["103.7"]]
+ask = "Which regular expression matches a line that contains only the word `yes`?"
+right = ["^yes$"]
+wrong = ["yes", "^yes", "yes$"]
+why = "^ is the beginning of the line and $ is the end. Without both, the pattern also matches a line that has other text beside yes."
+[["103.7"]]
+ask = "What does `sed -n '10,20p' file.txt` do?"
+right = ["It prints lines 10 to 20, and nothing else"]
+wrong = ["It prints every line except lines 10 to 20", "It deletes lines 10 to 20 from the file", "It prints the first 10 lines and the first 20 lines"]
+why = "-n stops sed from printing every line, and p prints the lines that the address names. Without -n, those lines would appear twice."
+
+[["103.8"]]
+ask = "Which key in vi's command mode starts inserting text after the cursor? (Give the key.)"
+fill = ["a"]
+why = "a inserts after the cursor, i before it, A at the end of the line, and I at the beginning."
+[["103.8"]]
+ask = "Which vi command saves the file and leaves the editor? (Type one command as you would in vi.)"
+fill = [":wq", ":x", "ZZ"]
+why = ":wq writes and quits. :x writes only if the file changed. ZZ does the same as :x, and needs no colon."
+[["103.8"]]
+ask = "In vi's command mode, which key deletes the character under the cursor? (Give the key.)"
+fill = ["x"]
+why = "x deletes one character. dd deletes the whole line, and X deletes the character before the cursor."
+
+[["104.1"]]
+ask = "Which partitioning tool writes every change at once, and is therefore often used in scripts?"
+right = ["parted"]
+wrong = ["fdisk", "gdisk", "mkfs"]
+why = "fdisk and gdisk keep the changes until you type w. parted changes the disk immediately. mkfs creates a filesystem, not partitions."
+[["104.1"]]
+ask = "Which command tells the kernel to read the partition table of /dev/sdb again? (Give the command with its argument.)"
+fill = ["partprobe /dev/sdb", "partprobe"]
+why = "After fdisk or gdisk writes a new table, the kernel may still use the old one until partprobe, or until a reboot."
+
+[["104.2"]]
+ask = "Which command shows how much space each mounted filesystem uses, and how much is still free?"
+right = ["df -h"]
+wrong = ["du -h", "free -h", "lsblk -f"]
+why = "df looks at filesystems. du adds up the size of files in a directory. free is about memory."
+[["104.2"]]
+ask = "Which command shows or changes settings of an ext filesystem, such as the reserved blocks and the mount count?"
+right = ["tune2fs"]
+wrong = ["dumpe2fs", "e2fsck", "mkfs.ext4"]
+why = "tune2fs changes the superblock. dumpe2fs only shows it. e2fsck repairs the filesystem, and mkfs creates a new one."
+
+[["104.3"]]
+ask = "Which command lists the block devices as a tree, with their sizes and mount points?"
+right = ["lsblk"]
+wrong = ["lspci", "df -i", "mount -a"]
+why = "lsblk reads the list of block devices from the kernel. lsblk -f also shows the filesystem, the label and the UUID."
+[["104.3"]]
+ask = "What does the option `noauto` in /etc/fstab mean?"
+right = ["The filesystem is not mounted at boot, but mount can still mount it by its directory or device"]
+wrong = ["The filesystem is never mounted", "Only root can unmount it", "The filesystem is checked at every boot"]
+why = "noauto is useful for a disk that is not always connected. mount /mnt still works if the line is in fstab."
+[["104.3"]]
+ask = "Which directory is meant for removable media that the system mounts by itself? (Give the full path.)"
+fill = ["/media", "/media/"]
+why = "The FHS gives /media to removable media, and /mnt to a filesystem that the administrator mounts for a short time."
+
+[["104.5"]]
+ask = "Which command changes only the group of the file report.txt to staff?"
+right = ["chgrp staff report.txt"]
+wrong = ["chown staff report.txt", "chmod staff report.txt", "chgrp report.txt staff"]
+why = "chgrp changes the group. chown staff would change the owner. The group comes first, then the file."
+[["104.5"]]
+ask = "Which command shows the current file creation mask with letters, such as u=rwx,g=rx,o=rx?"
+right = ["umask -S"]
+wrong = ["umask -p", "chmod -S", "ls -l"]
+why = "umask -S prints the mask in symbolic form. umask alone prints the octal mask, and umask -p prints a command that sets it again."
+[["104.5"]]
+ask = "In the output of `ls -l`, a program shows the permissions `rwsr-xr-x`. What does the `s` mean?"
+right = ["The program runs with the rights of its owner"]
+wrong = ["The program runs with the rights of its group", "Only the owner may delete the program", "The program is a symbolic link"]
+why = "The s in place of the owner's x is SUID. An s in place of the group's x is SGID. A t at the end is the sticky bit."
+
+[["104.6"]]
+ask = "You copy a file with `cp`. What is true of the copy?"
+right = ["It is a new file with its own inode, and a later change to one file does not change the other"]
+wrong = ["It is a hard link, with the same inode as the original", "It is a symbolic link to the original", "It shares the data until one of the two names is deleted"]
+why = "cp creates a second inode and copies the data. ln without -s would create a hard link instead."
+[["104.6"]]
+ask = "Which command creates a hard link named backup.txt for the existing file notes.txt?"
+right = ["ln notes.txt backup.txt"]
+wrong = ["ln -s notes.txt backup.txt", "ln backup.txt notes.txt", "cp -l backup.txt notes.txt"]
+why = "Without -s, ln creates a hard link. The existing name comes first. Both names then refer to the same inode."
+
+[["104.7"]]
+ask = "According to the FHS, where do the configuration files of the system belong? (Give the full path.)"
+fill = ["/etc", "/etc/"]
+why = "/etc holds configuration. Programs that the distribution installed are in /usr, and variable data is in /var."
+[["104.7"]]
+ask = "Which command shows the path of the program that the shell finds in PATH for the name `python3`?"
+right = ["which python3"]
+wrong = ["locate python3", "whereis -b python3", "find python3"]
+why = "which searches the directories of PATH. locate searches its database of file names, and find walks a directory tree."
 [["104.7"]]
 ask = "Which command shows where the program, the source and the manual page of `passwd` are?"
 right = ["whereis passwd"]

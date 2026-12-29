@@ -43,7 +43,7 @@ def test_the_course_file_has_everything():
     assert course["schema"] == "study/course/v1"
     assert {lab["id"] for lab in course["labs"]} == labs
     assert {lesson["id"] for lesson in course["lessons"]} == objectives and len(objectives) == 42
-    assert len({question["id"] for question in course["questions"]}) == len(course["questions"]) >= 240
+    assert len({question["id"] for question in course["questions"]}) == len(course["questions"]) >= 360
 
 
 def test_launcher_forwards_to_the_course_without_a_virtualenv():
