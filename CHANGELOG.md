@@ -2,6 +2,57 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0](https://github.com/bash-365/bashos/compare/bashos-v1.0.0...bashos-v1.1.0) (2026-12-29)
+
+
+### Features
+
+* add the LPIC-1 course and a public site ([#224](https://github.com/bash-365/bashos/issues/224)) ([132cbb7](https://github.com/bash-365/bashos/commit/132cbb75fc3c29960bfdd8ab53ac00dd5925ab90))
+* **boot:** [alert] desktop = "off" when the machine already pops alerts up ([8a11a65](https://github.com/bash-365/bashos/commit/8a11a6505000ff86af296dc0a6de220f09cae5bb))
+* **boot:** bashos boot — boot review, the boot screen and the startup inventory ([201edd4](https://github.com/bash-365/bashos/commit/201edd4c57de10d81256318d95bc8f3d561e2a18))
+* **boot:** bashos boot — boot review, the boot screen and the startup inventory ([3179a08](https://github.com/bash-365/bashos/commit/3179a0800ec12302d799c3a9a9aeb57728f3e2c6))
+* **chui:** xe boot shows x870e's boot report and reopens its boot screen ([515b0e9](https://github.com/bash-365/bashos/commit/515b0e97e17be36e33170c8023296ba2300fd704))
+* **chui:** xe boot shows x870e's boot report and reopens its boot screen ([48ef723](https://github.com/bash-365/bashos/commit/48ef723bb740bc3d3688d42833ca3b87e3176363))
+* **chui:** xe replaces forge (x870e server command, triage alerts, twindash) ([1db593d](https://github.com/bash-365/bashos/commit/1db593dcd4b59111fd405067615436c3cb741728))
+* **chui:** xe replaces forge (x870e server command, triage alerts, twindash) ([89bf555](https://github.com/bash-365/bashos/commit/89bf55590cda64a1ece0213eaf272fd221dcf981))
+* **chui:** xe ui agents opens Agents Observe through the tunnel ([cd0c17f](https://github.com/bash-365/bashos/commit/cd0c17f7a2ef0c8acf8cb9e80d1c1595a24ea7a4))
+* **engine:** fall back to a local Ollama model when Claude fails ([#131](https://github.com/bash-365/bashos/issues/131)) ([9a2e91a](https://github.com/bash-365/bashos/commit/9a2e91a36eed9fb753ee6ae3c6452fe659cdbe58))
+* **lpic-1:** add a second weighted set of mock exam questions ([d5ba166](https://github.com/bash-365/bashos/commit/d5ba166c4d33901b416d276da9bc43c43af8ec0a))
+* **lpic-1:** color the result of a check on a terminal ([7cc1e9b](https://github.com/bash-365/bashos/commit/7cc1e9b8f621b7ecd5aacd61bc544d5ac4b88306))
+* **lpic-1:** let a local model take the course, and improve the notes from it ([f2be15e](https://github.com/bash-365/bashos/commit/f2be15ec4d1e38c5a1d1d2bb5ce2ad4c13b8a243))
+* **lpic-1:** let a local model take the course, and learn from what it gets wrong ([401dd8e](https://github.com/bash-365/bashos/commit/401dd8e3b3ddc128ff646f7e2ec114a80e38a848))
+* **lpic-1:** let local agents review, test, improve and expand the course ([219adb2](https://github.com/bash-365/bashos/commit/219adb29f73ce2223fb9e5787c42955c5321212e))
+* **lpic-1:** link every topic to its quest, business guide and satire ([f2f4273](https://github.com/bash-365/bashos/commit/f2f4273ac194a9233ad4043c8fb6eddd19cfc578))
+* **lpic-1:** link the course to its quest, business guides and satire, and color its checks ([4178e4b](https://github.com/bash-365/bashos/commit/4178e4befd407017e277ceb80dbda7181d3d8c92))
+* **lpic-1:** put the course on the shared study platform ([3cea773](https://github.com/bash-365/bashos/commit/3cea77319870319f26f55e7bac3fecce6e40f727))
+* **lpic-1:** put the course on the shared study platform ([416def5](https://github.com/bash-365/bashos/commit/416def5dd838422aa51a1a0946de0567277e856a))
+* **os:** the harness shows the bash-365 fleet instance (FLEET_HOME) ([#128](https://github.com/bash-365/bashos/issues/128)) ([21924f8](https://github.com/bash-365/bashos/commit/21924f8ec3106c0a9b6b1be0fe760844b454fb06))
+
+
+### Bug Fixes
+
+* **boot:** see the firmware guard's refusal, survive odd journal fields ([2e5b363](https://github.com/bash-365/bashos/commit/2e5b363bd1c74ba7cb82dc14a48dc20a53ef8710))
+* **docker:** hold the image on Python 3.14 until openinference allows 3.15 ([#132](https://github.com/bash-365/bashos/issues/132)) ([1fdfa82](https://github.com/bash-365/bashos/commit/1fdfa827369c684b448b6213dbd8410e4847f987))
+* **lpic-1:** fit the notes fixes to the study site ([e1ac980](https://github.com/bash-365/bashos/commit/e1ac98023fab5efbe14a90a91dda096cea2e776f))
+* **lpic-1:** keep the merged quiz bank free of repeated facts ([0f5b5de](https://github.com/bash-365/bashos/commit/0f5b5deb72400e83194f1499bc69e3911667fdd6))
+* **lpic-1:** lock a practice disk while it is wiped ([a401bb3](https://github.com/bash-365/bashos/commit/a401bb30a34ceb0d83b9b704a7e0a6f5e2a32ef3))
+* **lpic-1:** make the exporter executable, as its documentation runs it ([d8c06b4](https://github.com/bash-365/bashos/commit/d8c06b4211c9867b496219f2ecf531e2c01c24cd))
+* **lpic-1:** repair notes, companion links, and site accessibility ([f3c3be8](https://github.com/bash-365/bashos/commit/f3c3be8234109055ba444005397fe3959cac62f4))
+* **lpic-1:** repair notes, companion links, and site accessibility ([29f17d5](https://github.com/bash-365/bashos/commit/29f17d509a842a1b4f28ca517a3b853b37092a49))
+* **one-os:** pin netboot.xyz to the tagged 3.0.3 release ([37e91c9](https://github.com/bash-365/bashos/commit/37e91c96a86a765a448ca3930e6fa2b820b566fa))
+* **one-os:** pin netboot.xyz to the tagged 3.0.3 release ([1a64570](https://github.com/bash-365/bashos/commit/1a64570c1e56b943012ad002416bd297f975f8a8))
+* **os:** uninstall goes through os_user_systemctl; tests never reach the real user manager ([7dee73d](https://github.com/bash-365/bashos/commit/7dee73dbb36db7524dffa2b253921656b928be18))
+* **os:** uninstall goes through os_user_systemctl; tests never reach the real user manager ([fc477b3](https://github.com/bash-365/bashos/commit/fc477b3252901ded9d185d97e2f7226b127a5eb0))
+
+
+### Documentation
+
+* **lpic-1:** add what a reader of the notes was missing ([7f84e63](https://github.com/bash-365/bashos/commit/7f84e63e470ea1eb4089560567b9b0a0e4ed2fe0))
+* **plans:** link the Proxmox datacenter plan to its issues ([3e274cb](https://github.com/bash-365/bashos/commit/3e274cbcc8836e92ef5c79852e67794dc84ba891))
+* **plans:** Proxmox VE as bash-365's datacenter on the X870E ([b544fee](https://github.com/bash-365/bashos/commit/b544feecabdb0be4f4c7715544b4190981eb5d59))
+* **plans:** Proxmox VE as bash-365's datacenter on the X870E ([616ffdf](https://github.com/bash-365/bashos/commit/616ffdfaa91b27748541ae8fea3954821122e5f4))
+* **plans:** rebuild bashOS on Amrchy as its foundation ([#133](https://github.com/bash-365/bashos/issues/133)) ([2752de9](https://github.com/bash-365/bashos/commit/2752de977eb9e7100742ca821b25a76d01cbad55))
+
 ## [1.0.0](https://github.com/bamr87/bashos/compare/bashos-v0.1.0...bashos-v1.0.0) (2026-11-18)
 
 
