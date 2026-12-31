@@ -1,0 +1,18 @@
+<figure class="diagram" aria-labelledby="fig-101-3-title">
+  <p class="diagram-title" id="fig-101-3-title">SysVinit runlevels and systemd targets</p>
+  <div class="map" role="list">
+    <div class="map-row" role="listitem"><div class="box"><strong>Runlevel 0</strong><span>Halt</span></div><div class="map-arrow" aria-hidden="true">↔</div><div class="box"><strong><code>poweroff.target</code></strong><span><code>halt</code>, <code>poweroff</code>, <code>shutdown -h</code></span></div></div>
+    <div class="map-row" role="listitem"><div class="box"><strong>Runlevel 1, s, S</strong><span>Single user</span></div><div class="map-arrow" aria-hidden="true">↔</div><div class="box"><strong><code>rescue.target</code></strong><span>Root shell, local filesystems. <code>emergency.target</code> is even smaller: root read-only, almost nothing started.</span></div></div>
+    <div class="map-row" role="listitem"><div class="box"><strong>Runlevels 2, 3, 4</strong><span>Multi-user; 3 is the usual text login with network</span></div><div class="map-arrow" aria-hidden="true">↔</div><div class="box"><strong><code>multi-user.target</code></strong><span>Text login. A server’s usual default.</span></div></div>
+    <div class="map-row" role="listitem"><div class="box"><strong>Runlevel 5</strong><span>Multi-user with a graphical login</span></div><div class="map-arrow" aria-hidden="true">↔</div><div class="box"><strong><code>graphical.target</code></strong><span>Pulls in <code>multi-user.target</code> and a display manager.</span></div></div>
+    <div class="map-row" role="listitem"><div class="box"><strong>Runlevel 6</strong><span>Reboot</span></div><div class="map-arrow" aria-hidden="true">↔</div><div class="box"><strong><code>reboot.target</code></strong><span><code>reboot</code>, <code>shutdown -r</code></span></div></div>
+  </div>
+  <ol class="flow flow-follow">
+    <li class="box"><strong>Warn users</strong><span><code>shutdown</code> writes to every terminal. <code>wall</code> only sends the message. <code>acpid</code> can start a shutdown when the power button is pressed.</span></li>
+    <li class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></li>
+    <li class="box"><strong>Stop services cleanly</strong><span>PID 1 sends SIGTERM first, then SIGKILL to what is still running. Disks are unmounted or remounted read-only.</span></li>
+    <li class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></li>
+    <li class="box"><strong>Halt, power off, reboot, sleep</strong><span><code>systemctl poweroff</code>, <code>reboot</code>, <code>suspend</code> or <code>hibernate</code>. <code>shutdown -c</code> cancels a planned shutdown.</span></li>
+  </ol>
+  <figcaption><code>systemctl set-default</code> changes the next boot. <code>systemctl isolate</code> and <code>telinit</code> change the running system now. <code>runlevel</code> still prints the previous and current SysV names.</figcaption>
+</figure>

@@ -34,6 +34,28 @@ def test_a_mock_exam_draws_as_many_questions_as_the_weights(monkeypatch):
         assert all(weights[number] == count for number, count in collections.Counter(q["objective"] for q in paper).items())
 
 
+def test_topic_101_figures_and_drill_downs_survive_the_site_rewrite(tmp_path):
+    figures = ROOT / "lpic-1" / "notes" / "figures"
+    assert (figures / "101.1.html").is_file()
+    page = tmp_path / "guide" / "101.1.html"
+    page.parent.mkdir()
+    (tmp_path / "assets").mkdir()
+    page.write_text(
+        '<html><head><link rel="stylesheet" href="../assets/study.css?x"/></head><body>'
+        "<p>&lt;details&gt;\n&lt;summary&gt;lspci help&lt;/summary&gt;</p>"
+        "<p>flags</p><p>&lt;/details&gt;</p>"
+        '<pre tabindex="0" data-language="figure"><code>101.1\nHardware path\n</code></pre>'
+        "</body></html>"
+    )
+    result = _run(sys.executable, str(ROOT / "lpic-1" / "tools" / "enhance.py"), str(tmp_path))
+    assert result.returncode == 0, result.stderr
+    html = page.read_text()
+    assert '<details class="help"><summary>lspci help</summary>' in html
+    assert 'class="diagram"' in html and "fig-101-1-title" in html
+    assert "lpic-1-guide.css" in html
+    assert (tmp_path / "assets" / "lpic-1-guide.css").is_file()
+
+
 def test_the_course_file_has_everything():
     result = _run(sys.executable, str(ROOT / "lpic-1" / "tools" / "course.py"))
     assert result.returncode == 0, result.stderr
