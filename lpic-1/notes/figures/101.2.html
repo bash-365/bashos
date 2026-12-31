@@ -1,0 +1,24 @@
+<figure class="diagram" aria-labelledby="fig-101-2-title">
+  <p class="diagram-title" id="fig-101-2-title">Boot sequence: BIOS/MBR and UEFI/GPT</p>
+  <div class="split">
+    <ol class="flow">
+      <li class="box"><strong>BIOS firmware</strong><span>POST, then the boot order. BIOS reads the first sector of the boot disk.</span></li>
+      <li class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></li>
+      <li class="box"><strong>MBR</strong><span>The first 512 bytes hold the partition table and a small boot stub. On a GPT disk used with BIOS, that stub lives in a BIOS boot partition.</span></li>
+    </ol>
+    <ol class="flow">
+      <li class="box"><strong>UEFI firmware</strong><span>POST, then NVRAM boot entries. <code>efibootmgr</code> lists them. <code>/sys/firmware/efi</code> exists only after a UEFI boot.</span></li>
+      <li class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></li>
+      <li class="box"><strong>EFI System Partition</strong><span>A FAT32 ESP, often mounted at <code>/boot/efi</code>. UEFI starts a file such as <code>EFI/debian/grubx64.efi</code> or a shim.</span></li>
+    </ol>
+  </div>
+  <ol class="flow flow-follow">
+    <li class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></li>
+    <li class="box"><strong>GRUB 2, the bootloader</strong><span>Shows the menu, loads the kernel and the initramfs, and passes kernel parameters from the <code>linux</code> line.</span></li>
+    <li class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></li>
+    <li class="box"><strong>Kernel + initramfs</strong><span>The kernel unpacks the temporary root, loads the drivers for the real disk, then mounts the root filesystem. <code>/proc/cmdline</code> shows the parameters of this boot.</span></li>
+    <li class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></li>
+    <li class="box"><strong>PID 1: systemd or SysVinit</strong><span>The kernel starts <code>init</code> as process 1. systemd starts units; SysVinit runs runlevel scripts. Then a login prompt or a display manager appears.</span></li>
+  </ol>
+  <figcaption>Both firmware paths meet at the bootloader. After that the kernel, the initramfs and PID 1 are the same story. Read a failed boot with <code>dmesg</code>, <code>journalctl -b</code> and <code>journalctl -k</code>.</figcaption>
+</figure>

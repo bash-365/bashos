@@ -1,0 +1,18 @@
+<figure class="diagram" aria-labelledby="fig-101-1-title">
+  <p class="diagram-title" id="fig-101-1-title">From hardware to a device node</p>
+  <ol class="flow">
+    <li class="box"><strong>Hardware</strong><span>PCI and PCIe cards, USB devices, SATA, NVMe and USB disks. The firmware enables or hides integrated devices.</span></li>
+    <li class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></li>
+    <li class="box"><strong>Kernel and drivers</strong><span>A driver, often a loadable module, claims the device. <code>lspci -k</code> and <code>lsusb -t</code> show which driver is in use. <code>lsmod</code> lists loaded modules.</span></li>
+    <li class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></li>
+    <li class="pair">
+      <div class="box"><strong><code>/proc/</code></strong><span>The kernel’s live view: <code>cpuinfo</code>, <code>interrupts</code>, <code>ioports</code>, <code>dma</code>, <code>modules</code>, <code>cmdline</code>.</span></div>
+      <div class="box"><strong><code>/sys/</code></strong><span>sysfs: buses, devices and drivers as a tree. udev reads attributes here, such as vendor and product IDs.</span></div>
+    </li>
+    <li class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></li>
+    <li class="box"><strong>udev</strong><span>Coldplug names devices found at boot. Hotplug reacts when a device appears later. Rules in <code>/etc/udev/rules.d/</code> can set names, permissions and symlinks. D-Bus carries the event to the desktop.</span></li>
+    <li class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></li>
+    <li class="box"><strong><code>/dev/</code></strong><span>Device nodes that programs open: <code>/dev/sda</code>, <code>/dev/nvme0n1p1</code>, and stable names under <code>/dev/disk/by-uuid/</code> and <code>/dev/disk/by-id/</code>.</span></li>
+  </ol>
+  <figcaption>Linux does not talk to a disk by its marketing name. The kernel finds the hardware, sysfs describes it, udev creates the node, and a program opens that node.</figcaption>
+</figure>

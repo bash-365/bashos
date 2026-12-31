@@ -10,7 +10,8 @@
 | --- | --- |
 | `lab` | The only command: machines, labs, self-test. Bash |
 | `objectives.toml` | LPI's objectives, with weights and terms. The rest is checked against it |
-| `notes/` | One file per topic, one `## <number>` section per objective |
+| `notes/` | One file per topic, one `## <number>` section per objective. `notes/figures/` holds diagrams and the stylesheet the site adds after study builds |
+| `tools/enhance.py` | After study builds the site, turns figure fences and `<details>` drill-downs into HTML, because study shows raw HTML as text |
 | `labs/<objective>-<name>/` | `task.md`, `setup.sh`, `check.sh`, `solution.sh` |
 | `labs/lib.sh` | Functions for the lab scripts. `lab` sends it ahead of each one |
 | `quiz/` | The questions, one file per exam, and the program that asks them |
@@ -35,7 +36,7 @@ A change is done when both pass. The `lpic-1` workflow runs them on GitHub, and 
 
 ## The website
 
-The course is a website at https://bash-365.github.io/bashos/lpic-1/, made from the files here by [study](https://github.com/bash-365/study), the platform that the LSAT course uses too ([ADR 0011](../docs/adr/0011-the-course-on-a-shared-platform.md)). There is nothing to write for it: change the notes, questions and labs.
+The course is a website at https://bash-365.github.io/bashos/lpic-1/, made from the files here by [study](https://github.com/bash-365/study), the platform that the LSAT course uses too ([ADR 0011](../docs/adr/0011-the-course-on-a-shared-platform.md)). There is nothing to write for it: change the notes, questions and labs. A diagram is a ` ```figure ` fence whose first line is the name of a file in `notes/figures/`. A command drill-down is a `<details>` block. study escapes HTML, so `tools/site` runs `tools/enhance.py` after the build and turns those two patterns into the page.
 
 ```bash
 tools/course.py > course.json     # the whole course in the format study/course/v1

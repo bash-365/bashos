@@ -1,0 +1,125 @@
+/* Diagrams and command drill-downs for the LPIC-1 guide. Colours come from study's tokens, so light and dark mode follow the page. */
+.diagram {
+  margin: 0 0 var(--zer0-space-3);
+  padding: var(--zer0-space-3);
+  border: var(--line);
+  border-radius: var(--zer0-radius-lg);
+  background: var(--zer0-color-bg-elevated);
+  color: var(--zer0-color-ink);
+  max-width: 100%;
+  overflow-x: auto;
+}
+.diagram-title {
+  margin: 0 0 var(--zer0-space-2);
+  font-weight: var(--zer0-font-weight-bold);
+}
+.diagram figcaption {
+  margin: var(--zer0-space-2) 0 0;
+  color: var(--muted);
+  font-size: var(--zer0-text-sm);
+}
+.flow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.flow > li {
+  margin: 0;
+}
+.box {
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--zer0-color-border);
+  border-radius: var(--zer0-radius);
+  background: var(--wash);
+}
+.box strong {
+  display: block;
+}
+.box span,
+.muted {
+  color: var(--muted);
+  font-size: var(--zer0-text-sm);
+}
+.arrow {
+  display: flex;
+  justify-content: center;
+  color: var(--accent);
+  line-height: 1;
+}
+.arrow svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.split {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--zer0-space-3);
+}
+.flow-follow {
+  margin-top: 0.75rem;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--zer0-space-2);
+}
+.map {
+  display: grid;
+  gap: 0.4rem;
+}
+.map-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.3fr);
+  gap: 0.4rem;
+  align-items: center;
+}
+.map-row .box {
+  min-width: 0;
+}
+.map-arrow {
+  color: var(--accent);
+  font-weight: var(--zer0-font-weight-bold);
+}
+.help {
+  margin: 0 0 var(--zer0-space-3);
+  border: var(--line);
+  border-radius: var(--zer0-radius-lg);
+  padding: 0 var(--zer0-space-3);
+  background: var(--zer0-color-bg);
+}
+.help > summary {
+  font-weight: var(--zer0-font-weight-semibold);
+}
+.help[open] {
+  padding-bottom: var(--zer0-space-2);
+}
+@media (min-width: 40rem) {
+  .split {
+    grid-template-columns: 1fr 1fr;
+  }
+  .pair {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 24.5rem) {
+  .map-row {
+    grid-template-columns: 1fr;
+  }
+  .map-arrow {
+    justify-self: start;
+    transform: rotate(90deg);
+  }
+}
+@media print {
+  .help > *:not(summary) {
+    display: block;
+  }
+}

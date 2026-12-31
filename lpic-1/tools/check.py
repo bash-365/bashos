@@ -94,5 +94,11 @@ for file in [*ROOT.glob("*.md"), *ROOT.glob("notes/*.md"), *ROOT.glob("labs/*/*.
         if not (file.parent / target).exists():
             problems.append(f"{file.relative_to(ROOT)}: the link to {target} leads nowhere")
 
+# Figure fences name a file in notes/figures/. The site build turns them into diagrams.
+for file in sorted((ROOT / "notes").glob("*.md")):
+    for name in re.findall(r"^```figure\n(\S+)\n", file.read_text(), flags=re.M):
+        if not (ROOT / "notes" / "figures" / f"{name}.html").is_file():
+            problems.append(f"notes/{file.name}: figure {name} has no notes/figures/{name}.html")
+
 print("\n".join(problems))
 sys.exit(1 if problems else 0)
