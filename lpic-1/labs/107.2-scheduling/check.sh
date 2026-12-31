@@ -5,7 +5,7 @@ ok 'the crontab of student is right' \
 ok '/etc/cron.d/cleanup is right' \
   'tr -s " \t" " " </etc/cron.d/cleanup | grep -xE " ?15 0?2 0?1 \* \* root /usr/local/bin/cleanup.*"'
 ok 'one at job is waiting, for student' '[ "$(atq | wc -l)" = 1 ] && [ "$(atq | awk "{ print \$NF }")" = student ]'
-ok 'it runs at noon tomorrow' '[ "$(date -d "$(atq | cut -f 2 | cut -d " " -f 1-5)" "+%F %H:%M")" = "$(date -d tomorrow +%F) 12:00" ]'
+ok 'it runs at noon tomorrow' '[ "$(date -d "$(atq | awk "NR==1 { print \$2, \$3, \$4, \$5, \$6 }")" "+%F %H:%M")" = "$(date -d tomorrow +%F) 12:00" ]'
 ok 'it creates the file' 'at -c "$job" | grep -E "^touch (/home/student|~)/at-was-here"'
 ok 'student may use cron' 'runuser -u student -- crontab -l'
 ok 'guest1 may not' 'runuser -u guest1 -- crontab -l 2>&1 | grep -i "not allowed"'
