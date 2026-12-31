@@ -503,7 +503,7 @@ Dec 31 08:01:15 debian systemd[1]: Failed to start LSB: ...
 > [!trap] -b -1 needs an older boot in the journal
 > A volatile journal in `/run/log/journal` forgets the previous boot. Persistent storage is `/var/log/journal`. `journalctl --list-boots` shows what is still there.
 
-Help: `man journalctl`, `journalctl --help`. Manuals: [journalctl(1)](https://man7.org/linux/man-pages/man1/journalctl.1.html), [systemd journalctl](https://www.freedesktop.org/software/systemd/man/latest/journalctl.html). Boot stages: [bootup(7)](https://www.freedesktop.org/software/systemd/man/latest/bootup.html). initramfs: [kernel.org initrd](https://www.kernel.org/doc/html/latest/admin-guide/initrd.html). GRUB: [manual](https://www.gnu.org/software/grub/manual/grub/html_node/index.html).
+Help: `man journalctl`, `journalctl --help`. Manuals: [journalctl(1)](https://man7.org/linux/man-pages/man1/journalctl.1.html), [systemd journalctl](https://www.freedesktop.org/software/systemd/man/latest/journalctl.html). Boot stages: [bootup(7)](https://www.freedesktop.org/software/systemd/man/latest/bootup.html). initramfs: [kernel.org initrd](https://www.kernel.org/doc/html/latest/admin-guide/initrd.html). GRUB: [grub-install(8)](https://manpages.debian.org/trixie/grub2-common/grub-install.8.en.html).
 
 </details>
 
@@ -512,7 +512,8 @@ Help: `man journalctl`, `journalctl --help`. Manuals: [journalctl(1)](https://ma
 - [LPI objectives](https://wiki.lpi.org/wiki/LPIC-1_Objectives_V5.0)
 - [bootparam(7)](https://man7.org/linux/man-pages/man7/bootparam.7.html), [kernel.org kernel parameters](https://www.kernel.org/doc/Documentation/admin-guide/kernel-parameters.txt)
 - [systemd bootup(7)](https://www.freedesktop.org/software/systemd/man/latest/bootup.html), [bootctl(1)](https://www.freedesktop.org/software/systemd/man/latest/bootctl.html)
-- [kernel.org init](https://www.kernel.org/doc/html/latest/admin-guide/init.html)
+- [kernel.org init](https://www.kernel.org/doc/html/latest/admin-guide/init.html), [EFI stub](https://docs.kernel.org/admin-guide/efi-stub.html)
+- GRUB: [grub-install(8)](https://manpages.debian.org/trixie/grub2-common/grub-install.8.en.html), [Debian GRUB 2](https://wiki.debian.org/Grub2)
 
 ## 101.3 Change runlevels / boot targets and shutdown or reboot system
 
